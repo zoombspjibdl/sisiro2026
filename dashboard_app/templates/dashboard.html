@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="refresh" content="120">
+<title>Dashboard BSPJI Bandar Lampung</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;background:#f0f4f8;color:#1e293b;min-height:100vh}
+
+/* ── Header ── */
+.header{background:linear-gradient(135deg,#0f2460 0%,#1d4ed8 100%);color:#fff;padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.3);position:sticky;top:0;z-index:200}
+.header-brand{display:flex;align-items:center;gap:12px}
+.header-icon{background:rgba(255,255,255,.18);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.header-title{font-size:15px;font-weight:700;line-height:1.2}
+.header-sub{font-size:11px;opacity:.65}
+.header-right{display:flex;align-items:center;gap:16px;font-size:12px;opacity:.85}
+.live-clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.header-date{font-size:11px;opacity:.7;text-align:right}
+
+/* ── Alert Banner ── */
+.alert-banner{display:none;background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;padding:8px 28px;font-size:12px;font-weight:600;align-items:center;gap:10px}
+.alert-banner.show{display:flex}
+.alert-pulse{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+
+/* ── Layout ── */
+.wrap{max-width:1440px;margin:0 auto;padding:20px 20px 48px}
+.section-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#e2e8f0}
+
+/* ── KPI Row ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi-card{background:#fff;border-radius:14px;padding:18px 20px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-left:5px solid var(--kc,#94a3b8)}
+[data-kc="blue"]  {--kc:#3b82f6}
+[data-kc="green"] {--kc:#22c55e}
+[data-kc="purple"]{--kc:#8b5cf6}
+[data-kc="red"]   {--kc:#ef4444}
+[data-kc="gray"]  {--kc:#94a3b8}
+.kpi-val{font-size:32px;font-weight:800;color:var(--kc,#334155);line-height:1;margin-bottom:4px}
+.kpi-lbl{font-size:12px;font-weight:600;color:#334155}
+.kpi-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+
+/* ── SNI Pipeline ── */
+.pipeline-card{background:#fff;border-radius:14px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:14px}
+.pipeline-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pipeline-title{font-size:14px;font-weight:700;color:#1e293b}
+.pipeline-total{font-size:12px;font-weight:400;color:#94a3b8;margin-left:8px}
+.pipeline{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pipe-step{flex:1;min-width:100px;border-radius:12px;padding:14px 10px 12px;text-align:center;border:2px solid var(--pb,#e2e8f0);background:var(--pbg,#f8fafc)}
+[data-pc="blue"]  {--pc:#3b82f6;--pb:#bfdbfe;--pbg:#eff6ff}
+[data-pc="amber"] {--pc:#f59e0b;--pb:#fde68a;--pbg:#fffbeb}
+[data-pc="lime"]  {--pc:#65a30d;--pb:#bef264;--pbg:#f7fee7}
+[data-pc="purple"]{--pc:#8b5cf6;--pb:#ddd6fe;--pbg:#f5f3ff}
+[data-pc="teal"]  {--pc:#0d9488;--pb:#99f6e4;--pbg:#f0fdfa}
+[data-pc="red"]   {--pc:#ef4444;--pb:#fecaca;--pbg:#fef2f2}
+.pipe-label{font-size:10px;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;white-space:nowrap}
+.pipe-num{font-size:34px;font-weight:800;color:var(--pc);line-height:1}
+.pipe-pct{font-size:11px;color:var(--pc);opacity:.65;margin-top:4px}
+.pipe-bar-wrap{height:5px;background:rgba(0,0,0,.07);border-radius:3px;margin-top:10px;overflow:hidden}
+.pipe-bar{height:5px;border-radius:3px;background:var(--pc)}
+.pipe-arrow{font-size:24px;color:#cbd5e1;flex-shrink:0;align-self:center;line-height:1;padding:0 2px}
+.pipe-divider{width:1px;background:#e2e8f0;margin:6px 4px;align-self:stretch;flex-shrink:0}
+.pipe-out{opacity:.75}
+
+/* ── Kalibrasi summary card ── */
+.kalib-summary{background:#fff;border-radius:14px;padding:18px 24px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.kalib-summary-title{font-size:14px;font-weight:700;color:#1e293b;flex-shrink:0}
+.kalib-stats{display:flex;gap:24px;flex-wrap:wrap}
+.ks-item{text-align:center}
+.ks-val{font-size:24px;font-weight:800;line-height:1}
+.ks-lbl{font-size:10px;color:#94a3b8;font-weight:500;margin-top:3px}
+.service-card-link{font-size:11px;color:#1d4ed8;text-decoration:none;font-weight:500;padding:4px 10px;border:1px solid #dbeafe;border-radius:20px;flex-shrink:0}
+.service-card-link:hover{background:#dbeafe}
+
+/* ── Charts ── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.chart-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.chart-card-title{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:14px}
+.chart-wrap{position:relative;height:180px}
+
+/* ── Cards & Tables ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:16px}
+.card-title{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e2e8f0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+thead tr{background:#f8fafc}
+th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+tbody tr.row-merah{background:#fff5f5}
+tbody tr.row-kuning{background:#fffbeb}
+.spm-bar-wrap{width:80px;background:#e2e8f0;border-radius:4px;height:7px;display:inline-block;vertical-align:middle;overflow:hidden}
+.spm-bar{height:7px;border-radius:4px}
+.bar-hijau{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.bar-kuning{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.bar-merah{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.status{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.s-diajukan{background:#dbeafe;color:#1d4ed8}
+.s-diverifikasi{background:#fef9c3;color:#854d0e}
+.s-disetujui{background:#d1fae5;color:#065f46}
+.s-audit{background:#ede9fe;color:#6d28d9}
+.s-terbit{background:#ccfbf1;color:#0f766e}
+.s-ditolak{background:#fee2e2;color:#991b1b}
+.s-akan_dilakukan{background:#f1f5f9;color:#475569}
+.s-sedang_dilakukan{background:#dbeafe;color:#1d4ed8}
+.s-selesai{background:#d1fae5;color:#065f46}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-yellow{background:#fef9c3;color:#854d0e}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;flex-shrink:0}
+.dot-merah{background:#ef4444}
+.dot-kuning{background:#f59e0b}
+.dot-hijau{background:#22c55e}
+.tbl-num{font-size:11px;color:#94a3b8;font-weight:600;width:28px}
+
+/* ── Responsive ── */
+@media(max-width:1100px){.chart-row{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.two-col,.chart-row{grid-template-columns:1fr}}
+@media(max-width:480px){.kpi-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-icon">🏛️</div>
+    <div>
+      <div class="header-title">Dashboard Monitoring BSPJI</div>
+      <div class="header-sub">Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div>
+      <div class="live-clock" id="clock">--:--:--</div>
+      <div class="header-date">📅 {{ today }} &nbsp;·&nbsp; Refresh 2 mnt</div>
+    </div>
+  </div>
+</div>
+
+{% if sni_kritis > 0 or kal_kritis > 0 %}
+<div class="alert-banner show">
+  <div class="alert-pulse"></div>
+  ⚠️ PERHATIAN:
+  {% if sni_kritis > 0 %}&nbsp;{{ sni_kritis }} permohonan SNI mendekati batas SPM{% endif %}
+  {% if sni_kritis > 0 and kal_kritis > 0 %}&nbsp;·&nbsp;{% endif %}
+  {% if kal_kritis > 0 %}&nbsp;{{ kal_kritis }} job kalibrasi melewati SPM{% endif %}
+</div>
+{% endif %}
+
+<div class="wrap">
+
+<!-- ── Ringkasan ─────────────────────────────────────────────────── -->
+<div class="section-title">📊 Ringkasan Layanan</div>
+
+{% set sni_aktif = sisiro_stats.diajukan + sisiro_stats.diverifikasi + sisiro_stats.disetujui + sisiro_stats.audit %}
+{% set sni_total = sisiro_stats.total %}
+{% set total_kritis = sni_kritis + kal_kritis %}
+
+<!-- KPI Cards -->
+<div class="kpi-row">
+  <div class="kpi-card" data-kc="blue">
+    <div class="kpi-val">{{ sni_aktif }}</div>
+    <div class="kpi-lbl">SNI Sedang Diproses</div>
+    <div class="kpi-sub">dari {{ sni_total }} total permohonan</div>
+  </div>
+  <div class="kpi-card" data-kc="green">
+    <div class="kpi-val">{{ sisiro_stats.terbit }}</div>
+    <div class="kpi-lbl">Sertifikat Terbit</div>
+    <div class="kpi-sub">{% if sni_total > 0 %}{{ (sisiro_stats.terbit / sni_total * 100)|round|int }}% dari total{% else %}—{% endif %}</div>
+  </div>
+  <div class="kpi-card" data-kc="purple">
+    <div class="kpi-val">{{ kalib_stats.aktif }}</div>
+    <div class="kpi-lbl">Job Kalibrasi Aktif</div>
+    <div class="kpi-sub">dari {{ kalib_stats.total }} total job</div>
+  </div>
+  <div class="kpi-card" data-kc="{{ 'red' if total_kritis > 0 else 'gray' }}">
+    <div class="kpi-val">{{ total_kritis }}</div>
+    <div class="kpi-lbl">Kritis SPM</div>
+    <div class="kpi-sub">{{ sni_waspada + kal_waspada }} dalam status waspada</div>
+  </div>
+</div>
+
+<!-- SNI Pipeline Funnel -->
+<div class="pipeline-card">
+  <div class="pipeline-header">
+    <div class="pipeline-title">
+      Alur Sertifikasi SNI
+      <span class="pipeline-total">{{ sni_total }} permohonan</span>
+    </div>
+    <a href="http://36.91.220.133:8001" target="_blank" class="service-card-link">↗ Buka SISIRO</a>
+  </div>
+  <div class="pipeline">
+
+    <div class="pipe-step" data-pc="blue">
+      <div class="pipe-label">Diajukan</div>
+      <div class="pipe-num">{{ sisiro_stats.diajukan }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.diajukan / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.diajukan / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">›</div>
+
+    <div class="pipe-step" data-pc="amber">
+      <div class="pipe-label">Verifikasi</div>
+      <div class="pipe-num">{{ sisiro_stats.diverifikasi }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.diverifikasi / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.diverifikasi / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">›</div>
+
+    <div class="pipe-step" data-pc="lime">
+      <div class="pipe-label">Disetujui</div>
+      <div class="pipe-num">{{ sisiro_stats.disetujui }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.disetujui / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.disetujui / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">›</div>
+
+    <div class="pipe-step" data-pc="purple">
+      <div class="pipe-label">Audit Lapangan</div>
+      <div class="pipe-num">{{ sisiro_stats.audit }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.audit / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.audit / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+    <div class="pipe-arrow">›</div>
+
+    <div class="pipe-step" data-pc="teal">
+      <div class="pipe-label">Terbit</div>
+      <div class="pipe-num">{{ sisiro_stats.terbit }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.terbit / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.terbit / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+    <div class="pipe-divider"></div>
+
+    <div class="pipe-step pipe-out" data-pc="red">
+      <div class="pipe-label">Ditolak</div>
+      <div class="pipe-num">{{ sisiro_stats.ditolak }}</div>
+      <div class="pipe-pct">{% if sni_total > 0 %}{{ (sisiro_stats.ditolak / sni_total * 100)|round|int }}%{% else %}—{% endif %}</div>
+      <div class="pipe-bar-wrap">
+        <div class="pipe-bar" style="width:{% if sni_total > 0 %}{{ (sisiro_stats.ditolak / sni_total * 100)|round|int }}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Kalibrasi summary singkat -->
+<div class="kalib-summary">
+  <div class="kalib-summary-title">⚙️ Kalibrasi Alat</div>
+  <div class="kalib-stats">
+    <div class="ks-item"><div class="ks-val" style="color:#1e293b">{{ kalib_stats.total }}</div><div class="ks-lbl">Total Job</div></div>
+    <div class="ks-item"><div class="ks-val" style="color:#1d4ed8">{{ kalib_stats.aktif }}</div><div class="ks-lbl">Aktif</div></div>
+    <div class="ks-item"><div class="ks-val" style="color:#059669">{{ kalib_stats.selesai }}</div><div class="ks-lbl">Selesai</div></div>
+    <div class="ks-item"><div class="ks-val" style="color:#dc2626">{{ kal_kritis }}</div><div class="ks-lbl">SPM Kritis</div></div>
+    <div class="ks-item"><div class="ks-val" style="color:#d97706">{{ kal_waspada }}</div><div class="ks-lbl">SPM Waspada</div></div>
+  </div>
+  <a href="http://36.91.220.133:5000" target="_blank" class="service-card-link">↗ Buka Kalibrasi</a>
+</div>
+
+<!-- ── Visualisasi ─────────────────────────────────────────────────── -->
+<div class="section-title">📈 Visualisasi Data</div>
+<div class="chart-row">
+  <div class="chart-card">
+    <div class="chart-card-title">🏷️ Distribusi Status SNI</div>
+    <div class="chart-wrap"><canvas id="chartSNI"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-title">⚙️ Distribusi Status Kalibrasi</div>
+    <div class="chart-wrap"><canvas id="chartKalib"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-title">📅 Tren Pekerjaan Masuk</div>
+    <div class="chart-wrap"><canvas id="chartTren"></canvas></div>
+  </div>
+</div>
+
+<!-- ── Monitoring SPM ─────────────────────────────────────────────── -->
+<div class="section-title">⏱️ Monitoring SPM</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">🏷️ SPM Sertifikasi SNI (28 hari kerja)
+      {% if sni_kritis > 0 %}<span class="badge badge-red">🔴 {{ sni_kritis }} Kritis</span>{% endif %}
+      {% if sni_waspada > 0 %}<span class="badge badge-yellow">🟡 {{ sni_waspada }} Waspada</span>{% endif %}
+    </div>
+    {% if sisiro_spm %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Perusahaan</th><th>Status</th><th>Mulai</th><th>Progress</th><th>Sisa</th></tr></thead>
+      <tbody>
+        {% for s in sisiro_spm %}
+        <tr class="row-{{ s.warna }}">
+          <td><strong>{{ s.perusahaan }}</strong><br><span style="color:#94a3b8;font-size:10px">{{ s.pemohon }}</span></td>
+          <td><span class="status s-{{ s.status|lower }}">{{ s.status }}</span></td>
+          <td style="color:#64748b">{{ s.tgl_mulai }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="spm-bar-wrap"><div class="spm-bar bar-{{ s.warna }}" style="width:{{ s.pct }}%"></div></div>
+              <span style="font-size:10px;color:#64748b">{{ s.hari_kerja }}/28</span>
+            </div>
+          </td>
+          <td>
+            <span class="dot dot-{{ s.warna }}"></span>
+            {% if s.sisa < 0 %}<span style="color:#dc2626;font-weight:700">Lewat {{ s.sisa|abs }} hr</span>
+            {% else %}<strong>{{ s.sisa }}</strong> hr{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#94a3b8">✅ Tidak ada permohonan aktif</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚙️ SPM Kalibrasi (13 hari kerja)
+      {% if kal_kritis > 0 %}<span class="badge badge-red">🔴 {{ kal_kritis }} Kritis</span>{% endif %}
+      {% if kal_waspada > 0 %}<span class="badge badge-yellow">🟡 {{ kal_waspada }} Waspada</span>{% endif %}
+    </div>
+    {% if kalib_spm %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Perusahaan</th><th>Alat</th><th>Status</th><th>Progress</th><th>SPM</th></tr></thead>
+      <tbody>
+        {% for k in kalib_spm %}
+        <tr class="row-{{ k.warna }}">
+          <td><strong>{{ k.perusahaan }}</strong></td>
+          <td>{{ k.alat }}<br><span style="color:#94a3b8;font-size:10px">{{ k.jenis_alat }}</span></td>
+          <td><span class="status s-{{ k.status }}">{{ k.status|replace('_',' ')|title }}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="spm-bar-wrap"><div class="spm-bar bar-{{ k.warna }}" style="width:{{ k.pct }}%"></div></div>
+              <span style="font-size:10px;color:#64748b">{{ k.used_hk }}/13 hk</span>
+            </div>
+          </td>
+          <td>
+            <span class="dot dot-{{ k.warna }}"></span>
+            {% if k.smp_status == 'aman' %}<span style="color:#059669;font-weight:600">Aman</span>
+            {% elif k.smp_status == 'peringatan' %}<span style="color:#d97706;font-weight:600">Peringatan</span>
+            {% elif k.smp_status == 'habis' %}<span style="color:#dc2626;font-weight:700">Habis</span>
+            {% elif k.smp_status == 'terlewati' %}<span style="color:#dc2626;font-weight:700">Terlewati</span>
+            {% else %}-{% endif %}
+            <br><span style="font-size:10px;color:#94a3b8">sisa {{ k.sisa_hk }} hk</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#94a3b8">✅ Tidak ada job aktif</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Pekerjaan Berlangsung ──────────────────────────────────────── -->
+<div class="section-title">🔄 Pekerjaan Sedang Berlangsung</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">🏷️ Permohonan Sertifikasi Aktif</div>
+    {% if sisiro_aktif %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Perusahaan</th><th>Pemohon</th><th>Jenis</th><th>Status</th><th>Tanggal</th></tr></thead>
+      <tbody>
+        {% for f in sisiro_aktif %}
+        <tr>
+          <td><strong>{{ f.nama_perusahaan }}</strong></td>
+          <td style="color:#64748b">{{ f.nama_pemohon }}</td>
+          <td style="font-size:11px;color:#64748b">{{ f.jenis_permohonan|replace('_',' ')|title if f.jenis_permohonan else '-' }}</td>
+          <td><span class="status s-{{ f.status|lower }}">{{ f.status }}</span></td>
+          <td style="color:#94a3b8;font-size:11px">{{ f.dibuat_pada[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#94a3b8">Tidak ada permohonan aktif</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-title">⚙️ Job Kalibrasi Aktif</div>
+    {% if kalib_aktif %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Perusahaan</th><th>Alat</th><th>Teknisi</th><th>Status</th><th>Deadline</th></tr></thead>
+      <tbody>
+        {% for k in kalib_aktif %}
+        <tr>
+          <td><strong>{{ k.perusahaan }}</strong></td>
+          <td>{{ k.equipment_name }}<br><span style="color:#94a3b8;font-size:10px">{{ k.jenis_alat }}</span></td>
+          <td style="color:#64748b">{{ k.teknisi }}</td>
+          <td><span class="status s-{{ k.status }}">{{ k.status|replace('_',' ')|title }}</span></td>
+          <td style="color:#94a3b8;font-size:11px">{{ k.smp_deadline or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#94a3b8">Tidak ada job aktif</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Rekap Per Perusahaan ───────────────────────────────────────── -->
+<div class="section-title">🏢 Rekap Per Perusahaan</div>
+<div class="card" style="margin-bottom:0">
+  <div class="table-wrap"><table>
+    <thead>
+      <tr>
+        <th class="tbl-num">#</th>
+        <th>Nama Perusahaan</th>
+        <th colspan="3" style="text-align:center;border-left:2px solid #dbeafe;color:#1d4ed8">🏷️ Sertifikasi SNI</th>
+        <th colspan="3" style="text-align:center;border-left:2px solid #d1fae5;color:#059669">⚙️ Kalibrasi</th>
+      </tr>
+      <tr>
+        <th></th><th></th>
+        <th style="border-left:2px solid #dbeafe">Total</th><th>Aktif</th><th>Terbit</th>
+        <th style="border-left:2px solid #d1fae5">Total Job</th><th>Aktif</th><th>Selesai</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in perusahaan %}
+      <tr>
+        <td class="tbl-num">{{ loop.index }}</td>
+        <td><strong>{{ p.nama }}</strong></td>
+        <td style="border-left:2px solid #dbeafe;text-align:center">{% if p.sni_total > 0 %}<span class="badge badge-blue">{{ p.sni_total }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+        <td style="text-align:center">{% if p.sni_aktif > 0 %}<span class="badge badge-yellow">{{ p.sni_aktif }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+        <td style="text-align:center">{% if p.sni_terbit > 0 %}<span class="badge badge-green">{{ p.sni_terbit }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+        <td style="border-left:2px solid #d1fae5;text-align:center">{% if p.kalib_total > 0 %}<span class="badge badge-blue">{{ p.kalib_total }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+        <td style="text-align:center">{% if p.kalib_aktif > 0 %}<span class="badge badge-yellow">{{ p.kalib_aktif }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+        <td style="text-align:center">{% if p.kalib_selesai > 0 %}<span class="badge badge-green">{{ p.kalib_selesai }}</span>{% else %}<span style="color:#cbd5e1">—</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+</div>
+
+<script>
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+Chart.defaults.font.size = 11;
+
+new Chart(document.getElementById('chartSNI'), {
+  type:'doughnut',
+  data:{
+    labels:['Diajukan','Verifikasi','Disetujui','Audit','Terbit','Ditolak'],
+    datasets:[{data:[{{ sisiro_stats.diajukan }},{{ sisiro_stats.diverifikasi }},{{ sisiro_stats.disetujui }},{{ sisiro_stats.audit }},{{ sisiro_stats.terbit }},{{ sisiro_stats.ditolak }}],
+    backgroundColor:['#3b82f6','#f59e0b','#84cc16','#8b5cf6','#14b8a6','#ef4444'],borderWidth:2,borderColor:'#fff',hoverOffset:6}]
+  },
+  options:{cutout:'68%',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'right',labels:{boxWidth:10,padding:8,font:{size:10}}}}}
+});
+
+new Chart(document.getElementById('chartKalib'), {
+  type:'doughnut',
+  data:{
+    labels:['Aktif','Selesai','Lewat SPM'],
+    datasets:[{data:[{{ kalib_stats.aktif }},{{ kalib_stats.selesai }},{{ kalib_stats.lewat }}],
+    backgroundColor:['#3b82f6','#22c55e','#ef4444'],borderWidth:2,borderColor:'#fff',hoverOffset:6}]
+  },
+  options:{cutout:'68%',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'right',labels:{boxWidth:10,padding:8,font:{size:10}}}}}
+});
+
+new Chart(document.getElementById('chartTren'), {
+  type:'bar',
+  data:{
+    labels:{{ tren.labels|tojson }},
+    datasets:[
+      {label:'SNI',data:{{ tren.sni|tojson }},backgroundColor:'rgba(59,130,246,.75)',borderRadius:5,borderSkipped:false},
+      {label:'Kalibrasi',data:{{ tren.kalibrasi|tojson }},backgroundColor:'rgba(34,197,94,.75)',borderRadius:5,borderSkipped:false}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:10,padding:8}}},
+    scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+});
+</script>
+</body>
+</html>

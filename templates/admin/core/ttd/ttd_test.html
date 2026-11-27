@@ -1,0 +1,106 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Test Koneksi BSrE{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+  <h1 style="font-size:20px;color:#1e293b;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
+    <span class="material-symbols-outlined" style="font-size:22px;color:#1d4ed8;">network_check</span>
+    Test Koneksi BSrE
+  </h1>
+  <p style="font-size:13px;color:#64748b;margin-bottom:20px;">
+    Cek status koneksi VPN, server BSrE, dan NIK penandatangan.
+  </p>
+
+  {# ── STATUS CHECKS ── #}
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:20px;">
+
+    {% for key, info in hasil.items %}
+      {% if key != 'sign_test' %}
+      <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border-bottom:1px solid #f1f5f9;">
+        <div style="width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:2px;
+          {% if info.ok %}background:#16a34a;{% else %}background:#dc2626;{% endif %}">
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;color:#1e293b;">
+            {% if key == 'vpn' %}VPN (ppp0)
+            {% elif key == 'ping' %}Ping 10.1.0.243
+            {% elif key == 'server' %}Server BSrE (HTTP)
+            {% elif key == 'nik' %}Status NIK Penandatangan
+            {% endif %}
+          </div>
+          <div style="font-size:12px;margin-top:3px;
+            {% if info.ok %}color:#065f46;{% else %}color:#991b1b;{% endif %}">
+            {{ info.pesan }}
+          </div>
+          {% if key == 'nik' and info.detail %}
+            <div style="font-size:11px;color:#94a3b8;margin-top:3px;font-family:monospace;">
+              {{ info.detail }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    {% empty %}
+      <div style="padding:20px;text-align:center;color:#94a3b8;">Memuat...</div>
+    {% endfor %}
+
+  </div>
+
+  {# ── HASIL SIGN TEST ── #}
+  {% if hasil.sign_test %}
+  <div style="padding:14px 18px;border-radius:10px;margin-bottom:20px;
+    {% if hasil.sign_test.ok %}background:#d1fae5;border:1px solid #6ee7b7;
+    {% else %}background:#fee2e2;border:1px solid #fca5a5;{% endif %}">
+    <div style="font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;
+      {% if hasil.sign_test.ok %}color:#065f46;{% else %}color:#991b1b;{% endif %}">
+      <span style="width:12px;height:12px;border-radius:50%;display:inline-block;flex-shrink:0;
+        {% if hasil.sign_test.ok %}background:#16a34a;{% else %}background:#dc2626;{% endif %}"></span>
+      {% if hasil.sign_test.ok %}Test Sign Berhasil{% else %}Test Sign Gagal{% endif %}
+    </div>
+    <div style="font-size:12px;margin-top:4px;
+      {% if hasil.sign_test.ok %}color:#047857;{% else %}color:#b91c1c;{% endif %}">
+      {{ hasil.sign_test.pesan }}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── FORM TEST SIGN ── #}
+  {% if profil %}
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;">
+    <div style="font-weight:600;font-size:14px;color:#1e293b;margin-bottom:4px;">Simulasi TTD Dummy</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:14px;">
+      Kirim PDF dummy ke BSrE untuk memastikan passphrase dan NIK berfungsi.
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:flex;gap:10px;align-items:flex-end;">
+        <div style="flex:1;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;">
+            Passphrase BSrE
+          </label>
+          <input type="password" name="passphrase" required autofocus
+            placeholder="Masukkan passphrase"
+            style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px;font-size:13px;box-sizing:border-box;">
+        </div>
+        <button type="submit"
+          style="background:#7c3aed;color:#fff;padding:9px 18px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;white-space:nowrap;">
+          Kirim Test
+        </button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:6px;">
+        NIK: <code>{{ profil.nik_bsre }}</code> — {{ profil.nama }}
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:8px;padding:14px;font-size:13px;color:#92400e;">
+    <span class="mdi mdi-alert" style="vertical-align:middle;color:#f59e0b;"></span> Profil penandatangan belum dikonfigurasi. Isi dulu di halaman
+    <a href="{% url 'ttd_list' %}" style="color:#1d4ed8;">Tanda Tangan Digital</a>.
+  </div>
+  {% endif %}
+
+  <div style="margin-top:16px;">
+    <a href="{% url 'ttd_list' %}"
+      style="font-size:13px;color:#475569;text-decoration:none;">← Kembali ke Tanda Tangan Digital</a>
+  </div>
+</div>
+{% endblock %}

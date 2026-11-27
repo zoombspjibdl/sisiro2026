@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block title %}Formulir Berhasil Diajukan{% endblock %}
+{% block content %}
+<div style="max-width:520px; margin:64px auto;">
+    <div class="card" style="text-align:center; padding:48px 40px;">
+        <div style="width:72px; height:72px; background:#d1fae5; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 20px;"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span></div>
+        <h2 style="border:none; padding:0; color:#065f46; font-size:20px;">Formulir Berhasil Diajukan</h2>
+        <p style="color:#64748b; margin-top:10px; line-height:1.6;">Permohonan Anda telah diterima dan akan segera diproses oleh tim verifikator.</p>
+
+        {% if tracking_token %}
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:16px 20px; margin-top:20px; text-align:left;">
+            <div style="font-size:12px; font-weight:600; color:#0369a1; margin-bottom:8px;"><span class="mdi mdi-key" style="vertical-align:middle;"></span> Kode Tracking Permohonan</div>
+            <div style="font-family:monospace; font-size:13px; color:#0c4a6e; background:#e0f2fe; border-radius:6px; padding:10px 14px; letter-spacing:0.5px; word-break:break-all;" id="trackingTokenBox">{{ tracking_token }}</div>
+            <button type="button" onclick="copyToken()" style="margin-top:10px; font-size:12px; background:#0ea5e9; color:#fff; border:none; border-radius:6px; padding:6px 14px; cursor:pointer;">Salin Kode</button>
+            <div style="font-size:11px; color:#64748b; margin-top:8px; line-height:1.5;">Simpan kode ini. Gunakan untuk melacak status permohonan di halaman login tanpa perlu masuk akun.</div>
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:28px;">
+            {% if pk %}
+            <a href="{% url 'formulir_cetak' pk=pk %}" target="_blank" class="btn btn-primary"><span class="mdi mdi-printer" style="vertical-align:middle;"></span> Cetak PDF</a>
+            {% endif %}
+            <a href="{% url 'formulir_daftar' %}" class="btn btn-secondary"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> Lihat Daftar</a>
+            <a href="{% url 'formulir_baru' %}" class="btn btn-secondary">Formulir Baru</a>
+        </div>
+    </div>
+</div>
+{% if tracking_token %}
+<script>
+function copyToken() {
+    var token = document.getElementById('trackingTokenBox').innerText.trim();
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(token).then(function() {
+            alert('Kode tracking berhasil disalin!');
+        });
+    } else {
+        var el = document.createElement('textarea');
+        el.value = token;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert('Kode tracking berhasil disalin!');
+    }
+}
+</script>
+{% endif %}
+{% endblock %}

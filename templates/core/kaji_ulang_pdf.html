@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kaji Ulang Permohonan – {{ obj.nama_perusahaan }}</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 15mm 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 9pt; color: #000; }
+  body { background: #fff; }
+
+  /* HEADER */
+  .doc-header { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  .doc-header td { border: 1px solid #000; padding: 3px 6px; vertical-align: middle; }
+  .logo-cell { width: 72px; text-align: center; border-right: 1px solid #000; }
+  .logo-box { width: 64px; height: 54px; border: 1px solid #aaa; display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #666; margin: auto; }
+  .title-cell { text-align: center; vertical-align: middle; }
+  .title-cell .t1 { font-size: 10pt; font-weight: bold; }
+  .title-cell .t2 { font-size: 9.5pt; font-weight: bold; margin-top: 2px; }
+  .title-cell .t3 { font-size: 8pt; margin-top: 1px; }
+  .meta-cell { width: 135px; font-size: 8pt; vertical-align: top; padding: 4px 6px; }
+  .meta-cell table { width: 100%; border-collapse: collapse; }
+  .meta-cell td { border: none; padding: 1px 2px; }
+
+  /* INFO PERUSAHAAN */
+  .info-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 9pt; }
+  .info-table td { padding: 2px 4px; }
+  .info-table .lbl { font-weight: bold; width: 130px; }
+  .info-table .sep { width: 8px; }
+
+  /* CHECKLIST */
+  .checklist-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 6px; }
+  .checklist-table th { border: 1px solid #000; padding: 3px 4px; text-align: center; font-weight: bold; }
+  .checklist-table td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; }
+  .no-col { width: 26px; text-align: center; }
+  .doc-col { width: 44%; }
+  .bool-col { width: 32px; text-align: center; }
+  .ket-col { }
+  .check { font-weight: bold; }
+  .red { color: #cc0000; font-weight: bold; }
+
+  /* CATATAN */
+  .catatan-box { font-size: 8pt; margin-bottom: 6px; line-height: 1.6; }
+  .catatan-box p { margin-bottom: 2px; }
+
+  /* KESIAPAN */
+  .kesiapan-box { font-size: 8.5pt; margin-bottom: 8px; }
+  .kesiapan-box p { margin-bottom: 2px; padding-left: 12px; }
+
+  /* STATUS BOX */
+  .status-outer { border: 1px solid #000; width: 100%; border-collapse: collapse; margin-bottom: 0; }
+  .status-outer td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; }
+  .status-title { text-align: center; font-weight: bold; font-size: 9.5pt; background: #fff; }
+  .cb-row { margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .cb { display: inline-block; width: 13px; height: 13px; border: 1px solid #000; text-align: center; line-height: 12px; font-size: 10pt; flex-shrink: 0; }
+  .ttd-line { border-bottom: 1px solid #000; margin: 32px 0 4px; }
+  .disposisi-cell { border: 1px solid #000; padding: 6px 8px; min-height: 50px; font-size: 8.5pt; }
+
+  /* PRINT BUTTON */
+  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #1d4ed8; color: #fff;
+    border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 999; font-family: Arial, sans-serif; }
+  @media print { .print-btn { display: none; } }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+
+<!-- HEADER -->
+<table class="doc-header">
+  <tr>
+    <td class="logo-cell" rowspan="2">
+      <div class="logo-box">LOGO<br>BSPJI</div>
+    </td>
+    <td class="title-cell" rowspan="2">
+      <div class="t1">FORM</div>
+      <div class="t2">KAJI ULANG PERMOHONAN<br>SERTIFIKASI</div>
+      <div class="t3">(LSPro/LSM/LSSM/HACCP LSM)</div>
+    </td>
+    <td class="meta-cell">
+      <table>
+        <tr><td>Dokumen No</td><td>: {{ obj.dokumen_no }}</td></tr>
+        <tr><td>Edisi/Revisi</td><td>: {{ obj.edisi_revisi }}</td></tr>
+        <tr><td>Tanggal Terbit</td><td>: {{ obj.tanggal_terbit|date:"d/m/Y" }}</td></tr>
+        <tr><td>Halaman</td><td>: <strong>{{ obj.halaman }}</strong></td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- INFO PERUSAHAAN -->
+<table class="info-table">
+  <tr><td class="lbl">Nama Perusahaan</td><td class="sep">:</td><td>{{ obj.nama_perusahaan }}</td></tr>
+  <tr><td class="lbl"><span class="red">Jenis Sertifikasi</span></td><td class="sep">:</td><td>{{ obj.get_jenis_sertifikasi_display }}</td></tr>
+  <tr><td class="lbl"><span class="red">Ruang Lingkup</span></td><td class="sep">:</td><td>{{ obj.ruang_lingkup }}</td></tr>
+  <tr><td class="lbl"><span class="red">Tipe/Jenis</span></td><td class="sep">:</td><td>{{ obj.tipe_jenis }}</td></tr>
+  <tr><td class="lbl">No. Surat/tgl</td><td class="sep">:</td><td>{{ obj.nomor_surat }} / {{ obj.tanggal_surat|date:"d/m/Y" }}</td></tr>
+</table>
+
+<!-- CHECKLIST DOKUMEN -->
+<table class="checklist-table">
+  <thead>
+    <tr>
+      <th class="no-col" rowspan="2">No.</th>
+      <th class="doc-col" rowspan="2"><span class="red">Jenis Dokumen</span></th>
+      <th colspan="2"><span class="red">Kelengkapan</span></th>
+      <th colspan="2"><span class="red">Kesesuaian</span></th>
+      <th class="ket-col" rowspan="2"><span class="red">Keterangan</span></th>
+    </tr>
+    <tr>
+      <th class="bool-col">Ya</th>
+      <th class="bool-col"><span class="red">Tidak</span></th>
+      <th class="bool-col">Ya</th>
+      <th class="bool-col"><span class="red">Tidak</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in obj.checklist.all %}
+    <tr>
+      <td class="no-col">{{ item.nomor }}</td>
+      <td class="doc-col">{{ item.nama_dokumen }}
+        {% if item.file_user %}
+        <br><a href="{{ item.file_user.url }}" style="font-size:7.5pt; color:#1d4ed8;">📄 lihat file</a>
+        {% endif %}
+      </td>
+      <td class="bool-col">{% if item.kelengkapan %}<span class="check">✓</span>{% endif %}</td>
+      <td class="bool-col">{% if not item.kelengkapan %}<span class="red">✓</span>{% endif %}</td>
+      <td class="bool-col">{% if item.kesesuaian %}<span class="check">✓</span>{% endif %}</td>
+      <td class="bool-col">{% if not item.kesesuaian %}<span class="red">✓</span>{% endif %}</td>
+      <td class="ket-col">{{ item.keterangan }}</td>
+    </tr>
+    {% endfor %}
+    <!-- Baris jasa konsultansi -->
+    <tr>
+      <td colspan="2" style="font-style:italic; font-size:8pt;">Jasa konsultansi yang diterima oleh klien</td>
+      <td colspan="5">{{ obj.jasa_konsultansi|default:"" }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- CATATAN -->
+<div class="catatan-box">
+  <p>*) Kolom 4 dan 6 harus disampaikan saat pengumpulan berkas.</p>
+  <p><strong>Catatan :</strong></p>
+  <p>Sertifikasi Produk Tipe 5 : 1–21</p>
+  <p>Sertifikasi Produk Tipe 1b : 1,2,3,7,8,10,11,14,15,19,22,23,24</p>
+  <p>Sertifikasi SMM ISO 9001 : 1–9</p>
+  <p>Sertifikasi HACCP : 1,2,3,4,3,7,8,18,25</p>
+</div>
+
+<!-- KESIAPAN LEMBAGA -->
+<div class="kesiapan-box">
+  <p><strong>Kesiapan Lembaga Sertifikasi BSPJI Bandar Lampung:</strong></p>
+  <p>– &nbsp; Auditor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ obj.auditor }}</p>
+  <p>– &nbsp; PPC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ obj.ppc }}</p>
+  <p>– &nbsp; Laboratorium : {{ obj.laboratorium }}</p>
+</div>
+
+<!-- STATUS KAJI ULANG -->
+<table class="status-outer">
+  <tr>
+    <td colspan="2" class="status-title">STATUS KAJI ULANG PERMOHONAN SERTIFIKASI</td>
+  </tr>
+  <tr>
+    <td style="width:50%; vertical-align:top; padding:8px;">
+      <strong>Kelengkapan Dokumen</strong><br><br>
+      <div class="cb-row">
+        <span class="cb">{% if obj.status_kelengkapan == 'BELUM' %}✓{% endif %}</span>
+        <span>Belum lengkap</span>
+      </div>
+      <div class="cb-row">
+        <span class="cb">{% if obj.status_kelengkapan == 'LENGKAP' %}✓{% endif %}</span>
+        <span>Lengkap</span>
+      </div>
+    </td>
+    <td style="width:50%; vertical-align:top; padding:8px; text-align:center;">
+      {{ obj.kota_tanggal }}, {{ obj.tanggal_verifikasi|date:"d/m/Y"|default:"___________" }}<br>
+      Diverifikasi Oleh:<br>
+      <div class="ttd-line"></div>
+      <strong>{{ obj.nama_verifikator|default:"____________________" }}</strong><br>
+      <span style="font-size:8pt;">{{ obj.jabatan_verifikator }}</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding:4px 8px; font-size:8.5pt; font-weight:bold;">Disposisi Ketua Tim PI</td>
+  </tr>
+  <tr>
+    <td colspan="2" class="disposisi-cell">{{ obj.disposisi_ketua_tim }}</td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding:4px 8px; font-size:8.5pt; font-weight:bold;">Disposisi Kepala</td>
+  </tr>
+  <tr>
+    <td colspan="2" class="disposisi-cell">{{ obj.disposisi_kepala }}</td>
+  </tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Tidak ada import Google Fonts - gunakan font lokal dari unfold */
+
+/* Sembunyikan tombol Filters unfold di semua halaman */
+a[class*="lg:rounded-t-default"][class*="lg:pb-11"],
+a[class*="lg:pb-11"][class*="border-base-200"] {
+    display: none !important;
+}
+
+/* Sembunyikan "Sistem SNI" di breadcrumb */
+#breadcrumbs a:first-child,
+.breadcrumbs a:first-child,
+nav[aria-label="Breadcrumb"] a:first-child,
+ol.flex.flex-wrap li:first-child {
+    display: none !important;
+}
+
+/* Sembunyikan fieldset dengan class hidden */
+fieldset.hidden,
+.module.hidden {
+    display: none !important;
+}
+
+.checklist-compact-row td,
+#checklistdokumen_set-group td,
+#checklistdokumen_set-group th {
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    vertical-align: middle !important;
+}
+/* Kolom No — sempit */
+#checklistdokumen_set-group .field-nomor {
+    width: 36px !important;
+}
+/* Kolom Lengkap & Sesuai — center, sempit */
+#checklistdokumen_set-group .field-kelengkapan,
+#checklistdokumen_set-group .field-kesesuaian {
+    width: 70px !important;
+    text-align: center !important;
+}
+/* Kolom File — sempit */
+#checklistdokumen_set-group .field-link_file_user {
+    width: 60px !important;
+    text-align: center !important;
+}
+/* Sembunyikan kolom DELETE dan header kosong di inline */
+#checklistdokumen_set-group .delete {
+    display: none !important;
+}

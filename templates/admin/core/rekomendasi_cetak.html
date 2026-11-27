@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Rekomendasi Tim Evaluasi — {{ formulir.nama_perusahaan }}</title>
+<style>
+  @page { size: A4; margin: 20mm 20mm 20mm 25mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; color: #000; line-height: 1.4; }
+
+  /* HEADER */
+  .header-table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+  .header-table td { vertical-align: middle; padding: 4px 6px; }
+  .logo-cell { width: 90px; text-align: center; border: 1px solid #000; }
+  .logo-cell img { max-height: 70px; max-width: 80px; }
+  .title-cell { text-align: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; }
+  .title-cell .form-label { font-size: 10pt; font-weight: normal; margin-bottom: 4px; }
+  .title-cell .main-title { font-size: 13pt; font-weight: bold; letter-spacing: 0.5px; }
+  .title-cell .sub-title { font-size: 9pt; }
+  .meta-cell { width: 155px; border: 1px solid #000; padding: 0; }
+  .meta-inner { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .meta-inner td { padding: 2px 5px; border-bottom: 1px solid #000; vertical-align: middle; }
+  .meta-inner td:first-child { white-space: nowrap; }
+  .meta-inner tr:last-child td { border-bottom: none; }
+
+  /* BODY */
+  .content { margin-top: 12pt; }
+  p { margin-bottom: 8pt; text-align: justify; }
+  .indent { text-indent: 0; padding-left: 14pt; }
+
+  /* DATA PERUSAHAAN */
+  .data-table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 11pt; }
+  .data-table td { padding: 2px 4px; vertical-align: top; }
+  .data-table td:first-child { width: 140px; }
+  .data-table td:nth-child(2) { width: 12px; text-align: center; }
+
+  /* DASAR */
+  .dasar-list { margin: 6pt 0 8pt 14pt; }
+  .dasar-list li { margin-bottom: 3pt; }
+
+  /* REKOMENDASI */
+  .rek-list { margin: 6pt 0 10pt 14pt; }
+  .rek-item { display: flex; gap: 8pt; margin-bottom: 6pt; align-items: flex-start; }
+  .rek-no { min-width: 16pt; font-weight: normal; }
+  .rek-box { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #000; vertical-align: middle; margin-right: 4px; text-align: center; line-height: 12px; font-size: 10pt; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  .rek-text { flex: 1; }
+
+  /* TANDA TANGAN */
+  .sig-section { margin-top: 16pt; }
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; margin-top: 10pt; }
+  .sig-box { text-align: center; }
+  .sig-space { height: 52pt; }
+  .sig-name { font-weight: bold; border-top: 1px solid #000; display: inline-block; min-width: 160px; padding-top: 2px; }
+  .sig-nip { font-size: 9.5pt; }
+
+  /* FOOTER NOTE */
+  .footer-note { margin-top: 12pt; font-size: 9pt; border-top: 1px solid #000; padding-top: 6pt; }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { -webkit-print-color-adjust: exact; }
+  }
+  .print-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 999;
+    background: #1e3a5f; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 13px; cursor: pointer; font-family: sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">&#128438; Cetak PDF</button>
+
+<!-- HEADER -->
+<table class="header-table">
+  <tr>
+    <td class="logo-cell" rowspan="2">
+      {% if profil and profil.logo_lembaga %}
+        <img src="{{ profil.logo_lembaga.url }}" alt="Logo">
+      {% else %}
+        <div style="font-size:8pt;font-weight:bold;text-align:center;color:#1e3a5f;padding:8px 4px;">BSPJI<br>BANDAR LAMPUNG</div>
+      {% endif %}
+    </td>
+    <td class="title-cell">
+      <div class="form-label">FORM</div>
+      <div class="main-title">REKOMENDASI TIM EVALUASI</div>
+      <div class="sub-title">(LSPro/LSSM/LSSHACCP/LPH/LSIH)</div>
+    </td>
+    <td class="meta-cell">
+      <table class="meta-inner">
+        <tr><td>Dokumen No</td><td>:</td><td>FR.MS-SS.49</td></tr>
+        <tr><td>Edisi/Revisi</td><td>:</td><td>1 / 01</td></tr>
+        <tr><td>TanggalTerbit</td><td>:</td><td>6/11/2025</td></tr>
+        <tr><td>Halaman</td><td>:</td><td>1 dari 1</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<!-- BODY -->
+<div class="content">
+  <p>
+    Berdasar Surat Tugas Nomor: {% if penugasan %}<u>{{ penugasan.formulir.nomor_berkas|default:"……………………" }}</u>{% else %}………………………{% endif %}
+    tanggal ………………………
+    maka telah dilaksanakan Rapat Pengkajian dan Evaluasi terhadap hasil pemeriksaan sistem mutu / mutu produk / kehalalan / sistem HACCP / standar IH* yang dilaksanakan oleh auditor dan laboratorium penguji**, serta dokumen terkait lainnya dalam pelaksanaan
+    Sertifikasi / Surveilen / Perluasan Ruang Lingkup / Resertifikasi
+    ………………………………… di bawah ini :
+  </p>
+
+  <table class="data-table">
+    <tr>
+      <td>Nama Perusahaan</td><td>:</td>
+      <td><u>{{ formulir.nama_perusahaan }}</u></td>
+    </tr>
+    <tr>
+      <td>Alamat Perusahaan</td><td>:</td>
+      <td>{{ formulir.alamat_kantor|default:"………………………………………" }}</td>
+    </tr>
+    <tr>
+      <td>Alamat Pabrik</td><td>:</td>
+      <td>{{ formulir.alamat_pabrik|default:"………………………………………" }}</td>
+    </tr>
+    <tr>
+      <td>Ruang Lingkup</td><td>:</td>
+      <td>{{ formulir.komoditi|default:"………………………………………" }}{% if formulir.sni_digunakan %} ({{ formulir.sni_digunakan }}){% endif %}</td>
+    </tr>
+    <tr>
+      <td>Tipe/Jenis<sup>1</sup></td><td>:</td>
+      <td>{{ formulir.tipe_jenis_produk|default:"………………………………………" }}</td>
+    </tr>
+    <tr>
+      <td>Merek<sup>1</sup></td><td>:</td>
+      <td>{{ formulir.merek_dagang|default:"………………………………………" }}</td>
+    </tr>
+  </table>
+
+  <p>Berdasarkan alasan/pertimbangan sebagai berikut :</p>
+  <ol class="dasar-list">
+    <li>Persyaratan Administrasi &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_1 == 'M' %}Memenuhi{% elif evaluasi.penilaian_1 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+    <li>Kesesuaian dengan Peraturan Perundangan &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_4 == 'M' %}Memenuhi{% elif evaluasi.penilaian_4 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+    <li>Hasil Audit <em>on site</em> &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_3 == 'M' %}Memenuhi{% elif evaluasi.penilaian_3 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+    <li>Hasil Uji Laboratorium<sup>*</sup> &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_5 == 'M' %}Memenuhi{% elif evaluasi.penilaian_5 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+    <li>Hasil Tindakan Perbaikan LKS &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_7 == 'M' %}Memenuhi{% elif evaluasi.penilaian_7 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+    <li>Kaji Ulang Laporan Audit<sup>*</sup> &nbsp;: &nbsp;
+      {% if evaluasi.penilaian_2 == 'M' or evaluasi.penilaian_6 == 'M' %}Memenuhi{% elif evaluasi.penilaian_2 == 'T' or evaluasi.penilaian_6 == 'T' %}Tidak Memenuhi{% else %}………{% endif %}
+    </li>
+  </ol>
+
+  <p>Maka Tim Evaluasi sepakat, untuk memberikan rekomendasi bahwa :*)</p>
+
+  <div class="rek-list">
+    <div class="rek-item">
+      <span class="rek-no">1.</span>
+      <span class="rek-box">{% if evaluasi.rekomendasi == 'TERBITKAN' %}&#10003;{% endif %}</span>
+      <span class="rek-text">Produk**/ LKS*) memenuhi persyaratan dan dapat diterbitkan/dipertahankan sertifikat /diperluas ruang lingkupnya/dilanjutkan Sidang Fatwa.</span>
+    </div>
+    <div class="rek-item">
+      <span class="rek-no">2.</span>
+      <span class="rek-box"></span>
+      <span class="rek-text">Produk**/ LKS*) belum memenuhi persyaratan dan segera dikeluarkan Surat Penundaan/Pembekuan/Pencabutan Sertifikat …………</span>
+    </div>
+    <div class="rek-item">
+      <span class="rek-no">3.</span>
+      <span class="rek-box">{% if evaluasi.rekomendasi == 'AUDIT_ULANG' %}&#10003;{% endif %}</span>
+      <span class="rek-text">Produk**/ LKS*) belum memenuhi persyaratan dan segera diperbaiki.</span>
+    </div>
+    <div class="rek-item">
+      <span class="rek-no">4.</span>
+      <span class="rek-box"></span>
+      <span class="rek-text">Rekomendasi lainnya</span>
+    </div>
+  </div>
+
+  {% if evaluasi.kesimpulan_evaluasi %}
+  <p>Catatan: {{ evaluasi.kesimpulan_evaluasi }}</p>
+  {% endif %}
+
+  <p>Demikian, surat rekomendasi ini dibuat untuk diproses lebih lanjut.</p>
+
+  <!-- TANDA TANGAN -->
+  <div class="sig-section">
+    <p style="margin-bottom:4pt;">Tim Evaluasi,</p>
+    <div class="sig-grid">
+      <!-- Ketua Tim = Lead Auditor -->
+      <div class="sig-box">
+        <div>Ketua Tim</div>
+        <div class="sig-space"></div>
+        <div>
+          <span class="sig-name">
+            {% if penugasan and penugasan.lead_auditor %}
+              {{ penugasan.lead_auditor.get_full_name|default:penugasan.lead_auditor.username }}
+            {% else %}
+              ………………………………………
+            {% endif %}
+          </span><br>
+          {% if penugasan and penugasan.lead_auditor %}
+          <span class="sig-nip">NIP. {{ penugasan.lead_auditor.nip|default:"…………………………" }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Anggota Tim = Auditor lain / PPC -->
+      <div class="sig-box">
+        <div>Anggota Tim</div>
+        <div class="sig-space"></div>
+        <div>
+          {% if penugasan and penugasan.auditor.exists %}
+            {% for au in penugasan.auditor.all %}
+              {% if not penugasan.lead_auditor or au.pk != penugasan.lead_auditor.pk %}
+              <span class="sig-name">{{ au.get_full_name|default:au.username }}</span><br>
+              <span class="sig-nip">NIP. {{ au.nip|default:"…………………………" }}</span><br><br>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <span class="sig-name">………………………………………</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATATAN KAKI -->
+  <div class="footer-note">
+    <div>*) &nbsp; coret yang tidak perlu</div>
+    <div>**) &nbsp; diisi nama produk</div>
+    <div><sup>1</sup> dituliskan jika diperlukan</div>
+    {% if evaluasi.nomor_rekomendasi %}
+    <div style="margin-top:6pt;">No. Surat: {{ evaluasi.nomor_rekomendasi }}</div>
+    {% endif %}
+  </div>
+</div>
+
+</body>
+</html>

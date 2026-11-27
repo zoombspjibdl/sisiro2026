@@ -1,0 +1,863 @@
+{% load static %}<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — SISIRO · BSPJI Bandar Lampung</title>
+    <link rel="icon" href="{% static 'logo_bspji.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-900: #0b3b8c;
+            --brand-800: #134ea8;
+            --brand-700: #1d4ed8;
+            --brand-600: #2563eb;
+            --brand-500: #3b82f6;
+            --brand-50:  #eff6ff;
+            --accent:    #16a34a;
+            --ink-900:   #0f172a;
+            --ink-700:   #334155;
+            --ink-500:   #64748b;
+            --ink-300:   #cbd5e1;
+            --ink-100:   #f1f5f9;
+            --danger:    #dc2626;
+            --danger-bg: #fef2f2;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--ink-900);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: relative;
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse 1200px 800px at 0% 0%, rgba(255,255,255,0.05), transparent 60%),
+                linear-gradient(135deg, #0a2540 0%, #0e3061 50%, #143a78 100%);
+            background-attachment: fixed;
+        }
+        /* Strip merah-putih institusional di paling atas */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            z-index: 50;
+            background: linear-gradient(to right, #c8102e 0%, #c8102e 50%, #ffffff 50%, #ffffff 100%);
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 0.7fr 0.95fr;
+        }
+
+        /* ===== Middle illustration ===== */
+        .hero-art {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 12px;
+            overflow: hidden;
+        }
+        .hero-art img {
+            max-width: 100%;
+            max-height: 78vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 18px 40px rgba(0,0,0,0.35));
+            animation: artFloat 6s ease-in-out infinite;
+        }
+        @keyframes artFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-art img { animation: none; }
+        }
+
+        /* ===== HERO (left) ===== */
+        .hero {
+            position: relative;
+            background: transparent;
+            color: #fff;
+            padding: 36px 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-top .badge {
+            width: 56px; height: 56px; border-radius: 8px;
+            background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+        .hero-top .badge img { width: 42px; height: 42px; object-fit: contain; }
+        .hero-top .org-name {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+        .hero-top .org-sub  {
+            font-size: 11px;
+            opacity: 0.80;
+            margin-top: 3px;
+            letter-spacing: 0.02em;
+        }
+        .hero-top .ministry {
+            font-size: 10.5px;
+            opacity: 0.65;
+            margin-top: 2px;
+            letter-spacing: 0.03em;
+        }
+
+        .hero-mid { position: relative; z-index: 2; max-width: 560px; }
+        .eyebrow {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.78);
+            border-left: 3px solid #ffffff;
+            padding: 2px 0 2px 12px;
+            margin-bottom: 16px;
+        }
+        .hero-brand {
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: 0.18em;
+            margin-bottom: 6px;
+        }
+        .hero-brand .ch {
+            display: inline-block;
+            transform-origin: 50% 60%;
+            animation: hbZoom 2.4s ease-in-out infinite;
+            will-change: transform;
+        }
+        .hero-brand .ch:nth-child(1) { animation-delay: 0.00s; }
+        .hero-brand .ch:nth-child(2) { animation-delay: 0.12s; }
+        .hero-brand .ch:nth-child(3) { animation-delay: 0.24s; }
+        .hero-brand .ch:nth-child(4) { animation-delay: 0.36s; }
+        .hero-brand .ch:nth-child(5) { animation-delay: 0.48s; }
+        .hero-brand .ch:nth-child(6) { animation-delay: 0.60s; }
+        @keyframes hbZoom {
+            0%   { transform: scale(1);    color: #ffffff; }
+            18%  { transform: scale(1.22); color: #ffffff; text-shadow: 0 6px 20px rgba(255,255,255,0.35); }
+            36%  { transform: scale(1);    color: #ffffff; }
+            100% { transform: scale(1);    color: #ffffff; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-brand .ch { animation: none; }
+        }
+        .hero-subtitle {
+            font-size: 17px;
+            font-weight: 500;
+            line-height: 1.35;
+            letter-spacing: 0;
+            opacity: 0.92;
+            margin-bottom: 14px;
+            max-width: 500px;
+        }
+        .hero-tagline {
+            font-size: 13.5px;
+            line-height: 1.65;
+            opacity: 0.75;
+            max-width: 500px;
+        }
+        .hero-tagline strong { color: #ffffff; font-weight: 600; opacity: 1; }
+
+        .hero-bottom {
+            position: relative;
+            z-index: 2;
+            font-size: 11.5px;
+            line-height: 1.55;
+            opacity: 0.78;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.14);
+            max-width: 560px;
+        }
+        .hero-bottom strong { font-weight: 700; opacity: 1; color: #fff; letter-spacing: 0.02em; }
+        .hero-bottom .copy-line { display: block; margin-top: 4px; opacity: 0.7; font-size: 11px; }
+
+        /* ===== FORM (right) ===== */
+        .form-side {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 36px;
+            background: transparent;
+        }
+        .form-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border: 1px solid rgba(15,23,42,0.08);
+            border-top: 3px solid var(--brand-700);
+            border-radius: 6px;
+            padding: 26px 28px 22px;
+            box-shadow:
+                0 1px 2px rgba(0,0,0,0.05),
+                0 12px 32px rgba(0,0,0,0.18);
+        }
+
+        .form-head { margin-bottom: 14px; }
+        .form-head .greet {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--brand-700);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .form-head h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink-900);
+            line-height: 1.25;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .form-head .sub {
+            display: block;
+            font-size: 12px;
+            color: var(--ink-500);
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid var(--ink-300);
+            border-radius: 4px;
+            padding: 0;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .tab {
+            padding: 9px 12px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-500);
+            border: none;
+            background: #f8fafc;
+            cursor: pointer;
+            border-radius: 0;
+            transition: color 0.15s, background 0.15s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.02em;
+        }
+        .tab + .tab { border-left: 1px solid var(--ink-300); }
+        .tab.active {
+            background: var(--brand-700);
+            color: #fff;
+        }
+        .tab svg { width: 16px; height: 16px; }
+
+        /* Alert inline */
+        .alert-error {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--danger-bg);
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-left: 4px solid var(--danger);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .alert-error svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+        /* Toast popup */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid #fecaca;
+            border-left: 4px solid var(--danger);
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            font-size: 14px;
+            font-weight: 500;
+            color: #7f1d1d;
+            min-width: 280px;
+            max-width: 420px;
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--danger); }
+        .toast-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #9ca3af;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .toast-close:hover { color: #374151; }
+
+        /* Form fields */
+        .field { margin-bottom: 10px; }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-700);
+            margin-bottom: 4px;
+            letter-spacing: 0.01em;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap .icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-500);
+            width: 15px; height: 15px;
+            pointer-events: none;
+        }
+        .input-wrap input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border: 1px solid var(--ink-300);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--ink-900);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+        }
+        .input-wrap input::placeholder { color: #94a3b8; }
+        .input-wrap input:focus {
+            border-color: var(--brand-700);
+            box-shadow: 0 0 0 2px rgba(29,78,216,0.18);
+            background: #fff;
+        }
+        .input-wrap .toggle-pw {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            color: var(--ink-500);
+            border-radius: 6px;
+        }
+        .input-wrap .toggle-pw:hover { color: var(--brand-700); background: var(--ink-100); }
+        .input-wrap .toggle-pw svg { width: 18px; height: 18px; display: block; }
+
+        .errorlist {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 6px;
+            list-style: none;
+        }
+
+        .row-utils {
+            display: flex;
+            justify-content: flex-end;
+            margin: 2px 0 10px;
+            font-size: 12.5px;
+        }
+        .row-utils a { color: var(--brand-700); text-decoration: none; font-weight: 600; }
+        .row-utils a:hover { text-decoration: underline; }
+
+        /* Submit */
+        .btn-login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px;
+            background: var(--brand-700);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .btn-login:hover { background: var(--brand-800); }
+        .btn-login:active { background: var(--brand-900); }
+        .btn-login svg { width: 16px; height: 16px; }
+
+        /* Divider with text */
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 14px 0 10px;
+            color: var(--ink-500);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .or-divider::before, .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--ink-100);
+        }
+
+        /* Secondary actions */
+        .secondary {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sec-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid var(--ink-300);
+            border-radius: 4px;
+            background: #f8fafc;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-700);
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+            font-family: inherit;
+            text-align: left;
+            width: 100%;
+        }
+        .sec-link:hover {
+            border-color: var(--brand-700);
+            color: var(--brand-700);
+            background: #fff;
+        }
+        .sec-link .ico {
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--brand-50);
+            color: var(--brand-700);
+            border-radius: 7px;
+            flex-shrink: 0;
+        }
+        .sec-link .ico svg { width: 14px; height: 14px; }
+        .sec-link .ttl { display: block; font-weight: 700; color: var(--ink-900); font-size: 12.5px; }
+        .sec-link .sub { display: block; font-weight: 500; color: var(--ink-500); font-size: 11px; margin-top: 1px; }
+        .sec-link:hover .ttl { color: var(--brand-700); }
+
+        /* Tracking inline form */
+        .tracking-form {
+            display: none;
+            margin-top: 10px;
+            background: var(--ink-100);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .tracking-form.show { display: block; }
+        .tracking-form .row { display: flex; gap: 8px; }
+        .tracking-form input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid var(--ink-300);
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            background: #fff;
+        }
+        .tracking-form input:focus { border-color: var(--brand-500); }
+        .tracking-form button {
+            padding: 10px 16px;
+            background: var(--brand-700);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .tracking-form button:hover { background: var(--brand-800); }
+        .tracking-form .hint { font-size: 11px; color: var(--ink-500); margin-top: 6px; }
+
+        /* Footer */
+        .footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--ink-100);
+            font-size: 11px;
+            color: var(--ink-500);
+            line-height: 1.45;
+        }
+        .footer .org { font-weight: 700; color: var(--ink-700); margin-bottom: 2px; font-size: 11.5px; }
+        .footer a { color: var(--brand-700); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+        .footer {
+            text-align: center;
+        }
+        .footer .row-contact {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 14px;
+            margin-top: 0;
+        }
+        .footer .copy {
+            display: block;
+            width: 100%;
+            color: #94a3b8;
+            font-size: 10.5px;
+            margin-top: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 980px) {
+            .page {
+                grid-template-columns: 1fr;
+                min-height: 100vh;
+                place-items: center;
+            }
+            .hero, .hero-art { display: none; }
+            .form-side { padding: 24px 18px; width: 100%; }
+            .form-card { padding: 24px 22px 20px; border-radius: 6px; }
+            .form-head h1 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Toast notification -->
+<div class="toast" id="toastMsg" role="alert" aria-live="assertive">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span id="toastText"></span>
+    <button class="toast-close" id="toastClose" aria-label="Tutup">×</button>
+</div>
+
+<div class="page">
+
+    <!-- ===== HERO ===== -->
+    <aside class="hero">
+        <div class="hero-top">
+            <div class="badge"><img src="{% static 'logo_bspji.png' %}" alt="Logo BSPJI"></div>
+            <div>
+                <div class="org-name">BSPJI Bandar Lampung</div>
+                <div class="org-sub">Balai Standardisasi dan Pelayanan Jasa Industri</div>
+                <div class="ministry">Kementerian Perindustrian · Republik Indonesia</div>
+            </div>
+        </div>
+
+        <div class="hero-mid">
+            <span class="eyebrow">Portal Resmi · Sertifikasi Produk LSPRO Lampung</span>
+            <h1 class="hero-brand" aria-label="SISIRO"><span class="ch">S</span><span class="ch">I</span><span class="ch">S</span><span class="ch">I</span><span class="ch">R</span><span class="ch">O</span></h1>
+            <div class="hero-subtitle">Sistem Integrasi Sertifikasi Produk</div>
+            <p class="hero-tagline">
+                Optimalkan daya saing produk anda melalui sertifikasi produk di <strong>BSPJI Bandar Lampung</strong>. Manfaatkan integrasi <strong>Portal SPPT SNI</strong> untuk proses yang lebih praktis, transparan, dan terpercaya.
+            </p>
+        </div>
+
+        <div class="hero-bottom">
+            <strong>LSPr-035-IDN</strong> &middot; Terakreditasi Komite Akreditasi Nasional (KAN)
+            <span class="copy-line">&copy; 2026 Kementerian Perindustrian Republik Indonesia &middot; BSPJI Bandar Lampung</span>
+        </div>
+    </aside>
+
+    <!-- ===== MIDDLE ILLUSTRATION ===== -->
+    <div class="hero-art" aria-hidden="true">
+        <img src="{% static 'ino.png' %}" alt="">
+    </div>
+
+    <!-- ===== FORM ===== -->
+    <main class="form-side">
+        <div class="form-card">
+
+            <div class="form-head">
+                <h1>Login</h1>
+                <span class="sub">Masuk menggunakan akun terdaftar.</span>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab {% if active_tab != 'admin' %}active{% endif %}" data-tab="pemohon" role="tab" aria-selected="{% if active_tab != 'admin' %}true{% else %}false{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Pemohon
+                </button>
+                <button type="button" class="tab {% if active_tab == 'admin' %}active{% endif %}" data-tab="admin" role="tab" aria-selected="{% if active_tab == 'admin' %}true{% else %}false{% endif %}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Internal LSPRO
+                </button>
+            </div>
+
+            {% if messages %}
+                {% for msg in messages %}
+                <div class="alert-error">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>{{ msg }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="user_type" id="user_type" value="{{ active_tab|default:'pemohon' }}">
+
+                <div class="field">
+                    <label for="id_username" id="lbl_username">Username Pemohon</label>
+                    <div class="input-wrap">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="id_password">Password</label>
+                    <div class="input-wrap">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        {{ form.password }}
+                        <button type="button" class="toggle-pw" id="togglePw" aria-label="Tampilkan password">
+                            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                        {{ form.password.errors }}
+                    </div>
+                </div>
+
+                <div class="row-utils">
+                    <a href="{% url 'signup' %}" id="link_register_inline">Belum punya akun? Daftar</a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <span id="btnLabel">Masuk sebagai Pemohon</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+
+            <div class="secondary" style="margin-top: 14px;">
+                <button type="button" class="sec-link" id="btnTrackToggle">
+                    <span class="ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </span>
+                    <span class="ttl">Lacak Status Permohonan</span>
+                </button>
+                <div class="tracking-form" id="trackingForm">
+                    <div class="row">
+                        <input type="text" id="trackingId" placeholder="Masukkan Kode Tracking" maxlength="36" autocomplete="off" spellcheck="false">
+                        <button type="button" id="trackingGo">Lacak</button>
+                    </div>
+                    <div class="hint">Kode tracking terdapat pada email konfirmasi pendaftaran.</div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div class="row-contact">
+                    <span><span class="mdi mdi-phone" style="vertical-align:middle;"></span> (0721) 706353</span>
+                    <a href="mailto:bspjibandarlampung@kemenperin.go.id"><span class="mdi mdi-email-outline" style="vertical-align:middle;"></span> bspjibandarlampung@kemenperin.go.id</a>
+                    <span class="copy">© 2026 BSPJI BANDAR LAMPUNG</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    // Inject classes & placeholders ke widget Django bawaan
+    (function () {
+        var u = document.getElementById('id_username');
+        var p = document.getElementById('id_password');
+        if (u) { u.setAttribute('placeholder', 'Masukkan username'); u.setAttribute('autocomplete', 'username'); }
+        if (p) { p.setAttribute('placeholder', '••••••••'); p.setAttribute('autocomplete', 'current-password'); }
+    })();
+
+    // Sync UI state on page load (penting saat form error dan tab admin aktif)
+    (function () {
+        var currentType = document.getElementById('user_type');
+        if (!currentType) return;
+        if (currentType.value === 'admin') {
+            var lbl = document.getElementById('lbl_username');
+            var btnLabel = document.getElementById('btnLabel');
+            var u = document.getElementById('id_username');
+            var registerLink = document.getElementById('link_register_inline');
+            if (lbl) lbl.textContent = 'Username Internal LSPRO';
+            if (btnLabel) btnLabel.textContent = 'Masuk sebagai Admin';
+            if (u) u.setAttribute('placeholder', 'Username petugas BSPJI');
+            if (registerLink) registerLink.style.visibility = 'hidden';
+        }
+    })();
+
+    // Tab switching (visual + label/hint)
+    document.querySelectorAll('.tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.tab').forEach(function (b) {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+
+            var mode = btn.dataset.tab;
+            var userType = document.getElementById('user_type');
+            var lbl = document.getElementById('lbl_username');
+            var btnLabel = document.getElementById('btnLabel');
+            var u = document.getElementById('id_username');
+            var registerLink = document.getElementById('link_register_inline');
+
+            if (mode === 'admin') {
+                userType.value = 'admin';
+                lbl.textContent = 'Username Internal LSPRO';
+                btnLabel.textContent = 'Masuk sebagai Admin';
+                if (u) u.setAttribute('placeholder', 'Username petugas BSPJI');
+                if (registerLink) registerLink.style.visibility = 'hidden';
+            } else {
+                userType.value = 'pemohon';
+                lbl.textContent = 'Username Pemohon';
+                btnLabel.textContent = 'Masuk sebagai Pemohon';
+                if (u) u.setAttribute('placeholder', 'Masukkan username');
+                if (registerLink) registerLink.style.visibility = 'visible';
+            }
+        });
+    });
+
+    // Toggle password visibility
+    (function () {
+        var btn = document.getElementById('togglePw');
+        var pw = document.getElementById('id_password');
+        var icon = document.getElementById('eyeIcon');
+        if (!btn || !pw) return;
+        btn.addEventListener('click', function () {
+            var isPw = pw.getAttribute('type') === 'password';
+            pw.setAttribute('type', isPw ? 'text' : 'password');
+            btn.setAttribute('aria-label', isPw ? 'Sembunyikan password' : 'Tampilkan password');
+            // Swap icon: open eye vs eye-off
+            icon.innerHTML = isPw
+                ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+                : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        });
+    })();
+
+    // ── Toast helper ──────────────────────────────────────────────
+    (function () {
+        var toast = document.getElementById('toastMsg');
+        var toastText = document.getElementById('toastText');
+        var toastClose = document.getElementById('toastClose');
+        var timer;
+        window.showToast = function (msg) {
+            toastText.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(timer);
+            timer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
+        };
+        toastClose.addEventListener('click', function () {
+            toast.classList.remove('show');
+            clearTimeout(timer);
+        });
+    })();
+
+    // ── Tampilkan Django messages sebagai toast ────────────────────
+    {% if messages %}
+    {% for msg in messages %}
+    (function() {
+        window.showToast('{{ msg|escapejs }}');
+        // Buka form tracking otomatis supaya user bisa coba lagi
+        var box = document.getElementById('trackingForm');
+        if (box) {
+            box.classList.add('show');
+            var inp = document.getElementById('trackingId');
+            if (inp) inp.focus();
+        }
+    })();
+    {% endfor %}
+    {% endif %}
+
+    // Tracking inline form
+    (function () {
+        var toggle = document.getElementById('btnTrackToggle');
+        var box = document.getElementById('trackingForm');
+        var go = document.getElementById('trackingGo');
+        var inp = document.getElementById('trackingId');
+        if (!toggle || !box) return;
+        toggle.addEventListener('click', function () {
+            box.classList.toggle('show');
+            if (box.classList.contains('show')) inp.focus();
+        });
+        function lacak() {
+            var id = (inp.value || '').trim();
+            // UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (36 karakter)
+            var uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            if (!id) {
+                inp.focus();
+                inp.style.borderColor = '#dc2626';
+                window.showToast('Masukkan kode tracking terlebih dahulu.');
+                return;
+            }
+            if (!uuidRegex.test(id)) {
+                inp.focus();
+                inp.style.borderColor = '#dc2626';
+                window.showToast('Format kode tracking tidak valid. Salin kode dari email konfirmasi pendaftaran.');
+                return;
+            }
+            window.location.href = '/tracking/' + id + '/';
+        }
+        go.addEventListener('click', lacak);
+        inp.addEventListener('keydown', function (e) {
+            inp.style.borderColor = '';
+            if (e.key === 'Enter') { e.preventDefault(); lacak(); }
+        });
+    })();
+</script>
+</body>
+</html>

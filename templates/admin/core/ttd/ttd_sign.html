@@ -1,0 +1,179 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Tanda Tangan Digital{% endblock %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+<style>
+  #ttd-wrap { display:flex; gap:20px; height:calc(100vh - 140px); min-height:500px; }
+  #pdf-col  { flex:1; background:#f1f5f9; border-radius:10px; overflow:hidden;
+              display:flex; flex-direction:column; align-items:center;
+              justify-content:center; padding:16px; gap:12px; min-width:0; }
+  #form-col { width:300px; flex-shrink:0; display:flex; flex-direction:column; gap:14px; }
+  .pdf-page-wrap { position:relative; display:inline-block; box-shadow:0 2px 12px rgba(0,0,0,0.4); }
+  #pdf-nav button { background:#e2e8f0; border:none; border-radius:4px;
+                    padding:3px 12px; cursor:pointer; font-size:16px; }
+  #pdf-nav button:hover { background:#cbd5e1; }
+</style>
+
+<div style="margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+  <a href="{% url 'ttd_list' %}" style="color:#64748b;font-size:13px;text-decoration:none;">← Kembali</a>
+  <span style="color:#cbd5e1;">|</span>
+  <span style="font-size:15px;font-weight:700;color:#1e293b;">{{ item.formulir.nama_perusahaan }}</span>
+  <span style="font-size:12px;color:#94a3b8;">— {{ item.formulir.get_jenis_permohonan_display }}</span>
+</div>
+
+<div id="ttd-wrap">
+
+  {# ── Kolom PDF Viewer ── #}
+  <div id="pdf-col">
+    <div id="pdf-loading" style="color:#94a3b8;font-size:13px;padding:40px 0;">Memuat PDF...</div>
+  </div>
+
+  {# ── Kolom Form ── #}
+  <div id="form-col">
+
+    {# Info QR overlay #}
+    <div style="background:#fefce8;border:1px solid #fde047;border-radius:8px;padding:12px;font-size:12px;color:#713f12;">
+      <div style="font-weight:600;margin-bottom:6px;"><span class="mdi mdi-map-marker" style="vertical-align:middle;"></span> Posisi QR Code</div>
+      <div>Kotak <span style="background:#ef4444;color:#fff;padding:1px 6px;border-radius:3px;font-size:11px;">merah</span>
+        pada halaman pertama menunjukkan letak QR Code BSrE.</div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid #fde047;font-size:11px;color:#92400e;">
+        x={{ ttd_x }}, y={{ ttd_y }}, {{ ttd_w }}×{{ ttd_h }} pt
+      </div>
+    </div>
+
+    {# Navigasi halaman #}
+    <div id="pdf-nav" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;
+      border-radius:8px;padding:10px;text-align:center;">
+      <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Halaman</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+        <button onclick="gantiHalaman(-1)">‹</button>
+        <span id="pdf-page-info" style="font-size:13px;font-weight:600;color:#1e293b;min-width:60px;text-align:center;"></span>
+        <button onclick="gantiHalaman(1)">›</button>
+      </div>
+    </div>
+
+    {# Link buka di tab baru #}
+    <a href="{% if item.file_sertifikat %}{{ item.file_sertifikat.url }}{% endif %}" target="_blank"
+      style="display:block;text-align:center;background:#f1f5f9;color:#475569;
+      padding:8px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">
+      <span class="mdi mdi-link" style="vertical-align:middle;"></span> Buka PDF di tab baru
+    </a>
+
+    {# Form passphrase #}
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px;">
+          Passphrase BSrE <span style="color:#dc2626;">*</span>
+        </label>
+        <input type="password" name="passphrase" id="inp-passphrase" required autofocus
+          placeholder="Masukkan passphrase Anda"
+          style="width:100%;border:1px solid #d1d5db;border-radius:6px;
+          padding:9px 12px;font-size:13px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Passphrase tidak disimpan di sistem.</div>
+      </div>
+      <button type="submit"
+        style="width:100%;background:#1d4ed8;color:#fff;padding:10px;
+        border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+        <span class="mdi mdi-draw-pen" style="vertical-align:middle;"></span>️ Tanda Tangani Sekarang
+      </button>
+    </form>
+
+    <a href="{% url 'ttd_ajukan' item.formulir.pk %}"
+      style="display:block;text-align:center;background:#f1f5f9;color:#475569;
+      padding:8px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">
+      <span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Ganti File PDF
+    </a>
+
+  </div>
+</div>
+
+<script>
+const PDF_URL  = "{% if item.file_sertifikat %}{{ item.file_sertifikat.url }}{% endif %}";
+const TTD_X = {{ ttd_x }};
+const TTD_Y = {{ ttd_y }};
+const TTD_W = {{ ttd_w }};
+const TTD_H = {{ ttd_h }};
+
+let pdfDoc = null, totalPages = 0, currentPage = 1;
+
+async function initPDF() {
+  // Tunggu layout selesai agar clientWidth tidak 0
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try {
+    pdfDoc = await pdfjsLib.getDocument({ url: PDF_URL, withCredentials: true }).promise;
+    totalPages = pdfDoc.numPages;
+    document.getElementById('pdf-loading').style.display = 'none';
+    if (totalPages > 1) document.getElementById('pdf-nav').style.display = 'block';
+    currentPage = 1; // buka langsung halaman pertama (tempat QR)
+    updateNavInfo();
+    await renderHalaman(currentPage);
+  } catch(e) {
+    document.getElementById('pdf-loading').textContent = 'Gagal memuat PDF: ' + e.message;
+    console.error(e);
+  }
+}
+
+async function renderHalaman(nomor) {
+  const col = document.getElementById('pdf-col');
+  col.querySelectorAll('.pdf-page-wrap').forEach(el => el.remove());
+
+  const page = await pdfDoc.getPage(nomor);
+  const vp0  = page.getViewport({ scale: 1.0 });
+  const colH = (col.clientHeight - 32) || 500;
+  const colW = (col.clientWidth - 32) || 600;
+  const scaleH = colH / vp0.height;
+  const scaleW = colW / vp0.width;
+  const scale = Math.min(scaleH, scaleW); // fit seluruh halaman sekaligus
+  const vp   = page.getViewport({ scale });
+
+  const wrap = document.createElement('div');
+  wrap.className = 'pdf-page-wrap';
+
+  const canvas = document.createElement('canvas');
+  canvas.width  = vp.width;
+  canvas.height = vp.height;
+  wrap.appendChild(canvas);
+
+  // Overlay QR hanya di halaman pertama
+  if (nomor === 1) {
+    const ox = TTD_X * scale;
+    const oy = vp.height - (TTD_Y + TTD_H) * scale;
+    const ow = TTD_W * scale;
+    const oh = TTD_H * scale;
+
+    const box = document.createElement('div');
+    box.style.cssText = `position:absolute;left:${ox}px;top:${oy}px;width:${ow}px;height:${oh}px;
+      border:2px dashed #ef4444;background:rgba(239,68,68,0.08);
+      box-sizing:border-box;pointer-events:none;`;
+
+    const lbl = document.createElement('div');
+    lbl.textContent = 'QR Code';
+    lbl.style.cssText = `position:absolute;top:-20px;left:0;background:#ef4444;color:#fff;
+      font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px 3px 0 0;white-space:nowrap;`;
+    box.appendChild(lbl);
+    wrap.appendChild(box);
+  }
+
+  col.appendChild(wrap);
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+}
+
+async function gantiHalaman(delta) {
+  const t = currentPage + delta;
+  if (t < 1 || t > totalPages) return;
+  currentPage = t;
+  updateNavInfo();
+  await renderHalaman(currentPage);
+}
+
+function updateNavInfo() {
+  document.getElementById('pdf-page-info').textContent = `${currentPage} / ${totalPages}`;
+}
+
+initPDF();
+</script>
+{% endblock %}

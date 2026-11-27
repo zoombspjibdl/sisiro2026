@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Kegiatan Audit — {{ label_periode }}</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #1e293b; background: #fff; }
+
+  @media print {
+    body { margin: 0; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    @page { size: A4 portrait; margin: 18mm 15mm 18mm 20mm; }
+  }
+
+  /* Cover */
+  .cover { text-align: center; padding: 60px 40px; border: 2px solid #1e3a5f; min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cover-instansi { font-size: 13px; font-weight: 700; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .cover-sub { font-size: 11px; color: #475569; margin-bottom: 40px; }
+  .cover-judul { font-size: 20px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+  .cover-periode { font-size: 15px; font-weight: 700; color: #2563eb; margin-bottom: 40px; }
+  .cover-divider { width: 80px; height: 3px; background: #1e3a5f; margin: 20px auto; }
+  .cover-meta { font-size: 11px; color: #475569; line-height: 2; }
+  .cover-meta strong { color: #1e293b; }
+
+  /* Header halaman isi */
+  .page-header { border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .page-header-title { font-size: 13px; font-weight: 700; color: #1e3a5f; }
+  .page-header-sub { font-size: 10px; color: #64748b; }
+
+  /* Statistik */
+  .stat-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .stat-box { flex: 1; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 800; }
+  .stat-lbl { font-size: 9px; color: #64748b; margin-top: 3px; font-weight: 600; text-transform: uppercase; }
+  .s-biru .stat-num { color: #1d4ed8; }
+  .s-hijau .stat-num { color: #059669; }
+  .s-kuning .stat-num { color: #d97706; }
+  .s-merah .stat-num { color: #dc2626; }
+
+  /* Temuan */
+  .temuan-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .temuan-box { flex: 1; border-radius: 6px; padding: 10px 12px; text-align: center; }
+  .t-conform { background: #d1fae5; border: 1px solid #6ee7b7; }
+  .t-minor   { background: #fef9c3; border: 1px solid #fde68a; }
+  .t-major   { background: #fee2e2; border: 1px solid #fca5a5; }
+  .t-obs     { background: #ede9fe; border: 1px solid #c4b5fd; }
+  .temuan-num { font-size: 20px; font-weight: 800; }
+  .t-conform .temuan-num { color: #059669; }
+  .t-minor .temuan-num   { color: #d97706; }
+  .t-major .temuan-num   { color: #dc2626; }
+  .t-obs .temuan-num     { color: #7c3aed; }
+  .temuan-lbl { font-size: 9px; font-weight: 700; margin-top: 3px; text-transform: uppercase; }
+
+  /* Section title */
+  .section-title { font-size: 11px; font-weight: 700; color: #1e3a5f; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin: 14px 0 8px; }
+
+  /* Tabel */
+  table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 12px; }
+  th { background: #1e3a5f; color: #fff; padding: 6px 8px; text-align: left; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .td-center { text-align: center; }
+  .td-bold { font-weight: 700; }
+
+  /* Badge */
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 9px; font-weight: 700; }
+  .b-hijau { background: #d1fae5; color: #065f46; }
+  .b-kuning { background: #fef9c3; color: #854d0e; }
+  .b-merah  { background: #fee2e2; color: #991b1b; }
+  .b-biru   { background: #dbeafe; color: #1e40af; }
+  .b-abu    { background: #f1f5f9; color: #475569; }
+
+  /* TTD */
+  .ttd-section { margin-top: 40px; display: flex; justify-content: flex-end; }
+  .ttd-box { text-align: center; width: 200px; }
+  .ttd-kota { font-size: 10px; margin-bottom: 4px; }
+  .ttd-space { height: 60px; border-bottom: 1px solid #1e293b; margin: 8px 0; }
+  .ttd-nama { font-size: 10px; font-weight: 700; }
+  .ttd-jabatan { font-size: 9px; color: #64748b; }
+
+  /* Print button */
+  .no-print { text-align: center; padding: 20px; }
+  .btn-print { background: #1d4ed8; color: #fff; border: none; padding: 10px 28px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Tombol cetak (tidak muncul saat print) -->
+<div class="no-print">
+  <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- COVER                                                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-instansi">Balai Standardisasi dan Pelayanan Jasa Industri</div>
+  <div class="cover-sub">Bandar Lampung — Kementerian Perindustrian RI</div>
+  <div class="cover-divider"></div>
+  <div class="cover-judul">Laporan Kegiatan Audit</div>
+  <div class="cover-periode">{{ label_periode }}</div>
+  <div style="font-size:10px;color:#64748b;margin-bottom:30px;">
+    Periode: {{ tgl_mulai|date:"j F Y" }} – {{ tgl_selesai|date:"j F Y" }}
+  </div>
+  <div class="cover-divider"></div>
+  <div class="cover-meta" style="margin-top:30px;">
+    <div><strong>Auditor:</strong> {{ nama_auditor }}</div>
+    <div><strong>Tanggal Cetak:</strong> {{ tgl_cetak }}</div>
+    <div style="margin-top:8px;"><strong>Total Penugasan:</strong> {{ total }} &nbsp;|&nbsp; <strong>Selesai:</strong> {{ selesai }}</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- HALAMAN ISI                                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="page-break">
+
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">Laporan Kegiatan Audit — {{ label_periode }}</div>
+      <div class="page-header-sub">BSPJI Bandar Lampung &nbsp;·&nbsp; Auditor: {{ nama_auditor }}</div>
+    </div>
+    <div class="page-header-sub">Dicetak: {{ tgl_cetak }}</div>
+  </div>
+
+  <!-- Ringkasan Kegiatan -->
+  <div class="section-title">Ringkasan Kegiatan</div>
+  <table style="width:48%;margin-bottom:14px;">
+    <thead>
+      <tr><th>Uraian</th><th style="width:60px;text-align:center;">Jumlah</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Total Penugasan Audit</td><td class="td-center td-bold">{{ total }}</td></tr>
+      <tr><td>Audit Selesai</td><td class="td-center" style="color:#059669;font-weight:700;">{{ selesai }}</td></tr>
+      <tr><td>Audit Dijadwalkan</td><td class="td-center" style="color:#d97706;font-weight:700;">{{ dijadwalkan }}</td></tr>
+      <tr><td>Audit Ditunda</td><td class="td-center" style="color:#dc2626;font-weight:700;">{{ ditunda }}</td></tr>
+    </tbody>
+  </table>
+
+  {% if total > 0 %}
+  <!-- Rekapitulasi Temuan -->
+  <div class="section-title">Rekapitulasi Temuan Audit</div>
+  {% with total_temuan=total_conform|add:total_minor|add:total_major|add:total_obs %}
+  <table style="width:60%;margin-bottom:14px;">
+    <thead>
+      <tr><th>Jenis Temuan</th><th style="width:60px;text-align:center;">Jumlah</th><th style="width:70px;text-align:center;">Persentase</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Conform</td>
+        <td class="td-center" style="color:#059669;font-weight:700;">{{ total_conform }}</td>
+        <td class="td-center">{% if total_temuan %}{% widthratio total_conform total_temuan 100 %}%{% else %}—{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Minor</td>
+        <td class="td-center" style="color:#d97706;font-weight:700;">{{ total_minor }}</td>
+        <td class="td-center">{% if total_temuan %}{% widthratio total_minor total_temuan 100 %}%{% else %}—{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Major</td>
+        <td class="td-center" style="color:#dc2626;font-weight:700;">{{ total_major }}</td>
+        <td class="td-center">{% if total_temuan %}{% widthratio total_major total_temuan 100 %}%{% else %}—{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Observasi</td>
+        <td class="td-center" style="color:#7c3aed;font-weight:700;">{{ total_obs }}</td>
+        <td class="td-center">{% if total_temuan %}{% widthratio total_obs total_temuan 100 %}%{% else %}—{% endif %}</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="font-weight:700;">Total Temuan</td>
+        <td class="td-center td-bold">{{ total_temuan }}</td>
+        <td class="td-center td-bold">100%</td>
+      </tr>
+    </tbody>
+  </table>
+  {% endwith %}
+  {% endif %}
+
+  <!-- Tabel Detail -->
+  <div class="section-title">Detail Kegiatan Audit</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22px;">No</th>
+        <th>Perusahaan / Industri</th>
+        <th style="width:70px;">Jenis</th>
+        <th style="width:70px;">Tgl Audit</th>
+        <th>Lokasi</th>
+        <th>Tim Auditor</th>
+        <th style="width:55px;">Status</th>
+        <th style="width:80px;">Kesimpulan</th>
+        <th style="width:60px;text-align:center;">C/Mi/Ma/Ob</th>
+        <th style="width:55px;text-align:center;">Tindakan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in penugasan_list %}
+      <tr>
+        <td class="td-center" style="color:#94a3b8;">{{ forloop.counter }}</td>
+        <td>
+          <div class="td-bold">{{ item.formulir.nama_perusahaan }}</div>
+          <div style="color:#64748b;font-size:9px;">{{ item.formulir.get_jenis_industri_display }}</div>
+        </td>
+        <td>
+          {% if item.formulir.jenis_permohonan == 'SERTIFIKASI_AWAL' %}<span class="badge b-biru">Awal</span>
+          {% elif item.formulir.jenis_permohonan == 'SURVEILEN' %}<span class="badge" style="background:#e0f2fe;color:#0369a1;">Surveilen</span>
+          {% else %}<span class="badge" style="background:#ede9fe;color:#5b21b6;">Resert.</span>{% endif %}
+        </td>
+        <td style="white-space:nowrap;">{{ item.penugasan.tanggal_audit|date:"j M Y" }}</td>
+        <td style="font-size:9px;">{{ item.penugasan.lokasi_audit|default:"-"|truncatechars:35 }}</td>
+        <td style="font-size:9px;">{{ item.tim }}</td>
+        <td>
+          {% if item.penugasan.status == 'SELESAI' %}<span class="badge b-hijau">Selesai</span>
+          {% elif item.penugasan.status == 'BERLANGSUNG' %}<span class="badge b-biru">Berlangsung</span>
+          {% elif item.penugasan.status == 'DITUNDA' %}<span class="badge b-merah">Ditunda</span>
+          {% else %}<span class="badge b-kuning">Dijadwalkan</span>{% endif %}
+        </td>
+        <td style="font-size:9px;">
+          {% if item.kesimpulan == '-' %}<span style="color:#94a3b8;">—</span>
+          {% else %}{{ item.kesimpulan }}{% endif %}
+        </td>
+        <td class="td-center" style="font-size:9px;white-space:nowrap;">
+          {% if item.stats %}
+          <span style="color:#059669;">{{ item.stats.conform }}</span>/<span style="color:#d97706;">{{ item.stats.minor }}</span>/<span style="color:#dc2626;">{{ item.stats.major }}</span>/<span style="color:#7c3aed;">{{ item.stats.observasi }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td class="td-center" style="font-size:9px;">
+          {% if item.tp_diterima or item.tp_ditolak or item.tp_pending %}
+          <span style="color:#059669;">✓{{ item.tp_diterima }}</span> <span style="color:#dc2626;">✗{{ item.tp_ditolak }}</span> <span style="color:#d97706;">⏳{{ item.tp_pending }}</span>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:16px;">Tidak ada kegiatan audit pada periode ini.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="font-size:9px;color:#94a3b8;margin-bottom:30px;">
+    Keterangan: C = Conform &nbsp;·&nbsp; Mi = Minor &nbsp;·&nbsp; Ma = Major &nbsp;·&nbsp; Ob = Observasi &nbsp;·&nbsp;
+    Tindakan: ✓ Diterima / ✗ Ditolak / ⏳ Pending
+  </div>
+
+  <!-- Tanda Tangan -->
+  <div class="ttd-section">
+    <div class="ttd-box">
+      <div class="ttd-kota">Bandar Lampung, {{ tgl_cetak }}</div>
+      <div class="ttd-kota">Auditor,</div>
+      <div class="ttd-space"></div>
+      <div class="ttd-nama">{{ nama_auditor }}</div>
+      <div class="ttd-jabatan">Auditor BSPJI Bandar Lampung</div>
+    </div>
+  </div>
+
+</div><!-- end page-break -->
+
+</body>
+</html>

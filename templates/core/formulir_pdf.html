@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Daftar Isian Permohonan - {{ f.nama_perusahaan }}</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 15mm 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 10.5pt; color: #000; background: #fff; }
+
+  /* HEADER */
+  .doc-header { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+  .doc-header td { border: 1px solid #000; padding: 3px 8px; vertical-align: middle; }
+  .logo-cell { width: 75px; text-align: center; }
+  .logo-cell img { width: 58px; height: auto; display: block; margin: 0 auto; }
+  .title-cell { text-align: center; vertical-align: middle; }
+  .title-cell .form-title { font-size: 13pt; font-weight: bold; }
+  .title-cell .form-subtitle { font-size: 11pt; font-weight: bold; margin-top: 2px; }
+  .meta-cell { font-size: 9pt; width: 195px; padding: 0; white-space: nowrap; }
+  .meta-cell table { width: 100%; border-collapse: collapse; }
+  .meta-cell td { border: none; padding: 1px 2px; vertical-align: top; white-space: nowrap; }
+  .meta-cell td.meta-k { width: 82px; }
+  .meta-cell td.meta-c { width: 10px; }
+  .meta-cell td.meta-v { }
+
+  /* SECTION */
+  .section { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: "Times New Roman", Times, serif; }
+  .section td, .section th { border: 1px solid #000; padding: 5px 8px; vertical-align: top; font-size: 10.5pt; }
+  .section-header { background: #fff; font-weight: bold; font-size: 11pt; }
+  .label-col { width: 55%; }
+  .value-col { width: 45%; }
+  .en { font-style: italic; font-size: 9pt; }
+  .sub-item { padding-left: 16px; margin-top: 2px; }
+  .value-box { min-height: 14px; border-bottom: 1px dotted #999; margin-bottom: 3px; padding-bottom: 1px; }
+  .terlampir { font-style: italic; }
+  .checkrow { display: block; margin-bottom: 2px; }
+
+  /* checkbox Ya/Tidak dua kolom, meniru form asli */
+  table.yn { width: 100%; border-collapse: collapse; }
+  table.yn td { border: none; padding: 0; }
+  table.yn .qcol { width: 60%; vertical-align: top; }
+  table.yn .ycol { width: 20%; text-align: center; vertical-align: top; }
+  .box { display: inline-block; width: 12px; height: 12px; border: 1px solid #000; text-align: center; line-height: 11px; font-size: 9pt; margin-right: 4px; }
+
+  /* TABEL INLINE */
+  .inner-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 4px; }
+  .inner-table th { background: #f0f0f0; border: 1px solid #000; padding: 3px; text-align: center; font-weight: bold; }
+  .inner-table td { border: 1px solid #000; padding: 3px 4px; }
+
+  /* FOOTER catatan */
+  .doc-footer { margin-top: 8px; font-size: 8.5pt; }
+
+  /* PRINT BUTTON - hidden on print */
+  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #1d4ed8; color: #fff;
+    border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 999; font-family: Arial, sans-serif; }
+  .print-btn:hover { background: #1e40af; }
+
+  .info-strip { font-size: 8.5pt; color: #555; font-family: Arial, sans-serif; margin: 6px 0 4px; }
+
+  @media print {
+    .print-btn { display: none; }
+  }
+
+  .page-break { page-break-before: always; }
+  .no-break { page-break-inside: avoid; }
+  .bold { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+
+<!-- ===== HEADER ===== -->
+<table class="doc-header">
+  <tr>
+    <td class="logo-cell">
+      <img src="/media/profil/logo/logo_bspji.png" alt="Logo BSPJI">
+    </td>
+    <td class="title-cell">
+      <div class="form-title">FORM</div>
+      <div class="form-subtitle">DAFTAR ISIAN PERMOHONAN</div>
+    </td>
+    <td class="meta-cell">
+      <table>
+        <tr><td class="meta-k">Dokumen No</td><td class="meta-c">:</td><td class="meta-v">FR.MS-SS.20</td></tr>
+        <tr><td class="meta-k">Edisi/Revisi</td><td class="meta-c">:</td><td class="meta-v">I/2</td></tr>
+        <tr><td class="meta-k">Tanggal Terbit</td><td class="meta-c">:</td><td class="meta-v">5/6/2026</td></tr>
+        <tr><td class="meta-k">Halaman</td><td class="meta-c">:</td><td class="meta-v">1 dari 11</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+<div class="info-strip">Jenis Permohonan: {{ f.get_jenis_permohonan_display }} &nbsp;|&nbsp; Standar Sertifikasi: {% for s in f.get_jenis_standar_list_display %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %} &nbsp;|&nbsp; Token: {{ f.tracking_token }}</div>
+
+<!-- ===== I. KETERANGAN UMUM ===== -->
+<table class="section">
+  <tr><td colspan="2" class="section-header">I. KETERANGAN UMUM <span class="en">(GENERAL DESCRIPTION)</span></td></tr>
+
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Jenis Industri <span class="en">(Industrial Type)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.get_jenis_industri_display }}</div></td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      2. &nbsp;a. Nama Pemohon <span class="en">(Applicant's Name)</span><br>
+      <div class="sub-item">b. Alamat <span class="en">(Address)</span></div>
+      <div class="sub-item">c. Telepon / Fax <span class="en">(Telephone / Fax)</span></div>
+      <div class="sub-item">d. Email <span class="en">(Email)</span></div>
+      <div class="sub-item">e. Kewarganegaraan <span class="en">(Nationality)</span></div>
+      <div class="sub-item">f. Bertindak sebagai (Jika sebagai kuasa harus dilampirkan surat kuasa) <span class="en">(Applicant's Position in the Company)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{{ f.nama_pemohon }}</div>
+      <div class="value-box">{{ f.alamat_pemohon }}</div>
+      <div class="value-box">{{ f.telepon_pemohon }}{% if f.fax_pemohon %} / {{ f.fax_pemohon }}{% endif %}</div>
+      <div class="value-box">{{ f.email_pemohon }}</div>
+      <div class="value-box">{{ f.kewarganegaraan }}</div>
+      <div class="value-box">{{ f.jabatan_pemohon }}</div>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      3. &nbsp;a. Nama Perusahaan <span class="en">(Company Name)</span><br>
+      <div class="sub-item">b. Bentuk Badan Hukum <span class="en">(Form of Legal Entity)</span></div>
+      <div class="sub-item">c. Alamat Kantor <span class="en">(Office Address)</span><br>
+        &nbsp;&nbsp;&nbsp;Telepon / Fax <span class="en">(Telephone / Fax)</span>
+      </div>
+      <div class="sub-item">d. Alamat Pabrik <span class="en">(Factory Address)</span><br>
+        &nbsp;&nbsp;&nbsp;Telepon / Fax <span class="en">(Telephone / Fax)</span>
+      </div>
+      <div class="sub-item">e. Akte Notaris <span class="en">(Notarial Deed)</span><br>
+        &nbsp;&nbsp;– Nomor <span class="en">(Number)</span><br>
+        &nbsp;&nbsp;– Tanggal <span class="en">(Date)</span><br>
+        &nbsp;&nbsp;– Notaris <span class="en">(Notary)</span><br>
+        &nbsp;&nbsp;– Alamat Notaris <span class="en">(Notary Address)</span>
+      </div>
+      <div class="sub-item">f. Izin Usaha Industri atau Nomor Induk Berusaha <span class="en">(Industrial Business Permit)</span></div>
+      <div class="sub-item">g. NPWP Perusahaan / Importir <span class="en">(NPWP of Company / Importer)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{{ f.nama_perusahaan }}</div>
+      <div class="value-box">{{ f.bentuk_badan_hukum }}</div>
+      <div class="value-box">{{ f.alamat_kantor }}</div>
+      <div class="value-box">{{ f.telepon_kantor }}</div>
+      <div class="value-box">{{ f.alamat_pabrik }}</div>
+      <div class="value-box">{{ f.telepon_pabrik }}</div>
+      <div class="value-box">{{ f.akte_notaris_nomor }}</div>
+      <div class="value-box">{{ f.akte_notaris_tanggal|date:"d/m/Y" }}</div>
+      <div class="value-box">{{ f.nama_notaris }}</div>
+      <div class="value-box">{{ f.alamat_notaris }}</div>
+      <div class="value-box">{{ f.izin_usaha_industri }}{% if f.nomor_izin_berusaha %} / {{ f.nomor_izin_berusaha }}{% endif %}</div>
+      <div class="value-box">{{ f.npwp_perusahaan }}{% if f.importir %} / {{ f.importir }}{% endif %}</div>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      4. &nbsp;a. Struktur Organisasi <span class="en">(Organization Structure)</span><br>
+      <div class="sub-item">b. Penanggung Jawab Mutu <span class="en">(Quality Coordinator)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{% if f.struktur_organisasi_file %}<span class="terlampir">Terlampir</span> <span class="en">(Attached)</span>{% else %}-{% endif %}</div>
+      <div class="value-box">{{ f.penanggung_jawab_mutu }}</div>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 2 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">5. &nbsp;Keanggotaan Dalam Asosiasi Produsen <span class="en">(Membership in Producers Associations)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.keanggotaan_asosiasi|default:"-" }}</div></td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      6. &nbsp;Jika lokasi pabrik lebih dari satu. Apakah memiliki kegiatan yang sama? Jika Ya, sebutkan lokasi yang melakukan kegiatan yang sama?
+      <span class="en">(If there are more than one factory location. Is there a location with the same activity, state the location with the same activity!)</span>
+      {% if f.multi_lokasi_pabrik %}<div class="sub-item">{{ f.lokasi_sama_sebutkan }}</div>{% endif %}
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.multi_lokasi_pabrik %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.multi_lokasi_pabrik %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      7. &nbsp;Apakah audit akan dilakukan untuk setiap lokasi? Jika Ya, kegiatan apa yang disubkontrakkan, dan kemana? Lampirkan daftar subkontrak (tahun terakhir)
+      <span class="en">(Will the audit be conducted for each location? If yes, what activities are being subcontracted, and where? Attach list of subcontracts (latest year))</span>
+      {% if f.audit_per_lokasi %}<div class="sub-item">{{ f.kegiatan_disubkontrak|default:"-" }}</div>{% endif %}
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.audit_per_lokasi %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.audit_per_lokasi %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      8. &nbsp;a. Apakah perusahaan pernah melakukan konsultasi dalam penyusunan sistem manajemen? <span class="en">(Did the company consult on the drafting management system?)</span><br>
+      <div class="sub-item">b. Jika "Ya", sebutkan nama konsultan yang digunakan <span class="en">(If "Yes", please state the name of consultant)</span></div>
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.pernah_konsultasi_sistem %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.pernah_konsultasi_sistem %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+      <div class="value-box" style="margin-top:6px;">{% if f.pernah_konsultasi_sistem %}{{ f.nama_konsultan }}{% endif %}</div>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">
+      9. &nbsp;Apakah ada fungsi / proses produksi perusahaan yang disubkontrakkan ke perusahaan lain? Sebutkan jika ada
+      <span class="en">(Is there any function / process of production outsourced to other company? Please mention, if any)</span>
+      {% if f.ada_subkontrak_fungsi %}<div class="sub-item">{{ f.detail_subkontrak|default:"-" }}</div>{% endif %}
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.ada_subkontrak_fungsi %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.ada_subkontrak_fungsi %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+    </td>
+  </tr>
+
+  <tr class="no-break">
+    <td class="label-col">10. &nbsp;Apakah perusahaan telah melakukan proses produksi dengan automasi level tinggi? <span class="en">(Has the company produced with high level of automation?)</span></td>
+    <td class="value-col">
+      <span class="box">{% if f.automasi_tinggi %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.automasi_tinggi %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 3 - INFORMASI LAIN ===== -->
+<table class="section page-break">
+  <tr><td colspan="2" class="section-header">INFORMASI LAIN <span class="en">(OTHER INFORMATION)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">
+      11. &nbsp;Apakah perusahaan pernah mendapat sertifikasi dari lembaga lain? <span class="en">(Has the company ever received certification from other institutions?)</span><br>
+      <span style="margin-top:4px; display:inline-block;">Jika ya, sertifikasi di bidang apa? <span class="en">(If yes, certification in what field?)</span></span>
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.pernah_sertifikasi_lain %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.pernah_sertifikasi_lain %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <table class="inner-table">
+        <tr>
+          <th style="width:8%;">No.</th>
+          <th>Bidang Sertifikasi <span class="en">(Field of Certification)</span></th>
+          <th>Lembaga Sertifikasi <span class="en">(Certification Body)</span></th>
+          <th>Standar Teknis <span class="en">(Technical Standards)</span></th>
+        </tr>
+        {% for s in f.sertifikasi_sebelumnya.all %}
+        <tr><td style="text-align:center;">{{ forloop.counter }}</td><td>{{ s.bidang_sertifikasi }}</td><td>{{ s.lembaga_sertifikasi }}</td><td>{{ s.standar_teknis }}</td></tr>
+        {% empty %}
+        <tr><td style="text-align:center;">1</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td style="text-align:center;">2</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td style="text-align:center;">dst</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        {% endfor %}
+      </table>
+    </td>
+  </tr>
+</table>
+
+<table class="section">
+  <tr><td colspan="2" class="section-header">II. LINGKUP SERTIFIKASI <span class="en">(SCOPE)</span></td></tr>
+  <tr><td colspan="2" class="bold">BAGIAN 1 – PRODUK <span class="en">(SECTION 1 – PRODUCTS)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">
+      1. &nbsp;a. Komoditi <span class="en">(Commodity)</span><br>
+      <div class="sub-item">b. Tipe / Jenis Produk <span class="en">(Product Type / Kind)</span></div>
+      <div class="sub-item">c. 1. Merek Dagang <span class="en">(Trademark)</span><br>
+        &nbsp;&nbsp;&nbsp;(Lampirkan Surat Izin Merek Dagang atau Surat Pendaftaran Merek Dagang)<br>
+        &nbsp;&nbsp;2. Lampirkan pencatatan kerja sama merek atau lisensi jika merek dagang bukan milik sendiri
+      </div>
+      <div class="sub-item">d. Kapasitas Produksi per Tahun <span class="en">(Production Capacity per Year)</span></div>
+      <div class="sub-item">e. Tahun Mulai Produksi <span class="en">(Year Started Production)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{% for mp in f.merek_produk.all %}{{ mp.komoditi|default:"-" }}{% if not forloop.last %}<br>{% endif %}{% empty %}-{% endfor %}</div>
+      <div class="value-box">{% for mp in f.merek_produk.all %}{{ mp.tipe_jenis_produk|default:"-" }}{% if not forloop.last %}<br>{% endif %}{% empty %}-{% endfor %}</div>
+      <div class="value-box">{% for mp in f.merek_produk.all %}{{ mp.merek_dagang|default:"-" }}{% if not forloop.last %}<br>{% endif %}{% empty %}-{% endfor %}{% if f.file_izin_merek %} (<span class="terlampir">Sertifikat Terlampir</span>){% endif %}</div>
+      <div class="value-box">{% if f.file_lisensi_merek %}<span class="terlampir">Terlampir</span>{% else %}-{% endif %}</div>
+      <div class="value-box">{{ f.kapasitas_produksi_per_tahun|default:"-" }}</div>
+      <div class="value-box">{{ f.tahun_mulai_produksi|default:"-" }}</div>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;SNI yang Digunakan <span class="en">(SNI Used)</span> (**)</td>
+    <td class="value-col"><div class="value-box">{{ f.sni_digunakan|default:"-" }}</div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      3. &nbsp;a. Apakah produk perusahaan diproduksi berdasarkan suatu lisensi? <span class="en">(Are the company's products produced under a license?)</span> (**)<br>
+      <div class="sub-item">b. Lisensi dari mana? <span class="en">(Where's the license from?)</span> (**)</div>
+    </td>
+    <td class="value-col">
+      <span class="box">{% if f.produksi_berdasarkan_lisensi %}&#10003;{% endif %}</span> Ya <span class="en">(Yes)</span>
+      &nbsp;&nbsp;<span class="box">{% if not f.produksi_berdasarkan_lisensi %}&#10003;{% endif %}</span> Tidak <span class="en">(No)</span>
+      <div class="value-box" style="margin-top:6px;">{% if f.produksi_berdasarkan_lisensi %}{{ f.asal_lisensi }}{% endif %}</div>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 4 ===== -->
+<table class="section page-break">
+  <tr><td colspan="2" class="bold">BAGIAN 2 – ORGANISASI <span class="en">(SECTION 2 – ORGANIZATION)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Diagram Bisnis <span class="en">(Business Diagram)</span></td>
+    <td class="value-col"><div class="value-box"><span class="terlampir">Terlampir</span> <span class="en">(Attached)</span></div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      2. &nbsp;a. Apakah Perusahaan berdasarkan subkontrak dari perusahaan lain? <span class="en">(Is the company based on subcontracting from other companies?)</span><br>
+      <div class="sub-item">b. Apakah Perusahaan memberikan subkontrak kepada perusahaan lain? <span class="en">(Does the company subcontract to other companies?)</span></div>
+    </td>
+    <td class="value-col">
+      <div><span class="box">{% if f.berdasarkan_subkontrak %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.berdasarkan_subkontrak %}&#10003;{% endif %}</span> Tidak</div>
+      <div style="margin-top:6px;"><span class="box">{% if f.memberikan_subkontrak %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.memberikan_subkontrak %}&#10003;{% endif %}</span> Tidak</div>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      3. &nbsp;a. Apakah Perusahaan menerbitkan perintah kerja atau ekivalennya? <span class="en">(Does the company issue work orders or equivalents?)</span><br>
+      <div class="sub-item">b. Jika Ya, apakah ini mengidentifikasikan suatu tumpak (batch) sebagai kelompok tersendiri? <span class="en">(If yes, does this identify a batch as a separate group?)</span></div>
+      <div class="sub-item">c. Apakah produk dan/atau kontainernya ada identifikasi perintah kerjanya dalam proses produksi? <span class="en">(Does the product and/or container have work order identification in the production process?)</span></div>
+      <div class="sub-item">d. Jika Tidak, jelaskan secara singkat bagaimana cara memisahkan produk yang tidak sesuai mutunya? <span class="en">(If No, briefly explain how to separate products that do not meet quality standards?)</span></div>
+    </td>
+    <td class="value-col">
+      <div><span class="box">{% if f.menerbitkan_perintah_kerja %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.menerbitkan_perintah_kerja %}&#10003;{% endif %}</span> Tidak</div>
+      <div style="margin-top:6px;"></div>
+      <div style="margin-top:6px;"><span class="box">{% if f.identifikasi_pada_kontainer %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.identifikasi_pada_kontainer %}&#10003;{% endif %}</span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">{{ f.cara_pisah_produk_tidak_sesuai|default:"-" }}</div>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 5 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">
+      4. &nbsp;a. Apakah dalam Perusahaan terdapat bagian / seksi jaminan mutu? <span class="en">(Does the company have a quality assurance department/section?)</span><br>
+      <div class="sub-item">b. Jika Ya, Kepala Bagian / Seksi Jaminan Mutu bertanggung jawab kepada siapa? <span class="en">(If yes, to whom is the Head of the Quality Assurance Department/Section responsible?)</span></div>
+      <div class="sub-item">c. Apakah dalam Perusahaan terdapat bagian / seksi pengendalian mutu? <span class="en">(Does the Company have a quality control department/section?)</span></div>
+      <div class="sub-item">d. Apakah bagian / seksi pengendalian mutu terpisah dari bagian / seksi jaminan mutu? <span class="en">(Is the quality control department/section separate from the quality assurance department/section?)</span></div>
+      <div class="sub-item">e. Jika Ya, Kepala Bagian / Seksi Pengendalian Mutu bertanggung jawab kepada siapa? <span class="en">(If Yes, to whom is the Head of the Quality Control Department/Section responsible?)</span></div>
+      <div class="sub-item">f. Jelaskan secara singkat cara Perusahaan untuk menjamin pengendalian mutu yang dilakukan inspektur pengendalian mutu? <span class="en">(Briefly explain how the Company ensures quality control carried out by quality control inspectors?)</span></div>
+      <div class="sub-item">g. Apakah petugas gudang / operator produksi bertanggung jawab atas inspeksi dan pengujian terhadap: Bahan? Operasi selama proses? Produk akhir? <span class="en">(Are warehouse personnel/production operators responsible for inspection and testing of: Materials? Operations during the process? Final products?)</span></div>
+    </td>
+    <td class="value-col">
+      <div><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">&nbsp;</div>
+      <div style="margin-top:6px;"><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+      <div style="margin-top:6px;"><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">&nbsp;</div>
+      <div class="value-box" style="margin-top:6px;">&nbsp;</div>
+      <div style="margin-top:6px;"><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 6 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">
+      h. Jika Ya, apakah mereka dipantau oleh bagian pengendalian mutu? <span class="en">(If Yes, are they monitored by the quality control department?)</span><br>
+      <div class="sub-item">i. Apakah audit mutu dilaksanakan? Jika Ya, dilakukan oleh siapa? <span class="en">(Are quality audits carried out? If Yes, by whom?)</span></div>
+    </td>
+    <td class="value-col">
+      <div><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+      <div style="margin-top:6px;"><span class="box"></span> Ya &nbsp;<span class="box"></span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">&nbsp;</div>
+    </td>
+  </tr>
+
+  <tr><td colspan="2" class="bold">BAGIAN 3 – BAHAN BAKU, BAHAN PENOLONG, DAN JASA SUBKONTRAK <span class="en">(SECTION 3 – RAW MATERIALS, AUXILIARY MATERIALS, AND SUBCONTRACT)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Bahan Baku (Untuk Kegiatan Produksi 3 Tahun Terakhir) <span class="en">(Raw Materials for Production Activities Last 3 Year)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.jenis_bahan_baku|default:"-" }}</div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;Bahan Penolong (Untuk Kegiatan Produksi 3 Tahun Terakhir) <span class="en">(Auxiliary Materials for Production Activities Last 3 Year)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.spesifikasi_bahan_baku|default:"-" }}</div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">3. &nbsp;Jasa Subkontrak (Untuk Kegiatan Produksi 1 Tahun Terakhir) <span class="en">(Subcontract for Production Activities Last 1 Year)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.supplier_utama|default:"-" }}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="bold">BAGIAN 4 – PRODUKSI <span class="en">(SECTION 4 – PRODUCTION)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Diagram Proses Produksi <span class="en">(Production Process Diagram)</span></td>
+    <td class="value-col"><div class="value-box"><span class="terlampir">Terlampir</span> <span class="en">(Attached)</span></div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;Daftar Peralatan Produksi <span class="en">(List of Production Equipment)</span></td>
+    <td class="value-col"><div class="value-box">{% if f.daftar_mesin_produksi %}<span class="terlampir">Terlampir</span> <span class="en">(Attached)</span>{% else %}-{% endif %}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="bold">BAGIAN 5 – PENGENDALIAN MUTU <span class="en">(SECTION 5 – QUALITY CONTROL)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Jelaskan secara singkat cara pengendalian mutu (inspeksi/pengujian) yang dilakukan, termasuk pengambilan contohnya? <span class="en">(Briefly explain how quality control (inspection/testing) is carried out, including sampling?)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.tahapan_proses_kritis|default:"-" }}</div></td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 7 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;Peralatan Inspeksi/Pengujian <span class="en">(Inspection/Testing Equipment)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.peralatan_inspeksi_pengujian|default:"-" }}</div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      3. &nbsp;a. Apakah pengujian mutu produk perusahaan sesuai persyaratan dapat dilakukan di laboratorium uji perusahaan? <span class="en">(Can testing the quality of the company's products according to the requirements be carried out in the company's test laboratory?)</span><br>
+      <div class="sub-item">b. Jika "Ya", lampirkan laporan hasil pengujian <span class="en">(If "Yes", attach a test report)</span></div>
+      <div class="sub-item">c. Jika jawaban 3.a "Tidak", apakah perusahaan mengadakan kerja sama pengujian mutu dengan laboratorium uji independen? <span class="en">(If the answer to 3.a is "No", does the company enter into a quality testing collaboration with an independent testing laboratory?)</span></div>
+      <div class="sub-item">d. Jika jawaban 3.c "Ya", sebutkan nama laboratorium dan lampirkan surat perjanjian uji <span class="en">(If answer 3.c is "Yes", state the name of the laboratory and attach a test agreement)</span></div>
+    </td>
+    <td class="value-col">
+      <div><span class="box">{% if f.pengujian_di_lab_sendiri %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.pengujian_di_lab_sendiri %}&#10003;{% endif %}</span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">{% if f.pengujian_di_lab_sendiri %}<span class="terlampir">Terlampir</span>{% else %}-{% endif %}</div>
+      <div style="margin-top:6px;"><span class="box">{% if f.kerjasama_lab_independen %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.kerjasama_lab_independen %}&#10003;{% endif %}</span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">{% if f.kerjasama_lab_independen %}{{ f.nama_laboratorium }}{% endif %}</div>
+    </td>
+  </tr>
+
+  <tr><td colspan="2" class="bold">BAGIAN 6 – DOKUMENTASI <span class="en">(SECTION 6 – DOCUMENTATION)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Dokumen Terkendali Untuk Sistem Manajemen yang Dipakai (Misalnya Dokumen Mutu ISO 9001:2015, HACCP Plan, dsb) <span class="en">(Controlled Documents for the Management System in Use (e.g., ISO 9001:2015 Quality Documents, HACCP Plan, etc.))</span></td>
+    <td class="value-col"><div class="value-box"><span class="terlampir">Terlampir</span> <span class="en">(Attached)</span></div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;Daftar Seluruh Dokumen Perusahaan (Daftar Dokumen Induk) <span class="en">List of All Company Documents (List of Master Documents)</span></td>
+    <td class="value-col"><div class="value-box"><span class="terlampir">Terlampir</span> <span class="en">(Attached)</span></div></td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 8 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">3. &nbsp;Sistem Manajemen yang Dipakai <span class="en">(Management System Used)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.sistem_manajemen_dipakai|default:"-" }}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="bold">BAGIAN 7 – PEMBUBUHAN TANDA SNI <span class="en">(SECTION 7 – AFFIXING SNI SIGN)</span> (**)</td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Ilustrasi dan cara pembubuhan tanda SNI (misalnya label khusus, dicetak, dll) yang akan digunakan <span class="en">(Illustration and method of affixing the SNI mark (e.g. special label, printed, etc.) to be used)</span></td>
+    <td class="value-col"><div class="value-box"><span class="terlampir">Terlampir</span> <span class="en">(Attached)</span></div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">2. &nbsp;Jelaskan pada tahapan produksi mana pembubuhan tanda SNI dilakukan <span class="en">(Explain at which stage of production the affixing of the SNI mark is carried out)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.tahapan_pembubuhan_sni|default:"-" }}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="section-header">III. TENAGA KERJA <span class="en">(LABOR)</span></td></tr>
+  <tr class="no-break">
+    <td class="label-col">1. &nbsp;Tenaga Kerja Total <span class="en">(Total Labor)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.total_tenaga_kerja|default:"-" }}</div></td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      2. &nbsp;a. Tenaga Kerja Langsung yang Terlatih <span class="en">(Trained Direct Labor)</span>:<br>
+      <div class="sub-item">– Bidang Produksi <span class="en">(Production Section)</span></div>
+      <div class="sub-item">– Bidang Pengendalian Mutu <span class="en">(Quality Control Section)</span></div>
+      <div class="sub-item">– Bidang Perawatan <span class="en">(Maintenance Section)</span></div>
+      <div class="sub-item">– Internal Auditor <span class="en">(Internal Auditor)</span></div>
+      <div style="margin-top:6px;">b. Tenaga Kerja Tidak Langsung <span class="en">(Indirect Labor)</span>:</div>
+      <div class="sub-item">– Staf <span class="en">(Staff)</span></div>
+      <div class="sub-item">– Bukan Staf <span class="en">(Non Staff)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{{ f.tk_produksi|default:"-" }}</div>
+      <div class="value-box">{{ f.tk_quality_control|default:"-" }}</div>
+      <div class="value-box">{{ f.tk_perawatan|default:"-" }}</div>
+      <div class="value-box">{{ f.internal_auditor|default:"-" }}</div>
+      <div style="height:8px;"></div>
+      <div class="value-box">{{ f.tk_staf|default:"-" }}</div>
+      <div class="value-box">{{ f.tk_non_staf|default:"-" }}</div>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      4. &nbsp;Tenaga Ahli <span class="en">(Expert)</span>:<br>
+      <div class="sub-item">– Indonesia <span class="en">(Indonesian)</span></div>
+      <div class="sub-item">– Asing <span class="en">(Foreign)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{{ f.tenaga_ahli_indonesia|default:"-" }}</div>
+      <div class="value-box">{{ f.tenaga_ahli_asing|default:"-" }}</div>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 9 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">
+      5. &nbsp;Apakah tenaga kerja bekerja dengan shift? Jika "Ya", sebutkan jumlah shift <span class="en">(Does the labor work in shifts? If "Yes", please state the total number of shift)</span>
+    </td>
+    <td class="value-col">
+      <div><span class="box">{% if f.kerja_shift %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.kerja_shift %}&#10003;{% endif %}</span> Tidak</div>
+      <div class="value-box" style="margin-top:6px;">{% if f.kerja_shift %}{{ f.jumlah_shift }}{% endif %}</div>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">6. &nbsp;Jika terdapat shift, apakah pekerjaan yang dilakukan pada setiap shift sama atau tidak? <span class="en">(If there are shifts, is the work for each shift the same or not?)</span></td>
+    <td class="value-col">
+      <span class="box">{% if f.pekerjaan_shift_sama %}&#10003;{% endif %}</span> Ya &nbsp;<span class="box">{% if not f.pekerjaan_shift_sama %}&#10003;{% endif %}</span> Tidak
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">7. &nbsp;Jika terdapat shift, berapa jumlah pekerja untuk setiap shift? <span class="en">(If there are shifts, how many employees are assigned to each shift?)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.jumlah_pekerja_per_shift|default:"-" }}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="section-header">IV. PEMASARAN <span class="en">(MARKETING)</span></td></tr>
+  <tr class="no-break">
+    <td colspan="2">
+      1. &nbsp;Volume produksi selama 3 (tiga) tahun terakhir <span class="en">(Production volume for the last 3 (three) years)</span>:
+      <table class="inner-table">
+        <tr><th>Tahun <span class="en">(Year)</span></th><th>Jenis Produk <span class="en">(Product Type)</span></th><th>Spesifikasi <span class="en">(Specification)</span></th><th>Jumlah Produksi <span class="en">(Production Quantity)</span></th></tr>
+        {% for v in f.volume_produksi.all %}
+        <tr><td>{{ v.tahun }}</td><td>{{ v.jenis_produk }}</td><td>{{ v.spesifikasi }}</td><td>{{ v.jumlah_produksi }}</td></tr>
+        {% empty %}
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        {% endfor %}
+      </table>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">
+      2. &nbsp;Daerah Pemasaran <span class="en">(Marketing Area)</span>:<br>
+      <div class="sub-item">a. Lokal <span class="en">(Local)</span></div>
+      <div class="sub-item">b. Ekspor <span class="en">(Export)</span></div>
+      <div class="sub-item" style="padding-left:28px;">– Ekspor ke Negara ASEAN <span class="en">(Export to ASEAN Countries)</span></div>
+      <div class="sub-item" style="padding-left:28px;">– Ekspor ke Negara Lain <span class="en">(Export to other Countries)</span></div>
+    </td>
+    <td class="value-col">
+      <div class="value-box">{{ f.pemasaran_lokal|default:"-" }}</div>
+      <div style="height:6px;"></div>
+      <div class="value-box">{{ f.ekspor_asean|default:"-" }}</div>
+      <div class="value-box">{{ f.ekspor_negara_lain|default:"-" }}</div>
+    </td>
+  </tr>
+  <tr class="no-break">
+    <td class="label-col">3. &nbsp;Persyaratan Mutu yang Dikehendaki Pasar <span class="en">(Market Quality Requirements)</span></td>
+    <td class="value-col"><div class="value-box">{{ f.persyaratan_mutu_pasar|default:"-" }}</div></td>
+  </tr>
+
+  <tr><td colspan="2" class="section-header">VI. LAIN-LAIN <span class="en">(OTHER)</span></td></tr>
+</table>
+
+<!-- ===== HALAMAN 10 ===== -->
+<table class="section page-break">
+  <tr class="no-break">
+    <td class="label-col">
+      Apa motivasi perusahaan mengajukan permohonan sertifikasi? <span class="en">(What is the company's motivation to apply for the certification?)</span>
+    </td>
+    <td class="value-col">
+      <span class="checkrow"><span class="box">{% if 'penghematan' in f.motivasi_sertifikasi %}&#10003;{% endif %}</span> a. Penghematan <span class="en">(Savings)</span></span>
+      <span class="checkrow"><span class="box">{% if 'penyederhanaan' in f.motivasi_sertifikasi %}&#10003;{% endif %}</span> b. Penyederhanaan <span class="en">(Simplification)</span></span>
+      <span class="checkrow"><span class="box">{% if 'menjamin_mutu' in f.motivasi_sertifikasi %}&#10003;{% endif %}</span> c. Menjamin Mutu <span class="en">(Guarantee Quality)</span></span>
+      <span class="checkrow"><span class="box">{% if 'diwajibkan' in f.motivasi_sertifikasi %}&#10003;{% endif %}</span> d. Karena Diwajibkan Peraturan <span class="en">(Required by Regulations)</span></span>
+      <span class="checkrow"><span class="box">{% if 'lainnya' in f.motivasi_sertifikasi %}&#10003;{% endif %}</span> e. Lainnya <span class="en">(Other)</span> {{ f.motivasi_lainnya }}</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="text-align:center; font-weight:bold; padding:14px;">
+      KETERANGAN TERSEBUT DI ATAS DIBUAT DENGAN SESUNGGUHNYA<br>
+      <span class="en" style="font-weight:normal;">(THE ABOVE STATEMENT IS MADE IN TRUE)</span>
+    </td>
+  </tr>
+</table>
+
+<!-- ===== HALAMAN 11 - PERNYATAAN & TANDA TANGAN ===== -->
+<table class="section page-break">
+  <tr>
+    <td colspan="2" style="padding:16px;">
+      <p>Bersama ini kami menyatakan bertanggung jawab penuh atas pemenuhan persyaratan SNI, pemenuhan persyaratan proses sertifikasi dan bersedia memberikan akses terhadap lokasi dan/atau informasi yang diperlukan oleh LSPro dalam melaksanakan kegiatan sertifikasi serta sanggup untuk mematuhi ketentuan dan tata cara sertifikasi, apabila permohonan sertifikasi disetujui.</p>
+      <p class="en" style="margin-top:8px;">We hereby declare that we are fully responsible for complying with all SNI and certification requirements. We are willing to provide access to any location and/or information required by the Product Certification Body (LSPro) in conducting certification activities. We further agree to comply with all applicable certification provisions and procedures should our certification application be approved.</p>
+
+      <div style="margin-top:60px; text-align:right;">
+        Pemohon <span class="en">(Applicant)</span>,<br>
+        {{ f.tempat_tanda_tangan|default:"...................." }}, {% if f.tanggal_tanda_tangan %}{{ f.tanggal_tanda_tangan|date:"d/m/Y" }}{% else %}...../...../........{% endif %}<br>
+        <span class="en">(Place), (Date/Month/Year)</span>
+      </div>
+
+      <div style="margin-top:70px; text-align:right;">
+        Nama <span class="en">(Name)</span>: {{ f.nama_penandatangan|default:"...................................." }}<br>
+        Jabatan <span class="en">(Position)</span>: {{ f.jabatan_penandatangan|default:"...................................." }}
+      </div>
+    </td>
+  </tr>
+</table>
+
+<!-- FOOTER catatan -->
+<div class="doc-footer">
+  Catatan <span class="en">(Note)</span>:<br>
+  **) Tambahan Khusus LSPro <span class="en">(Special addition for LSPro)</span>
+</div>
+
+<!-- QR CODE TRACKING -->
+<div style="margin-top:16px; border-top:1px solid #000; padding-top:12px; display:flex; align-items:center; gap:20px;">
+    <div>
+        <canvas id="qrcode" style="width:80px; height:80px;"></canvas>
+    </div>
+    <div style="font-size:8pt; color:#333; line-height:1.6; font-family: Arial, sans-serif;">
+        <strong>Scan untuk cek status permohonan</strong><br>
+        {{ f.nama_perusahaan }}<br>
+        <span style="color:#666; font-size:7.5pt;" id="tracking-url-label"></span>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+    var trackingUrl = window.location.origin + '/tracking/{{ f.tracking_token }}';
+    document.getElementById('tracking-url-label').textContent = trackingUrl;
+    QRCode.toCanvas(document.getElementById('qrcode'), trackingUrl, {
+        width: 80,
+        margin: 1,
+        color: { dark: '#000000', light: '#ffffff' }
+    });
+</script>
+
+</body>
+</html>

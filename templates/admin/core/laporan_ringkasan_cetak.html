@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Ringkasan - FR.MS-SS.35</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 10.5pt; background: #e8e8e8; display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; background: #2c3e50; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.toolbar button { background: #27ae60; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+.toolbar a.btn-back { background: #7f8c8d; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.toolbar a.btn-edit { background: #2980b9; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.page { width: 210mm; min-height: 297mm; background: white; padding: 12mm 15mm 15mm 18mm; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+
+.header-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.logo-cell { width: 75px; border: 1.5px solid #000; text-align: center; padding: 4px; vertical-align: middle; }
+.logo-cell img { width: 62px; height: auto; }
+.title-cell { border: 1.5px solid #000; border-left: none; text-align: center; vertical-align: middle; padding: 5px 8px; }
+.title-form { font-size: 10pt; font-weight: bold; letter-spacing: 1px; }
+.title-main { font-size: 12pt; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+.title-note { font-size: 8.5pt; font-style: italic; margin-top: 2px; }
+.info-cell { width: 195px; border: 1.5px solid #000; border-left: none; padding: 0; vertical-align: top; font-size: 8.5pt; }
+.info-row { display: flex; align-items: baseline; border-bottom: 1px solid #000; padding: 3px 6px; font-size: 8.5pt; line-height: 1.4; white-space: nowrap; }
+.info-row:last-child { border-bottom: none; }
+.info-label { white-space: nowrap; flex: 0 0 66px; }
+.info-sep { flex: 0 0 8px; }
+.info-value { font-weight: bold; white-space: nowrap; }
+
+.sect-title { font-size: 11pt; font-weight: bold; margin: 14px 0 6px; }
+.data-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; font-size: 10pt; }
+.data-table td, .data-table th { border: 1px solid #000; padding: 5px 8px; vertical-align: top; }
+.data-table td.label-cell { width: 32%; background: #ede9f5; font-weight: 600; }
+.data-table td.label-cell small { display: block; font-weight: 400; font-style: italic; font-size: 8pt; color: #444; }
+.data-table th { background: #ede9f5; text-align: left; font-weight: 700; }
+.scheme-line { display: block; }
+.scheme-mark { display: inline-block; width: 14px; }
+
+.stat-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10pt; text-align: center; }
+.stat-table th, .stat-table td { border: 1px solid #000; padding: 8px; }
+.stat-table th { background: #ede9f5; font-weight: 700; }
+.stat-table td { font-size: 14pt; font-weight: 800; }
+
+.findings-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9.5pt; }
+.findings-table th, .findings-table td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; text-align: left; }
+.findings-table th { background: #ede9f5; font-weight: 700; }
+.badge-status { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 8.5pt; font-weight: 700; }
+.st-MINOR { background: #fef3c7; color: #92400e; }
+.st-MAJOR { background: #fee2e2; color: #991b1b; }
+.st-OBSERVASI { background: #ede9fe; color: #5b21b6; }
+
+.note-box { background: #f8f8f8; border: 1px solid #ccc; padding: 8px 10px; font-size: 9pt; font-style: italic; margin-bottom: 10px; }
+
+.sig-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 10pt; }
+.sig-table td { border: 1px solid #000; padding: 8px 10px; width: 50%; vertical-align: top; }
+.sig-role { font-weight: bold; margin-top: 2px; }
+.sig-space { height: 48px; }
+
+.footer { margin-top: 14px; font-size: 8.5pt; border-top: 1px solid #aaa; padding-top: 5px; }
+
+@media print {
+  body { background: white; padding: 0; margin: 0; }
+  .toolbar { display: none !important; }
+  .page { box-shadow: none; padding: 10mm 15mm 15mm 18mm; width: 210mm; min-height: 297mm; margin: 0; }
+  @page { size: A4; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨️ Cetak</button>
+  <a class="btn-edit" href="/penugasan/{{ penugasan.pk }}/laporan-ringkasan/">✏️ Edit</a>
+  <a class="btn-back" href="/penugasan/{{ penugasan.pk }}/detail/">← Kembali</a>
+</div>
+
+<div class="page">
+  <table class="header-table">
+    <tr>
+      <td class="logo-cell" rowspan="2">
+        <img src="/media/profil/logo/logo_bspji.png" alt="Logo BSPJI" style="width:62px;height:auto;">
+      </td>
+      <td class="title-cell" rowspan="2">
+        <div class="title-form">FORM</div>
+        <div class="title-main">Laporan Ringkasan</div>
+        <div class="title-note">(Lembar asli disimpan oleh Lembaga Sertifikasi)</div>
+      </td>
+      <td class="info-cell">
+        <div class="info-row"><span class="info-label">Dokumen No</span><span class="info-sep">:</span><span class="info-value">FR.MS-SS.35</span></div>
+        <div class="info-row"><span class="info-label">Edisi/Revisi</span><span class="info-sep">:</span><span class="info-value">1/1</span></div>
+        <div class="info-row"><span class="info-label">Tanggal Terbit</span><span class="info-sep">:</span><span class="info-value">10/6/2026</span></div>
+        <div class="info-row"><span class="info-label">Halaman</span><span class="info-sep">:</span><span class="info-value">1 dari 1</span></div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="data-table">
+    <tr><td class="label-cell">Nama Perusahaan</td><td>{{ formulir.nama_perusahaan }}</td></tr>
+    <tr><td class="label-cell">Alamat Perusahaan</td><td>{{ formulir.alamat_kantor|default:"-" }}</td></tr>
+    <tr><td class="label-cell">Alamat Pabrik</td><td>{{ formulir.alamat_pabrik|default:"-" }}</td></tr>
+    <tr>
+      <td class="label-cell">Tipe Audit</td>
+      <td>{{ formulir.get_jenis_permohonan_display }}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Skema Sertifikasi</td>
+      <td>
+        <span class="scheme-line"><span class="scheme-mark">{% if skema_produk %}☑{% else %}☐{% endif %}</span> Produk</span>
+        <span class="scheme-line"><span class="scheme-mark">{% if skema_smm %}☑{% else %}☐{% endif %}</span> Sistem Manajemen Mutu</span>
+        <span class="scheme-line"><span class="scheme-mark">{% if skema_haccp %}☑{% else %}☐{% endif %}</span> HACCP</span>
+        <span class="scheme-line"><span class="scheme-mark">☐</span> Halal</span>
+        <span class="scheme-line"><span class="scheme-mark">☐</span> Industri Hijau</span>
+        <span class="scheme-line"><span class="scheme-mark">☐</span> ISPO</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="label-cell">Kriteria Audit</td>
+      <td>{% for label in formulir.get_jenis_standar_list_display %}{{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Ruang Lingkup<br><small>(Nomor - Judul SNI; merek; jenis produk atau EA Code atau Kategori Pangan)</small></td>
+      <td>{% for rl in ruang_lingkup_list %}{{ rl }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Tanggal Audit</td>
+      <td>{{ penugasan.tanggal_audit|date:"d F Y" }}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Tim Audit</td>
+      <td>
+        1. Ketua Tim: {{ nama_lead_auditor }}<br>
+        2. Anggota: {% for nama in nama_anggota_list %}{{ nama }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}<br>
+        3. PPC: {{ nama_ppc }}
+      </td>
+    </tr>
+  </table>
+
+  <div class="sect-title">Penilaian Penerapan Sistem Manajemen Perusahaan</div>
+  <table class="data-table">
+    <tr><td class="label-cell">1. Kekuatan dan Kelemahan</td><td>{{ laporan.kekuatan_kelemahan|default:"-"|linebreaksbr }}</td></tr>
+    <tr><td class="label-cell">2. Komitmen Manajemen</td><td>{{ laporan.komitmen_manajemen|default:"-"|linebreaksbr }}</td></tr>
+    <tr><td class="label-cell">3. Audit Internal, Tinjauan Manajemen, dan Peningkatan Berkelanjutan</td><td>{{ laporan.audit_internal_tinjauan|default:"-"|linebreaksbr }}</td></tr>
+  </table>
+
+  <div class="sect-title">Hasil Audit Saat Ini</div>
+  <table class="stat-table">
+    <thead><tr><th>Ketidaksesuaian Mayor</th><th>Ketidaksesuaian Minor</th><th>Observasi / OFI</th></tr></thead>
+    <tbody><tr><td>{{ stats.major }}</td><td>{{ stats.minor }}</td><td>{{ stats.observasi }}</td></tr></tbody>
+  </table>
+
+  <div class="sect-title" style="margin-top:10px;">Detail Ketidaksesuaian yang Diterbitkan</div>
+  <table class="findings-table">
+    <thead><tr><th style="width:60px;">Nomor</th><th>Klausul / Area yang Diaudit</th><th style="width:100px;">Kategori</th><th style="width:100px;">Batas Waktu</th></tr></thead>
+    <tbody>
+      {% for d in detail_list %}
+      <tr>
+        <td>{{ d.item.id_klausul }}</td>
+        <td>{{ d.item.klausul }}</td>
+        <td><span class="badge-status st-{{ d.item.hasil_utama }}">{{ d.item.hasil_label }}</span></td>
+        <td>{{ d.due|date:"d F Y"|default:"-" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;color:#94a3b8;">Tidak ada ketidaksesuaian.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="sect-title">Rekomendasi</div>
+  <table class="data-table"><tr><td>{{ laporan.rekomendasi|default:"-"|linebreaksbr }}</td></tr></table>
+
+  <div class="note-box" style="margin-top:10px;">
+    <strong>Pernyataan Auditor:</strong> Laporan audit ini disusun berdasarkan sampling atas informasi dan data yang tersedia pada saat pelaksanaan audit.
+  </div>
+
+  <table class="sig-table">
+    <tr>
+      <td>
+        Dibuat oleh<br>
+        <span class="sig-role">Ketua Tim</span>
+        <div class="sig-space"></div>
+        Nama: {{ nama_dibuat_oleh }}<br>
+        Tanggal: {{ laporan.tanggal_dibuat|date:"d F Y"|default:"-" }}
+      </td>
+      <td>
+        Diketahui oleh<br>
+        <span class="sig-role">Wakil Perusahaan</span>
+        <div class="sig-space"></div>
+        Nama: {{ laporan.nama_wakil_perusahaan|default:"-" }}<br>
+        Jabatan: {{ laporan.jabatan_wakil_perusahaan|default:"-" }}
+      </td>
+    </tr>
+  </table>
+
+  <div class="footer">* untuk sertifikasi produk dan/atau halal — FR.MS-SS.35</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,560 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
+from .models_form import FormulirPermohonan
+from .forms import (
+    FormulirSeksi1Form, FormulirSeksi2Form,
+    FormulirSeksi3Form, FormulirSeksi4Form,
+    FormulirTandaTanganForm,
+    SertifikasiSebelumnyaFormSet, VolumeProduksiFormSet,
+    SignupForm, LoginForm,
+)
+
+SEKSI_FORMS = [
+    ('seksi1', FormulirSeksi1Form),
+    ('seksi2', FormulirSeksi2Form),
+    ('seksi3', FormulirSeksi3Form),
+    ('seksi4', FormulirSeksi4Form),
+    ('ttd', FormulirTandaTanganForm),
+]
+
+SEKSI_LABELS = [
+    'I. Keterangan Umum',
+    'II. Lingkup Sertifikasi',
+    'III. Tenaga Kerja',
+    'IV. Pemasaran & Lain-lain',
+    'Tanda Tangan',
+]
+
+
+# ===== AUTH =====
+
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect('formulir_daftar')
+    if request.method == 'POST':
+        form = SignupForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f'Akun berhasil dibuat. Selamat datang, {user.get_full_name() or user.username}!')
+            return redirect('formulir_baru')
+    else:
+        form = SignupForm()
+    return render(request, 'core/auth/signup.html', {'form': form})
+
+
+def _staff_redirect(user):
+    """Tentukan redirect URL berdasarkan role staff."""
+    role = getattr(user, 'role', None)
+    if role in ('AUDITOR', 'PPC'):
+        return '/admin/core/penugasanaudit/'
+    return '/admin/core/formulirpermohonan/'
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('formulir_daftar')
+    if request.method == 'POST':
+        form = LoginForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            next_url = request.GET.get('next', '')
+            if next_url and 'formulirpermohonan' not in next_url:
+                return redirect(next_url)
+            if user.is_staff:
+                return redirect(_staff_redirect(user))
+            return redirect('formulir_daftar')
+        else:
+            messages.error(request, 'Username atau password salah.')
+    else:
+        form = LoginForm()
+    return render(request, 'core/auth/login.html', {'form': form})
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
+
+# ===== FORMULIR MULTI-STEP =====
+
+@login_required
+def formulir_view(request, pk=None, step=0):
+    if pk:
+        instance = get_object_or_404(FormulirPermohonan, pk=pk)
+        # Blokir akses jika bukan milik user ini dan bukan staff
+        if not request.user.is_staff and instance.pemohon != request.user:
+            messages.error(request, 'Anda tidak memiliki akses ke permohonan ini.')
+            return redirect('formulir_daftar')
+    else:
+        instance = None
+
+    step = int(step)
+    step_key, FormClass = SEKSI_FORMS[step]
+    is_last = step == len(SEKSI_FORMS) - 1
+
+    formset = None
+    formset2 = None
+
+    if request.method == 'POST':
+        form = FormClass(request.POST, request.FILES, instance=instance)
+        if step == 0 and instance:
+            formset = SertifikasiSebelumnyaFormSet(request.POST, instance=instance)
+        if step == 3 and instance:
+            formset2 = VolumeProduksiFormSet(request.POST, instance=instance)
+
+        form_valid = form.is_valid()
+        fs_valid = (formset.is_valid() if formset else True)
+        fs2_valid = (formset2.is_valid() if formset2 else True)
+
+        if form_valid and fs_valid and fs2_valid:
+            instance = form.save(commit=False)
+            # Set pemohon saat pertama kali dibuat
+            if not instance.pk:
+                instance.pemohon = request.user
+            instance.save()
+            if hasattr(form, 'save_m2m'):
+                form.save_m2m()
+            if formset:
+                formset.instance = instance
+                formset.save()
+            if formset2:
+                formset2.instance = instance
+                formset2.save()
+
+            if is_last:
+                instance.status = FormulirPermohonan.StatusFormulir.DIAJUKAN
+                instance.save()
+                from .utils_wa import notif_permohonan_diterima
+                notif_permohonan_diterima(instance)
+                messages.success(request, 'Formulir berhasil diajukan.')
+                return redirect('formulir_sukses', pk=instance.pk)
+
+            return redirect('formulir_step', pk=instance.pk, step=step + 1)
+    else:
+        form = FormClass(instance=instance)
+        if step == 0 and instance:
+            formset = SertifikasiSebelumnyaFormSet(instance=instance)
+        if step == 3 and instance:
+            formset2 = VolumeProduksiFormSet(instance=instance)
+
+    return render(request, 'core/formulir.html', {
+        'form': form,
+        'formset': formset,
+        'formset2': formset2,
+        'step': step,
+        'step_labels': SEKSI_LABELS,
+        'is_last': is_last,
+        'instance': instance,
+        'prev_step': step - 1 if step > 0 else None,
+        'pk': instance.pk if instance else None,
+    })
+
+
+@login_required
+def formulir_sukses(request, pk):
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+    if not request.user.is_staff and formulir.pemohon != request.user:
+        return redirect('formulir_daftar')
+    return render(request, 'core/formulir_sukses.html', {'pk': pk})
+
+
+@login_required
+def formulir_cetak(request, pk):
+    f = get_object_or_404(FormulirPermohonan, pk=pk)
+    if not request.user.is_staff and f.pemohon != request.user:
+        messages.error(request, 'Anda tidak memiliki akses.')
+        return redirect('formulir_daftar')
+    return render(request, 'core/formulir_pdf.html', {'f': f})
+
+
+@login_required
+def formulir_daftar(request):
+    if request.user.is_staff:
+        return redirect(_staff_redirect(request.user))
+    formulir_list = FormulirPermohonan.objects.filter(pemohon=request.user).select_related('pemohon').prefetch_related('invoice', 'pks', 'penugasan_audit', 'penugasan_audit__hasil_audit', 'evaluasi_audit').order_by('-dibuat_pada')
+
+    # Hitung info sertifikat aktif untuk banner countdown — query terpisah
+    from django.utils import timezone
+    from dateutil.relativedelta import relativedelta
+    hari_ini = timezone.now().date()
+    sertifikat_alerts = []
+    for f in FormulirPermohonan.objects.filter(
+        pemohon=request.user,
+        status='TERBIT',
+        tanggal_terbit_sertifikat__isnull=False,
+    ):
+        tgl_terbit = f.tanggal_terbit_sertifikat
+        tgl_kadaluarsa = tgl_terbit + relativedelta(years=5)
+        sisa_kadaluarsa = (tgl_kadaluarsa - hari_ini).days
+
+        def hitung_bulan_tahun(tgl_target):
+            rd = relativedelta(tgl_target, hari_ini)
+            total_bulan = max(0, rd.years * 12 + rd.months)
+            sisa_tahun = round(total_bulan / 12, 1)
+            return total_bulan, sisa_tahun
+
+        if f.jenis_permohonan != 'SURVEILEN':
+            tgl_surveilen = tgl_terbit + relativedelta(years=1)
+            tgl_notif_surveilen = tgl_terbit + relativedelta(months=6)
+            sisa_surveilen = (tgl_surveilen - hari_ini).days
+            if tgl_notif_surveilen <= hari_ini:
+                bulan, tahun = hitung_bulan_tahun(tgl_surveilen)
+                sertifikat_alerts.append({
+                    'formulir': f,
+                    'tipe': 'surveilen',
+                    'tgl_target': tgl_surveilen,
+                    'sisa_bulan': bulan,
+                    'sisa_tahun': tahun,
+                    'warna': 'merah' if sisa_surveilen <= 30 else 'kuning',
+                })
+
+        # Masa berlaku sertifikat — selalu tampil
+        tgl_notif_resert = tgl_kadaluarsa - relativedelta(months=6)
+        bulan_kad, tahun_kad = hitung_bulan_tahun(tgl_kadaluarsa)
+        if tgl_notif_resert <= hari_ini:
+            sertifikat_alerts.append({
+                'formulir': f,
+                'tipe': 'resertifikasi',
+                'tgl_target': tgl_kadaluarsa,
+                'sisa_bulan': bulan_kad,
+                'sisa_tahun': tahun_kad,
+                'warna': 'merah' if sisa_kadaluarsa <= 90 else 'kuning',
+            })
+        else:
+            sertifikat_alerts.append({
+                'formulir': f,
+                'tipe': 'masa_berlaku',
+                'tgl_target': tgl_kadaluarsa,
+                'sisa_bulan': bulan_kad,
+                'sisa_tahun': tahun_kad,
+                'warna': 'hijau',
+            })
+
+    return render(request, 'core/formulir_daftar.html', {
+        'formulir_list': formulir_list,
+        'sertifikat_alerts': sertifikat_alerts,
+    })
+
+
+@login_required
+def kaji_ulang_cetak(request, pk):
+    from .models_kaji_ulang import KajiUlangPermohonan
+    obj = get_object_or_404(KajiUlangPermohonan, pk=pk)
+    return render(request, 'core/kaji_ulang_pdf.html', {'obj': obj})
+
+
+def tracking_view(request, pk):
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+    statuses = [
+        ('DIAJUKAN',    'Diajukan',          '📨', 'Formulir permohonan telah diterima sistem.'),
+        ('DIVERIFIKASI','Dalam Verifikasi',   '🔍', 'Tim verifikator memeriksa kelengkapan dokumen.'),
+        ('DISETUJUI',   'Disetujui',          '✅', 'Dokumen dinyatakan lengkap dan sah.'),
+        ('AUDIT',       'Dalam Audit',        '📋', 'Audit lapangan oleh tim auditor.'),
+        ('TERBIT',      'Terbit Sertifikat',  '🏆', 'Sertifikat SNI resmi diterbitkan.'),
+    ]
+    status_order = [s[0] for s in statuses]
+    current_index = status_order.index(formulir.status) if formulir.status in status_order else 0
+    return render(request, 'core/tracking.html', {
+        'f': formulir,
+        'statuses': statuses,
+        'current_index': current_index,
+    })
+
+
+@never_cache
+@login_required
+def upload_dokumen(request, pk):
+    from .models_upload import DokumenPendukung, PILIHAN_DOKUMEN
+
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+
+    if not request.user.is_staff and formulir.pemohon != request.user:
+        messages.error(request, 'Akses ditolak.')
+        return redirect('formulir_daftar')
+
+    if formulir.status not in ('DISETUJUI', 'AUDIT', 'TERBIT'):
+        messages.error(request, 'Upload dokumen hanya tersedia setelah permohonan disetujui.')
+        return redirect('formulir_daftar')
+
+    if request.method == 'POST':
+        nomor = request.POST.get('nomor_dokumen')
+        file = request.FILES.get('file')
+        if file and nomor:
+            if file.size > 3 * 1024 * 1024:
+                messages.error(request, f'File terlalu besar. Maksimal 3MB.')
+            elif not file.name.lower().endswith('.pdf'):
+                messages.error(request, 'Hanya file PDF yang diizinkan.')
+            else:
+                DokumenPendukung.objects.update_or_create(
+                    formulir=formulir, nomor_dokumen=nomor,
+                    defaults={'file': file}
+                )
+                messages.success(request, f'Dokumen no. {nomor} berhasil diupload.')
+        return redirect('upload_dokumen', pk=pk)
+
+    # Build list dokumen
+    uploaded = {d.nomor_dokumen: d for d in formulir.dokumen_pendukung.all()}
+    from .models_kaji_ulang import get_daftar_dokumen
+    daftar = get_daftar_dokumen(formulir.jenis_permohonan)
+    dokumen_list = []
+    for nomor, nama, wajib in daftar:
+        dok = uploaded.get(str(nomor))
+        dokumen_list.append({
+            'nomor': nomor,
+            'nama': nama,
+            'wajib': wajib,
+            'uploaded': dok is not None,
+            'file_url': dok.file.url if dok else None,
+        })
+
+    total_wajib = sum(1 for d in daftar if d[2])
+    jumlah_upload = len(uploaded)
+    jumlah_wajib_upload = sum(1 for d in daftar if d[2] and str(d[0]) in uploaded)
+
+    return render(request, 'core/upload_dokumen.html', {
+        'formulir': formulir,
+        'dokumen_list': dokumen_list,
+        'jumlah_upload': jumlah_upload,
+        'total_dokumen': len(daftar),
+        'jumlah_wajib_upload': jumlah_wajib_upload,
+        'total_wajib': total_wajib,
+    })
+
+
+@never_cache
+@login_required
+def upload_bukti_bayar(request, pk):
+    from .models_invoice import Invoice
+    from django.utils import timezone
+
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+
+    if formulir.pemohon != request.user:
+        messages.error(request, 'Akses ditolak.')
+        return redirect('formulir_daftar')
+
+    invoice = get_object_or_404(Invoice, formulir=formulir)
+
+    if request.method == 'POST':
+        file = request.FILES.get('bukti_bayar')
+        if not file:
+            messages.error(request, 'Pilih file terlebih dahulu.')
+        elif file.size > 5 * 1024 * 1024:
+            messages.error(request, 'File terlalu besar. Maksimal 5MB.')
+        elif not file.name.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
+            messages.error(request, 'Format file harus PDF, JPG, atau PNG.')
+        else:
+            invoice.file_bukti_bayar = file
+            invoice.status_bayar = Invoice.StatusBayar.DIBAYAR
+            invoice.bukti_diunggah_pada = timezone.now()
+            invoice.save()
+            messages.success(request, 'Bukti pembayaran berhasil dikirim. Menunggu konfirmasi admin.')
+        return redirect('formulir_daftar')
+
+    return redirect('formulir_daftar')
+
+
+@never_cache
+@login_required
+def upload_pks_ttd(request, pk):
+    from .models_pks import PerjanjianKerjaSama
+    from django.utils import timezone
+
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+
+    if formulir.pemohon != request.user:
+        messages.error(request, 'Akses ditolak.')
+        return redirect('formulir_daftar')
+
+    pks = get_object_or_404(PerjanjianKerjaSama, formulir=formulir)
+
+    if request.method == 'POST':
+        file = request.FILES.get('pks_ttd')
+        if not file:
+            messages.error(request, 'Pilih file terlebih dahulu.')
+        elif file.size > 10 * 1024 * 1024:
+            messages.error(request, 'File terlalu besar. Maksimal 10MB.')
+        elif not file.name.lower().endswith(('.pdf', '.jpg', '.jpeg', '.png')):
+            messages.error(request, 'Format file harus PDF, JPG, atau PNG.')
+        else:
+            pks.file_pks_ttd = file
+            pks.status = PerjanjianKerjaSama.Status.DITANDATANGANI
+            pks.ttd_diunggah_pada = timezone.now()
+            pks.save()
+            messages.success(request, 'Dokumen PKS yang telah ditandatangani berhasil dikirim.')
+    return redirect('formulir_daftar')
+
+
+@never_cache
+@login_required
+def ajukan_surveilen(request, pk):
+    """Buat draft permohonan baru (Surveilen) dengan data ter-copy dari permohonan TERBIT."""
+    sumber = get_object_or_404(FormulirPermohonan, pk=pk, status='TERBIT')
+
+    if not request.user.is_staff and sumber.pemohon != request.user:
+        messages.error(request, 'Akses ditolak.')
+        return redirect('formulir_daftar')
+
+    if request.method != 'POST':
+        return redirect('formulir_daftar')
+
+    jenis = request.POST.get('jenis_permohonan', 'SURVEILEN')
+    if jenis not in ('SURVEILEN', 'SURVEILEN_PERLUASAN', 'RESERTIFIKASI'):
+        jenis = 'SURVEILEN'
+
+    # Field yang di-copy dari permohonan sebelumnya
+    SKIP_FIELDS = {
+        'id', 'pk', 'status', 'jenis_permohonan', 'dibuat_pada', 'diperbarui_pada',
+        'catatan_verifikator', 'tanggal_terbit_sertifikat',
+        'tempat_tanda_tangan', 'tanggal_tanda_tangan',
+        'nama_penandatangan', 'jabatan_penandatangan', 'pernyataan_disetujui',
+        # file fields — tidak di-copy, biarkan kosong
+        'struktur_organisasi_file', 'file_izin_merek', 'file_lisensi_merek',
+        'diagram_bisnis_file', 'diagram_alir_proses_file', 'file_laporan_pengujian',
+        'file_perjanjian_uji', 'file_dokumen_mutu', 'file_daftar_dokumen_induk',
+        'ilustrasi_tanda_sni_file',
+    }
+
+    baru = FormulirPermohonan()
+    for field in sumber._meta.get_fields():
+        fname = getattr(field, 'name', None)
+        if not fname or fname in SKIP_FIELDS:
+            continue
+        if hasattr(field, 'many_to_many') and field.many_to_many:
+            continue
+        if hasattr(field, 'one_to_many') and field.one_to_many:
+            continue
+        if hasattr(field, 'one_to_one') and field.one_to_one:
+            continue
+        try:
+            setattr(baru, fname, getattr(sumber, fname))
+        except Exception:
+            pass
+
+    baru.pk = None
+    baru.pemohon = request.user
+    baru.jenis_permohonan = jenis
+    baru.status = FormulirPermohonan.StatusFormulir.DRAFT
+    baru.catatan_verifikator = ''
+    baru.tanggal_terbit_sertifikat = None
+    baru.pernyataan_disetujui = False
+    baru.save()
+
+    # Copy volume produksi
+    from .models_form import VolumeProduksi
+    for vp in sumber.volume_produksi.all():
+        VolumeProduksi.objects.create(
+            formulir=baru,
+            tahun=vp.tahun,
+            jenis_produk=vp.jenis_produk,
+            spesifikasi=vp.spesifikasi,
+            jumlah_produksi=vp.jumlah_produksi,
+        )
+
+    messages.success(request, f'Draft {baru.get_jenis_permohonan_display()} berhasil dibuat. Silakan lengkapi dan ajukan.')
+    return redirect('formulir_step', pk=baru.pk, step=0)
+
+
+@login_required
+def histori_permohonan(request, pk):
+    from .models_invoice import Invoice
+    from .models_pks import PerjanjianKerjaSama
+    from .models_audit import PenugasanAudit
+    from .models_tindakan import TindakanPerbaikan
+    from .models_evaluasi import EvaluasiAudit
+
+    formulir = get_object_or_404(FormulirPermohonan, pk=pk)
+    if not request.user.is_staff and formulir.pemohon != request.user:
+        messages.error(request, 'Akses ditolak.')
+        return redirect('formulir_daftar')
+
+    # Kumpulkan semua event dengan timestamp
+    events = []
+
+    events.append({'waktu': formulir.dibuat_pada, 'icon': '📝', 'warna': '#1d4ed8',
+        'judul': 'Formulir diajukan', 'detail': f'Status: {formulir.get_status_display()}'})
+
+    try:
+        inv = formulir.invoice
+        events.append({'waktu': inv.diunggah_pada, 'icon': '🧾', 'warna': '#059669',
+            'judul': 'Invoice diterbitkan', 'detail': f'Status: {inv.get_status_bayar_display()}'})
+        if inv.bukti_diunggah_pada:
+            events.append({'waktu': inv.bukti_diunggah_pada, 'icon': '💳', 'warna': '#1d4ed8',
+                'judul': 'Bukti bayar diunggah', 'detail': f'Status: {inv.get_status_bayar_display()}'})
+    except Exception:
+        pass
+
+    try:
+        pks = formulir.pks
+        events.append({'waktu': pks.diunggah_pada, 'icon': '📄', 'warna': '#7c3aed',
+            'judul': 'Dokumen PKS diterbitkan', 'detail': f'Status: {pks.get_status_display()}'})
+        if pks.ttd_diunggah_pada:
+            events.append({'waktu': pks.ttd_diunggah_pada, 'icon': '✍', 'warna': '#7c3aed',
+                'judul': 'PKS ditandatangani pemohon', 'detail': f'Status: {pks.get_status_display()}'})
+    except Exception:
+        pass
+
+    try:
+        audit = formulir.penugasan_audit
+        events.append({'waktu': audit.dibuat_pada, 'icon': '🔍', 'warna': '#0891b2',
+            'judul': 'Penugasan audit dibuat',
+            'detail': f'Tanggal audit: {audit.tanggal_audit.strftime("%d %b %Y") if audit.tanggal_audit else "—"} | Auditor: {audit.daftar_auditor()}'})
+        try:
+            hasil = audit.hasil_audit
+            events.append({'waktu': hasil.diunggah_pada, 'icon': '📋', 'warna': '#059669',
+                'judul': 'Laporan audit diunggah', 'detail': hasil.catatan or 'Laporan audit tersedia'})
+        except Exception:
+            pass
+        try:
+            checklist = audit.checklist_iso
+            stats = checklist.hitung_statistik()
+            events.append({'waktu': checklist.diperbarui_pada, 'icon': '✅', 'warna': '#059669',
+                'judul': 'Checklist audit diisi',
+                'detail': f'{stats["major"]} Major, {stats["minor"]} Minor, {stats["observasi"]} Observasi — {checklist.get_kesimpulan_display()}'})
+            for tp in TindakanPerbaikan.objects.filter(item__checklist=checklist).exclude(status='DRAFT').order_by('diajukan_pada'):
+                if tp.diajukan_pada:
+                    events.append({'waktu': tp.diajukan_pada, 'icon': '🔧', 'warna': '#dc2626',
+                        'judul': f'Tindakan perbaikan diajukan — Klausul {tp.item.id_klausul}',
+                        'detail': f'Status: {tp.get_status_display()}'})
+                if tp.diverifikasi_pada:
+                    icon = '✅' if tp.status == 'DITERIMA' else '❌'
+                    events.append({'waktu': tp.diverifikasi_pada, 'icon': icon, 'warna': '#059669' if tp.status == 'DITERIMA' else '#dc2626',
+                        'judul': f'Tindakan perbaikan {tp.get_status_display()} — Klausul {tp.item.id_klausul}',
+                        'detail': tp.catatan_verifikator or '—'})
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+    try:
+        ev = formulir.evaluasi_audit
+        if ev.tanggal_evaluasi:
+            from django.utils.timezone import make_aware
+            from datetime import datetime
+            waktu_ev = make_aware(datetime.combine(ev.tanggal_evaluasi, datetime.min.time())) if ev.tanggal_evaluasi else ev.diperbarui_pada
+            events.append({'waktu': waktu_ev, 'icon': '📊', 'warna': '#1e3a5f',
+                'judul': f'Evaluasi audit — {ev.get_rekomendasi_display()}',
+                'detail': ev.kesimpulan_evaluasi[:120] if ev.kesimpulan_evaluasi else '—'})
+    except Exception:
+        pass
+
+    try:
+        penilaian = formulir.penugasan_audit.penilaian_kinerja
+        if penilaian.sudah_diisi:
+            events.append({'waktu': penilaian.diperbarui_pada, 'icon': '⭐', 'warna': '#7c3aed',
+                'judul': 'Penilaian kinerja auditor diisi',
+                'detail': f'Dinilai oleh: {penilaian.nama_penilai or "—"} | Tanggal: {penilaian.tanggal_penilaian.strftime("%d %b %Y") if penilaian.tanggal_penilaian else "—"}'})
+    except Exception:
+        pass
+
+    events.sort(key=lambda x: x['waktu'], reverse=True)
+
+    return render(request, 'core/histori_permohonan.html', {
+        'formulir': formulir,
+        'events': events,
+    })

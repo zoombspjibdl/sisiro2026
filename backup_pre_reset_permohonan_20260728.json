@@ -1,0 +1,4350 @@
+[
+{
+  "model": "core.user",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$ghHkMd6gqCBTyj0ZmcAEfG$ITIC/vZfzj/rZexMFQvzOmb5H+lPXjuDINP5SX6zMug=",
+    "last_login": "2026-07-27T07:30:15.961Z",
+    "is_superuser": false,
+    "username": "sigit.sudarsono",
+    "first_name": "Sigit",
+    "last_name": "Sudarsono",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-04-11T13:54:56.937Z",
+    "role": "ADMIN",
+    "no_hp": "08127258475",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$qgE60avJ7HxXHICoWIHYzu$kCSJtrM67LLwTQzF9CMYwKF5H13wtOVgEaRCxyq1WmU=",
+    "last_login": "2026-07-29T01:07:31.753Z",
+    "is_superuser": false,
+    "username": "nanti.musita",
+    "first_name": "Nanti",
+    "last_name": "Musita",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-04-11T13:54:57.401Z",
+    "role": "MO",
+    "no_hp": "08127934310",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 20,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$GfZ2vAhwsPpnD2UeUtsABZ$+daCx6vGvg2qNtcxtIK72njxVFe0hCXC5LRPUSbKdQo=",
+    "last_login": "2026-07-28T03:47:54.599Z",
+    "is_superuser": false,
+    "username": "fairuzsita.naura",
+    "first_name": "Fairuzsita Naura",
+    "last_name": "Amalia Syifani",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:29.720Z",
+    "role": "PIC_OPERASIONAL",
+    "no_hp": "085809472018",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 21,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$p9CPGh4O4mIes2qsvpKjCG$WjFcGDY2PvIP+/7kLfAe1uSJAoCYuX23aTLY/F+ipY4=",
+    "last_login": "2026-07-28T04:02:01.801Z",
+    "is_superuser": false,
+    "username": "virda.aulia",
+    "first_name": "Virda Aulia",
+    "last_name": "Suyarto",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:30.092Z",
+    "role": "PIC_OPERASIONAL",
+    "no_hp": "08999027050",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 22,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$QgOZbxd2c7GVEW7fG3YNqn$b+QQWRIj1XVIDDKN5kJhXcXKf01xcI5z2XD9yhtIkHY=",
+    "last_login": "2026-07-28T04:18:32.277Z",
+    "is_superuser": false,
+    "username": "lola.anandya",
+    "first_name": "Lola Anandya",
+    "last_name": "Inke",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:30.457Z",
+    "role": "PIC_OPERASIONAL",
+    "no_hp": "088269001952",
+    "peran_tambahan": [
+      "VERIFIKATOR",
+      "AUDITOR",
+      "PPC",
+      "EVALUATOR"
+    ],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      25,
+      24,
+      1,
+      2,
+      13,
+      14,
+      28,
+      26,
+      19,
+      9,
+      12,
+      4,
+      6,
+      7,
+      21,
+      20,
+      16,
+      5,
+      17,
+      27,
+      23,
+      18,
+      11,
+      15,
+      22,
+      35,
+      33,
+      29,
+      31,
+      32,
+      30,
+      34,
+      3,
+      10,
+      8
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 23,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$Y7rI2kElZrqpVVQIVTgtAU$DMgyS0hjLq16Kp8+YLLIgs3Au6vrYr3nu6DWmm0DLWE=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "trisna.aulia",
+    "first_name": "Trisna",
+    "last_name": "Aulia",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:30.822Z",
+    "role": "PIC_OPERASIONAL",
+    "no_hp": "087895523656",
+    "peran_tambahan": [
+      "VERIFIKATOR",
+      "AUDITOR"
+    ],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      2,
+      13,
+      14,
+      19,
+      9,
+      12,
+      4,
+      6,
+      7,
+      21,
+      20,
+      16,
+      5,
+      17,
+      18,
+      11,
+      15,
+      22,
+      3,
+      10,
+      8
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 24,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$QlcWYrmINcFwFOQMuF2LLy$TwZb2dd2Sgz1EAbeQQVHsr9e0H798Wuq0VZEWGiIlHg=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "nofra.hardiko",
+    "first_name": "Nofra",
+    "last_name": "Hardiko",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:31.188Z",
+    "role": "PIC_OPERASIONAL",
+    "no_hp": "082186475152",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 25,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$vc8hVTEBRvPtrpcIpa6zg1$oh88DLMggudZSVqofFxBh1ZAgDroYFIy63YLgmeokPQ=",
+    "last_login": "2026-07-21T08:34:33.797Z",
+    "is_superuser": false,
+    "username": "Marlena",
+    "first_name": "Marlena",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:31.553Z",
+    "role": "ADMIN",
+    "no_hp": "082185516116",
+    "peran_tambahan": [
+      "PPC",
+      "EVALUATOR"
+    ],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      25,
+      24,
+      1,
+      2,
+      13,
+      14,
+      28,
+      26,
+      19,
+      9,
+      12,
+      4,
+      6,
+      7,
+      21,
+      20,
+      16,
+      5,
+      17,
+      27,
+      23,
+      18,
+      11,
+      15,
+      22,
+      35,
+      33,
+      29,
+      31,
+      32,
+      30,
+      34,
+      3,
+      10,
+      8
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 26,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$xvvJOlr6SOCN4KCtF5IauK$9XfR4jAoIEZZzzwoVq/gwgBk1MapHYZkHhMoiAdKNgs=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "rizki.adrianto",
+    "first_name": "Rizki",
+    "last_name": "Adrianto",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:31.919Z",
+    "role": "ADMIN",
+    "no_hp": "081328129221",
+    "peran_tambahan": [
+      "PPC",
+      "EVALUATOR"
+    ],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      25,
+      24,
+      1,
+      2,
+      13,
+      14,
+      28,
+      26,
+      19,
+      9,
+      12,
+      4,
+      6,
+      7,
+      21,
+      20,
+      16,
+      5,
+      17,
+      27,
+      23,
+      18,
+      11,
+      15,
+      22,
+      3,
+      10,
+      8
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 27,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$Xgsz3FFI83fKBED3nIGF40$P2n8TUZLM5CY1NZhafIF2bgIPUxyATkT6FWEmCLCDTE=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "devi.oktiani",
+    "first_name": "Devi",
+    "last_name": "Oktiani",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:32.285Z",
+    "role": "ADMIN",
+    "no_hp": "081931172309",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      25,
+      24,
+      1,
+      2,
+      13,
+      14,
+      28,
+      26,
+      19,
+      9,
+      12,
+      4,
+      6,
+      7,
+      21,
+      20,
+      16,
+      5,
+      17,
+      27,
+      23,
+      18,
+      11,
+      15,
+      22,
+      35,
+      33,
+      29,
+      31,
+      32,
+      30,
+      34,
+      3,
+      10,
+      8
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 28,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$26kxasQkao742rnjyGaxzu$6eQJ8142I8XmYtAWi/Fw2MOcYh3wAySYi6C5t3Ez5sI=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "arif.subagio",
+    "first_name": "Arif",
+    "last_name": "Subagio",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:32.651Z",
+    "role": "EVALUATOR",
+    "no_hp": "081541280683",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 29,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$iXFbsHiX67OZFudvndiFsu$Xrq5ACg62g0oassm3uk/0pohfdV80jWIH072gkGWmiU=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "awik.tamoro",
+    "first_name": "Awik",
+    "last_name": "Tamoro",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:33.023Z",
+    "role": "EVALUATOR",
+    "no_hp": "081379956188",
+    "peran_tambahan": [
+      "PPC"
+    ],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": [
+      25,
+      24,
+      26,
+      16
+    ]
+  }
+},
+{
+  "model": "core.user",
+  "pk": 30,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$diA3g8tGidhG7JeD2zx4Dh$YuGzYvjuE8W8kMqxsLU8HDR2AfpVO14Iz9WKdu4g6us=",
+    "last_login": "2026-07-09T03:56:05.559Z",
+    "is_superuser": false,
+    "username": "arifia.zulaika",
+    "first_name": "Arifia Zulaika",
+    "last_name": "Adaningrum",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:33.396Z",
+    "role": "EVALUATOR",
+    "no_hp": "082280602545",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 31,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$zLYOS3QnsJNDDxn2joq4KK$qPF2VhU8oKhN+DmonUFPipx50z1csyVcB2OqX77rRZ8=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "redi.rinaldi",
+    "first_name": "Redi",
+    "last_name": "Rinaldi",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:33.761Z",
+    "role": "PPC",
+    "no_hp": "089632332984",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 32,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$r9FQppa2kdx7RoyzYaLCsY$tLC8n1Aa+ZwSSQhwDb9J1hGc8PGCfQpI+IVucsMohqk=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "fitri.amanda",
+    "first_name": "Fitri Amanda",
+    "last_name": "Sari",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:34.127Z",
+    "role": "PPC",
+    "no_hp": "081360604964",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 33,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$dIDkchk8yZHi1MVgm5nzyE$4JKdlm2/Z9gFzUXC+Q9N8EWlUT2KfXkvlLAFjtt0mD8=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "eva",
+    "first_name": "Eva",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:34.492Z",
+    "role": "PPC",
+    "no_hp": "081363669276",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 34,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$fApUsFJeiEdKoga5jrT3ha$hla7FiVs7mPup1k4KG3zJZa868/jyeSUhxZL43ZRoqc=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "dinar.maharani",
+    "first_name": "Dinar",
+    "last_name": "Maharani",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:34.862Z",
+    "role": "PPC",
+    "no_hp": "081278232121",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 35,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$xrvB2iRFhLvK1MtVlIt02T$SvgEyEGFski8tQYB4ouUUwP5Kv5nIj6J3HLSe5n/soM=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "erni.susanti",
+    "first_name": "Erni",
+    "last_name": "Susanti",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-07-09T02:38:35.227Z",
+    "role": "PPC",
+    "no_hp": "082227766021",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 43,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$CiKbYBkSXy5ge4qiL0n5fo$8chzclzTE28wD7u2IP5THQM01mOq7MioKXRzv3XOKsU=",
+    "last_login": "2026-07-10T04:14:39.355Z",
+    "is_superuser": false,
+    "username": "fajartcb",
+    "first_name": "Dwi",
+    "last_name": "Reza",
+    "email": "dwi.rezaxip2@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T04:14:38.983Z",
+    "role": "PEMOHON",
+    "no_hp": "",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 44,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$F7n3IiX64w0n873fbyX7Es$V4VL8ZcOhwOWEYnq1aePGFknAoNcwUFY9ATTqAWXEtU=",
+    "last_login": "2026-07-10T04:15:09.640Z",
+    "is_superuser": false,
+    "username": "Hari",
+    "first_name": "Mulya",
+    "last_name": "Hariadi",
+    "email": "mulyahariadi28@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T04:15:09.267Z",
+    "role": "PEMOHON",
+    "no_hp": "",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 45,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$41L4JfOglejiZoesv6REYF$YMFL0HxpaSjA/Cv+RdEnr7fFwbRDoKUSzVgWaCNmZ6U=",
+    "last_login": "2026-07-10T06:45:10.250Z",
+    "is_superuser": false,
+    "username": "aris.munandar",
+    "first_name": "aris",
+    "last_name": "munandar",
+    "email": "bintangjaya.lpg@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-10T06:45:09.864Z",
+    "role": "PEMOHON",
+    "no_hp": "",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 46,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$Mv0w2fXS9o325bnMdNBlAS$9hXpDvM/gFaa8c3Y+BNzFKDNsIdkPTI7tgP9jzfztOs=",
+    "last_login": "2026-07-28T04:19:32.065Z",
+    "is_superuser": false,
+    "username": "dummy",
+    "first_name": "dummy",
+    "last_name": "",
+    "email": "buakmama9@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-14T08:09:12.817Z",
+    "role": "PEMOHON",
+    "no_hp": "",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.user",
+  "pk": 47,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$2G1Y7dQ6XI16tpRfuvEdXg$MJWUcbWF5XbMPcyRhMTIg8h1kMMosZZ/7LDtFLcggB4=",
+    "last_login": "2026-07-28T07:40:09.295Z",
+    "is_superuser": false,
+    "username": "nani.putri",
+    "first_name": "Nani",
+    "last_name": "Putri",
+    "email": "bspjibandarlampung@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-07-28T03:21:13.513Z",
+    "role": "PEMOHON",
+    "no_hp": "",
+    "peran_tambahan": [],
+    "groups": [],
+    "user_permissions": [],
+    "kompetensi": []
+  }
+},
+{
+  "model": "core.sektorsni",
+  "pk": 2,
+  "fields": {
+    "nama": "Pertanian & Pangan",
+    "deskripsi": "Produk pertanian dan pangan"
+  }
+},
+{
+  "model": "core.daftarsni",
+  "pk": 2,
+  "fields": {
+    "judul": "Garam Konsumsi Beriodium",
+    "nomor_sni": "SNI 3556:2016",
+    "sektor": 2,
+    "is_aktif": true
+  }
+},
+{
+  "model": "core.formulirpermohonan",
+  "pk": 19,
+  "fields": {
+    "pemohon": 45,
+    "tracking_token": "ba30d777-4626-4107-8d08-42ecbe2ec4f8",
+    "jenis_permohonan": "SERTIFIKASI_AWAL",
+    "perluasan_ruang_lingkup": false,
+    "jenis_standar": "PRODUK_SNI",
+    "jenis_standar_list": [
+      "PRODUK_SNI"
+    ],
+    "status": "DIAJUKAN",
+    "pic_operasional": 20,
+    "catatan_verifikator": "",
+    "tanggal_terbit_sertifikat": null,
+    "surat_permohonan_ttd": "",
+    "surat_permohonan_ttd_pada": null,
+    "laporan_produksi": "",
+    "laporan_produksi_pada": null,
+    "dibuat_pada": "2026-07-10T06:51:30.713Z",
+    "diperbarui_pada": "2026-07-28T03:43:58.909Z",
+    "jenis_industri": "MAKANAN",
+    "punya_akun_siinas": true,
+    "nomor_akun_siinas": "330658",
+    "nama_pemohon": "muhamad aris munandar",
+    "alamat_pemohon": "dusun 1 kalirejo kec kalirejo kab lampung tengah",
+    "telepon_pemohon": "085156440629",
+    "fax_pemohon": "-",
+    "email_pemohon": "bintangjaya.lpg@gmail.com",
+    "kewarganegaraan": "-",
+    "jabatan_pemohon": "pemasaran",
+    "nama_perusahaan": "BINTANG JAYA KALIREJO",
+    "bentuk_badan_hukum": "CV",
+    "alamat_kantor": "DUSUN 1 kalirejo kalirejo kec kalirejo kab lampung tengah",
+    "telepon_kantor": "-",
+    "alamat_pabrik": "-",
+    "telepon_pabrik": "-",
+    "akte_notaris_nomor": "-",
+    "akte_notaris_tanggal": null,
+    "nama_notaris": "-",
+    "alamat_notaris": "-",
+    "izin_usaha_industri": "garam",
+    "nomor_izin_berusaha": "",
+    "npwp_perusahaan": "615797354321000",
+    "direksi": "",
+    "penanggung_jawab_pabrik": "",
+    "importir": "",
+    "tipe_sertifikasi": "",
+    "struktur_organisasi_file": "",
+    "penanggung_jawab_mutu": "-",
+    "keanggotaan_asosiasi": "-",
+    "multi_lokasi_pabrik": false,
+    "lokasi_sama_sebutkan": "",
+    "audit_per_lokasi": false,
+    "kegiatan_disubkontrak": "",
+    "pernah_konsultasi_sistem": false,
+    "nama_konsultan": "",
+    "ada_subkontrak_fungsi": false,
+    "detail_subkontrak": "",
+    "automasi_tinggi": false,
+    "pernah_sertifikasi_lain": false,
+    "komoditi": "-",
+    "tipe_jenis_produk": "-",
+    "ruang_lingkup_sni": null,
+    "merek_dagang": "-",
+    "file_izin_merek": "",
+    "file_lisensi_merek": "",
+    "kapasitas_produksi_per_tahun": "-",
+    "tahun_mulai_produksi": 0,
+    "sni_digunakan": "-",
+    "produksi_berdasarkan_lisensi": false,
+    "asal_lisensi": "",
+    "diagram_bisnis_file": "",
+    "berdasarkan_subkontrak": false,
+    "memberikan_subkontrak": false,
+    "menerbitkan_perintah_kerja": false,
+    "perintah_kerja_identifikasi_batch": false,
+    "identifikasi_pada_kontainer": false,
+    "cara_pisah_produk_tidak_sesuai": "",
+    "jenis_bahan_baku": "",
+    "spesifikasi_bahan_baku": "",
+    "supplier_utama": "",
+    "diagram_alir_proses_file": "",
+    "tahapan_proses_kritis": "",
+    "daftar_mesin_produksi": "",
+    "peralatan_inspeksi_pengujian": "",
+    "pengujian_di_lab_sendiri": false,
+    "file_laporan_pengujian": "",
+    "kerjasama_lab_independen": false,
+    "nama_laboratorium": "",
+    "file_perjanjian_uji": "",
+    "file_dokumen_mutu": "",
+    "file_daftar_dokumen_induk": "",
+    "sistem_manajemen_dipakai": "",
+    "ilustrasi_tanda_sni_file": "",
+    "tahapan_pembubuhan_sni": "",
+    "total_tenaga_kerja": 5,
+    "tk_produksi": 0,
+    "tk_quality_control": 0,
+    "tk_perawatan": 0,
+    "internal_auditor": 0,
+    "tk_staf": 0,
+    "tk_non_staf": 0,
+    "tenaga_ahli_indonesia": 0,
+    "tenaga_ahli_asing": 0,
+    "kerja_shift": false,
+    "jumlah_shift": 0,
+    "pekerjaan_shift_sama": false,
+    "jumlah_pekerja_per_shift": 0,
+    "pemasaran_lokal": "",
+    "ekspor_asean": "",
+    "ekspor_negara_lain": "",
+    "persyaratan_mutu_pasar": "",
+    "motivasi_sertifikasi": [],
+    "motivasi_lainnya": "",
+    "nomor_surat_permohonan": "",
+    "tempat_tanda_tangan": "kalirejo",
+    "tanggal_tanda_tangan": null,
+    "nama_penandatangan": "muhamad waris",
+    "jabatan_penandatangan": "direktur",
+    "pernyataan_disetujui": true
+  }
+},
+{
+  "model": "core.formulirpermohonan",
+  "pk": 20,
+  "fields": {
+    "pemohon": 46,
+    "tracking_token": "4af66c72-280f-4160-98bc-befbc965b87b",
+    "jenis_permohonan": "SERTIFIKASI_AWAL",
+    "perluasan_ruang_lingkup": false,
+    "jenis_standar": "PRODUK_SNI",
+    "jenis_standar_list": [
+      "PRODUK_SNI"
+    ],
+    "status": "AUDIT",
+    "pic_operasional": 22,
+    "catatan_verifikator": "",
+    "tanggal_terbit_sertifikat": null,
+    "surat_permohonan_ttd": "formulir/surat_ttd/Daftar_Isian_Permohonan_-_PT_Sari_Alami_Dummy.pdf",
+    "surat_permohonan_ttd_pada": "2026-07-28T03:33:35.164Z",
+    "laporan_produksi": "",
+    "laporan_produksi_pada": null,
+    "dibuat_pada": "2026-07-21T08:00:20.596Z",
+    "diperbarui_pada": "2026-07-28T04:19:19.634Z",
+    "jenis_industri": "MAKANAN",
+    "punya_akun_siinas": true,
+    "nomor_akun_siinas": "ptsarialami",
+    "nama_pemohon": "Elkana Arlen Riswan",
+    "alamat_pemohon": "Telukbetung Utara",
+    "telepon_pemohon": "0811725855",
+    "fax_pemohon": "",
+    "email_pemohon": "pt.sarialami.kopi@gmail.com",
+    "kewarganegaraan": "Indonesia",
+    "jabatan_pemohon": "Direktur",
+    "nama_perusahaan": "PT Sari Alami (Dummy)",
+    "bentuk_badan_hukum": "PT (Perseroan Terbatas)",
+    "alamat_kantor": "Jl. Soekarno Hatta, Desa/Kelurahan Kalibalau Kencana, Kec. Kedamaian, Kota Bandar Lampung, Provinsi Lampung, 35134",
+    "telepon_kantor": "082377776107",
+    "alamat_pabrik": "Jl. Soekarno Hatta, Desa/Kelurahan Kalibalau Kencana, Kec. Kedamaian, Kota Bandar Lampung, Provinsi Lampung, 35134",
+    "telepon_pabrik": "082377776107",
+    "akte_notaris_nomor": "38",
+    "akte_notaris_tanggal": null,
+    "nama_notaris": "Eka Sari Taherah, S.H., M.Kn",
+    "alamat_notaris": "Jl. Pulau Morotai No. 14.A Kelurahan Jagabaya III, Kec. Way Halim, Kota Bandar Lampung, Prov. Lampung",
+    "izin_usaha_industri": "0220209381581",
+    "nomor_izin_berusaha": "0220209381581",
+    "npwp_perusahaan": "01.473.650.8-324.000",
+    "direksi": "Elkana Arlen Riswan",
+    "penanggung_jawab_pabrik": "Zul Fadli",
+    "importir": "Tidak",
+    "tipe_sertifikasi": "5",
+    "struktur_organisasi_file": "formulir/struktur_org/Struktur_Organisasi_PT_Sari_Alami.pdf",
+    "penanggung_jawab_mutu": "Zul Fadli",
+    "keanggotaan_asosiasi": "",
+    "multi_lokasi_pabrik": false,
+    "lokasi_sama_sebutkan": "",
+    "audit_per_lokasi": false,
+    "kegiatan_disubkontrak": "",
+    "pernah_konsultasi_sistem": false,
+    "nama_konsultan": "",
+    "ada_subkontrak_fungsi": false,
+    "detail_subkontrak": "",
+    "automasi_tinggi": false,
+    "pernah_sertifikasi_lain": true,
+    "komoditi": "garam",
+    "tipe_jenis_produk": "garam kasar",
+    "ruang_lingkup_sni": 16,
+    "merek_dagang": "abx",
+    "file_izin_merek": "formulir/merek/Sertifikat_Merek_PT_Sari_Alami_compressed.pdf",
+    "file_lisensi_merek": "",
+    "kapasitas_produksi_per_tahun": "80 ton",
+    "tahun_mulai_produksi": 1989,
+    "sni_digunakan": "8964:2021",
+    "produksi_berdasarkan_lisensi": false,
+    "asal_lisensi": "",
+    "diagram_bisnis_file": "formulir/diagram/PRD-SOP-001_Rev_01_PROSES_PRODUKSI.pdf",
+    "berdasarkan_subkontrak": false,
+    "memberikan_subkontrak": true,
+    "menerbitkan_perintah_kerja": false,
+    "perintah_kerja_identifikasi_batch": true,
+    "identifikasi_pada_kontainer": false,
+    "cara_pisah_produk_tidak_sesuai": "ditelusur batch produk yang tidak sesuai, dipisahkan dengan batch lainnya, di uji ulang untuk memastikan ketidaksesuaian",
+    "jenis_bahan_baku": "Green Beans",
+    "spesifikasi_bahan_baku": "-",
+    "supplier_utama": "-",
+    "diagram_alir_proses_file": "formulir/diagram_alir/PRD-SOP-001_Rev_01_PROSES_PRODUKSI.pdf",
+    "tahapan_proses_kritis": "Roasting",
+    "daftar_mesin_produksi": "-",
+    "peralatan_inspeksi_pengujian": "Moisture analysis, agtron meter, tray, scoop, brewing tools",
+    "pengujian_di_lab_sendiri": true,
+    "file_laporan_pengujian": "formulir/laporan_uji/2026-06-COA-346_PT_Sari_Alami_Lab_PT_ACI_-_Kopi_Bubuk_Els_Coffee.pdf",
+    "kerjasama_lab_independen": false,
+    "nama_laboratorium": "BSPJI",
+    "file_perjanjian_uji": "",
+    "file_dokumen_mutu": "formulir/dok_mutu/SMKP_1.pdf",
+    "file_daftar_dokumen_induk": "",
+    "sistem_manajemen_dipakai": "SMKP ISO 22000:2018",
+    "ilustrasi_tanda_sni_file": "formulir/tanda_sni/photo-collage.png.png",
+    "tahapan_pembubuhan_sni": "-",
+    "total_tenaga_kerja": 32,
+    "tk_produksi": 29,
+    "tk_quality_control": 3,
+    "tk_perawatan": 0,
+    "internal_auditor": 0,
+    "tk_staf": 0,
+    "tk_non_staf": 0,
+    "tenaga_ahli_indonesia": 0,
+    "tenaga_ahli_asing": 0,
+    "kerja_shift": false,
+    "jumlah_shift": 0,
+    "pekerjaan_shift_sama": false,
+    "jumlah_pekerja_per_shift": 0,
+    "pemasaran_lokal": "Seluruh wilayah Indonesia",
+    "ekspor_asean": "Hongkong dan Malaysia",
+    "ekspor_negara_lain": "-",
+    "persyaratan_mutu_pasar": "Sesuai SNI",
+    "motivasi_sertifikasi": [
+      "menjamin_mutu"
+    ],
+    "motivasi_lainnya": "",
+    "nomor_surat_permohonan": "118/IV/SA/SNI-SPS/2026",
+    "tempat_tanda_tangan": "Bandar Lampung",
+    "tanggal_tanda_tangan": null,
+    "nama_penandatangan": "Elkana Arlen Riswan",
+    "jabatan_penandatangan": "Direktur",
+    "pernyataan_disetujui": true
+  }
+},
+{
+  "model": "core.formulirpermohonan",
+  "pk": 21,
+  "fields": {
+    "pemohon": 47,
+    "tracking_token": "028491c1-7d09-42d0-8ba7-69768d903c5b",
+    "jenis_permohonan": "SERTIFIKASI_AWAL",
+    "perluasan_ruang_lingkup": false,
+    "jenis_standar": "PRODUK_SNI",
+    "jenis_standar_list": [
+      "PRODUK_SNI"
+    ],
+    "status": "DISETUJUI",
+    "pic_operasional": 21,
+    "catatan_verifikator": "",
+    "tanggal_terbit_sertifikat": null,
+    "surat_permohonan_ttd": "",
+    "surat_permohonan_ttd_pada": null,
+    "laporan_produksi": "",
+    "laporan_produksi_pada": null,
+    "dibuat_pada": "2026-07-28T03:24:02.153Z",
+    "diperbarui_pada": "2026-07-28T04:26:09.406Z",
+    "jenis_industri": "MAKANAN",
+    "punya_akun_siinas": false,
+    "nomor_akun_siinas": "",
+    "nama_pemohon": "Nani",
+    "alamat_pemohon": "sf5ghju8kloujmtnfghbf",
+    "telepon_pemohon": "089173645485",
+    "fax_pemohon": "hybgbbfvdc",
+    "email_pemohon": "trbhhytntnt@gmail.gfhjghjhg",
+    "kewarganegaraan": "hfhrnryn",
+    "jabatan_pemohon": "adfy55",
+    "nama_perusahaan": "hyyrjyj",
+    "bentuk_badan_hukum": "ytn ytytnb",
+    "alamat_kantor": "nhytjgmntujm",
+    "telepon_kantor": "ghbrygmnjm",
+    "alamat_pabrik": "gbrynmm",
+    "telepon_pabrik": "nymjkuy,i",
+    "akte_notaris_nomor": "tnukuil8o0",
+    "akte_notaris_tanggal": null,
+    "nama_notaris": "mikl7mym",
+    "alamat_notaris": "7y7ujk68jtynf",
+    "izin_usaha_industri": "yntmu678k",
+    "nomor_izin_berusaha": "6u8mu6k8lk",
+    "npwp_perusahaan": "thnmtmh",
+    "direksi": "njhtyu67ki8j86ki",
+    "penanggung_jawab_pabrik": "ujk86kijnt vcx",
+    "importir": "687kijmnu6k8mnu8",
+    "tipe_sertifikasi": "5",
+    "struktur_organisasi_file": "",
+    "penanggung_jawab_mutu": "uhymk87yiu mhgh",
+    "keanggotaan_asosiasi": "um8yhg muy7kmh n",
+    "multi_lokasi_pabrik": true,
+    "lokasi_sama_sebutkan": "uyt68kuykju8k7",
+    "audit_per_lokasi": false,
+    "kegiatan_disubkontrak": "",
+    "pernah_konsultasi_sistem": false,
+    "nama_konsultan": "",
+    "ada_subkontrak_fungsi": false,
+    "detail_subkontrak": "",
+    "automasi_tinggi": false,
+    "pernah_sertifikasi_lain": false,
+    "komoditi": "",
+    "tipe_jenis_produk": "",
+    "ruang_lingkup_sni": 1,
+    "merek_dagang": "",
+    "file_izin_merek": "",
+    "file_lisensi_merek": "",
+    "kapasitas_produksi_per_tahun": "k k8",
+    "tahun_mulai_produksi": 78687,
+    "sni_digunakan": "yuhj76jk",
+    "produksi_berdasarkan_lisensi": false,
+    "asal_lisensi": "",
+    "diagram_bisnis_file": "",
+    "berdasarkan_subkontrak": true,
+    "memberikan_subkontrak": false,
+    "menerbitkan_perintah_kerja": false,
+    "perintah_kerja_identifikasi_batch": false,
+    "identifikasi_pada_kontainer": false,
+    "cara_pisah_produk_tidak_sesuai": "6 ju8kj",
+    "jenis_bahan_baku": "u8kkm",
+    "spesifikasi_bahan_baku": "u7kj8km",
+    "supplier_utama": "k78kmn",
+    "diagram_alir_proses_file": "",
+    "tahapan_proses_kritis": "8kjmn",
+    "daftar_mesin_produksi": "678jn",
+    "peralatan_inspeksi_pengujian": "7ki68kjn687",
+    "pengujian_di_lab_sendiri": true,
+    "file_laporan_pengujian": "",
+    "kerjasama_lab_independen": false,
+    "nama_laboratorium": "",
+    "file_perjanjian_uji": "",
+    "file_dokumen_mutu": "",
+    "file_daftar_dokumen_induk": "",
+    "sistem_manajemen_dipakai": "",
+    "ilustrasi_tanda_sni_file": "",
+    "tahapan_pembubuhan_sni": "",
+    "total_tenaga_kerja": 100,
+    "tk_produksi": 50,
+    "tk_quality_control": 8,
+    "tk_perawatan": 5,
+    "internal_auditor": 9,
+    "tk_staf": 8,
+    "tk_non_staf": 8,
+    "tenaga_ahli_indonesia": 8,
+    "tenaga_ahli_asing": 7,
+    "kerja_shift": false,
+    "jumlah_shift": 0,
+    "pekerjaan_shift_sama": false,
+    "jumlah_pekerja_per_shift": 0,
+    "pemasaran_lokal": "gtrvc",
+    "ekspor_asean": "4evb3",
+    "ekspor_negara_lain": "3b3b5",
+    "persyaratan_mutu_pasar": "3gcde",
+    "motivasi_sertifikasi": [
+      "penghematan",
+      "penyederhanaan",
+      "menjamin_mutu"
+    ],
+    "motivasi_lainnya": "",
+    "nomor_surat_permohonan": "fertbh564hjyj",
+    "tempat_tanda_tangan": "76kjnbg c",
+    "tanggal_tanda_tangan": null,
+    "nama_penandatangan": "y76kjjnybtg",
+    "jabatan_penandatangan": "m8k6gnt h",
+    "pernyataan_disetujui": true
+  }
+},
+{
+  "model": "core.sertifikasisebelumnya",
+  "pk": 6,
+  "fields": {
+    "formulir": 20,
+    "bidang_sertifikasi": "Food Safety Management System",
+    "lembaga_sertifikasi": "Sucofindo",
+    "standar_teknis": "ISO 22000:2018"
+  }
+},
+{
+  "model": "core.volumeproduksi",
+  "pk": 22,
+  "fields": {
+    "formulir": 21,
+    "tahun": 5454,
+    "jenis_produk": "tvftr",
+    "spesifikasi": "tbrbhrh",
+    "jumlah_produksi": "rtbhvth"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 1,
+  "fields": {
+    "formulir": 20,
+    "merek_dagang": "El's Coffee",
+    "tipe_jenis_produk": "Pouch 100g, 200g, 500g, 1Kg, 5Kg; Kaleng 100g, 200g",
+    "komoditi": "Kopi Biji Sangrai"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 2,
+  "fields": {
+    "formulir": 19,
+    "merek_dagang": "-",
+    "tipe_jenis_produk": "-",
+    "komoditi": "-"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 3,
+  "fields": {
+    "formulir": 20,
+    "merek_dagang": "El's Coffee",
+    "tipe_jenis_produk": "Pouch 100g, 200g, 500g, 1Kg, 2,5Kg; Kaleng 100g, 200g; Drip 10g; Celup 10g; Capsule 50g; Sachet 50g",
+    "komoditi": "Kopi Bubuk"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 4,
+  "fields": {
+    "formulir": 20,
+    "merek_dagang": "Kopi Ketje",
+    "tipe_jenis_produk": "Celup 10g; Celup Cup 10g",
+    "komoditi": "Kopi Bubuk"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 5,
+  "fields": {
+    "formulir": 20,
+    "merek_dagang": "Kopi Cap D.J",
+    "tipe_jenis_produk": "Sachet 90g",
+    "komoditi": "Kopi Bubuk"
+  }
+},
+{
+  "model": "core.merekproduk",
+  "pk": 6,
+  "fields": {
+    "formulir": 21,
+    "merek_dagang": "jku68k 867",
+    "tipe_jenis_produk": "8kk8",
+    "komoditi": "6 k88ku"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 55,
+  "fields": {
+    "formulir": 20,
+    "nomor_dokumen": "1",
+    "file": "",
+    "sudah_di_siinas": true,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-27T07:32:01.202Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 56,
+  "fields": {
+    "formulir": 20,
+    "nomor_dokumen": "2",
+    "file": "",
+    "sudah_di_siinas": true,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-27T07:35:24.477Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 57,
+  "fields": {
+    "formulir": 20,
+    "nomor_dokumen": "3",
+    "file": "",
+    "sudah_di_siinas": true,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-27T07:44:59.812Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 58,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "1",
+    "file": "",
+    "sudah_di_siinas": true,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:05:56.275Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 59,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "2",
+    "file": "dokumen_pendukung/21/2/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:03.404Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 60,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "3",
+    "file": "dokumen_pendukung/21/3/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:09.709Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 61,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "4",
+    "file": "dokumen_pendukung/21/4/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:15.038Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 62,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "5",
+    "file": "dokumen_pendukung/21/5/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:20.808Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 63,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "6",
+    "file": "dokumen_pendukung/21/6/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:29.881Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 64,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "7",
+    "file": "dokumen_pendukung/21/7/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:36.178Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 65,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "8",
+    "file": "dokumen_pendukung/21/8/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:43.561Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 66,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "9",
+    "file": "dokumen_pendukung/21/9/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:50.021Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 67,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "10",
+    "file": "dokumen_pendukung/21/10/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:06:57.004Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 68,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "11",
+    "file": "dokumen_pendukung/21/11/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:03.644Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 69,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "12",
+    "file": "dokumen_pendukung/21/12/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:13.082Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 70,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "13",
+    "file": "dokumen_pendukung/21/13/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:20.013Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 71,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "14",
+    "file": "dokumen_pendukung/21/14/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:27.480Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 72,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "15",
+    "file": "dokumen_pendukung/21/15/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:34.462Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 73,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "16",
+    "file": "dokumen_pendukung/21/16/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:07:41.519Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 74,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "18",
+    "file": "dokumen_pendukung/21/18/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:01.196Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 75,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "17",
+    "file": "dokumen_pendukung/21/17/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:11.179Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 76,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "19",
+    "file": "dokumen_pendukung/21/19/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:17.904Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 77,
+  "fields": {
+    "formulir": 20,
+    "nomor_dokumen": "34",
+    "file": "",
+    "sudah_di_siinas": true,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:22.074Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 78,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "20",
+    "file": "dokumen_pendukung/21/20/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:24.359Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 79,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "21",
+    "file": "dokumen_pendukung/21/21/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:30.601Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 80,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "22",
+    "file": "dokumen_pendukung/21/22/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:39.235Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 81,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "23",
+    "file": "dokumen_pendukung/21/23/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:46.143Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 82,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "24",
+    "file": "dokumen_pendukung/21/24/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:52.629Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 83,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "25",
+    "file": "dokumen_pendukung/21/25/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:08:59.389Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 84,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "26",
+    "file": "dokumen_pendukung/21/26/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:09:48.511Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 85,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "27",
+    "file": "dokumen_pendukung/21/27/WhatsApp_Image_2026-07-28_at_09.42.24_2.jpeg",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:10:45.276Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 86,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "28",
+    "file": "dokumen_pendukung/21/28/WhatsApp_Image_2026-07-28_at_09.42.24_2.jpeg",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:10:52.235Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 87,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "29",
+    "file": "dokumen_pendukung/21/29/WhatsApp_Image_2026-07-28_at_09.42.24_2.jpeg",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:10:59.714Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 88,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "30",
+    "file": "dokumen_pendukung/21/30/RevLAK_CV_Lampung_Barokah_Gallon.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:11:19.554Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 89,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "31",
+    "file": "dokumen_pendukung/21/31/Proposal_SiSIRO.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:11:34.321Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 90,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "32",
+    "file": "dokumen_pendukung/21/32/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:12:56.921Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 91,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "33",
+    "file": "dokumen_pendukung/21/33/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:13:03.211Z"
+  }
+},
+{
+  "model": "core.dokumenpendukung",
+  "pk": 92,
+  "fields": {
+    "formulir": 21,
+    "nomor_dokumen": "34",
+    "file": "dokumen_pendukung/21/34/Laporan_Uji_Coba_Inovasi_SIMPEL.docx.pdf",
+    "sudah_di_siinas": false,
+    "keterangan": "",
+    "diunggah_pada": "2026-07-28T04:13:09.194Z"
+  }
+},
+{
+  "model": "core.penugasanaudit",
+  "pk": 6,
+  "fields": {
+    "formulir": 20,
+    "lead_auditor": 22,
+    "petugas_sampel": 29,
+    "tanggal_audit": "2026-05-18",
+    "tanggal_sampel": "2026-05-18",
+    "lokasi_audit": "PT Sari Alami, Jl. Soekarno Hatta, Kalibalau Kencana",
+    "catatan": "",
+    "status": "SELESAI",
+    "sertifikat_uji_produk": "",
+    "dibuat_pada": "2026-07-27T06:44:12.285Z",
+    "diperbarui_pada": "2026-07-28T04:18:10.640Z",
+    "auditor": []
+  }
+},
+{
+  "model": "core.checklistauditiso",
+  "pk": 4,
+  "fields": {
+    "penugasan": 6,
+    "nomor_audit": "",
+    "unit_kerja": "PT Abc",
+    "auditee": "abc",
+    "kesimpulan": "LULUS_MINOR",
+    "dibuat_pada": "2026-07-27T06:44:31.649Z",
+    "diperbarui_pada": "2026-07-27T06:48:21.206Z"
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 232,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.1.1",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Konteks Organisasi (4.1)",
+    "kriteria": "Apakah Organisasi telah mengidentifikasi isu internal dan eksternal yang relevan dengan tujuan dan arah strategis Organisasi?",
+    "panduan": "Cek dokumen SWOT Analysis atau PESTEL pada Renstra/Renja/RKA atau Cek dokumen Identifikasi Isu Internal dan Eksternal dari lampiran manual",
+    "urutan": 0,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": "MINOR"
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 233,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.1.2",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Konteks Organisasi (4.1)",
+    "kriteria": "Apakah Organisasi juga telah mengidentifikasi isu internal dan eksternal yang dapat mempengaruhi proses penyediaan produk atau jasa dari Organisasi?",
+    "panduan": "Cek SWOT/PESTEL terkait dengan layanan. Tersimpan dimanakah dokumentasinya?",
+    "urutan": 1,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 234,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.1.3",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Konteks Organisasi (4.1)",
+    "kriteria": "Sejauh apa isu ini termonitoring?",
+    "panduan": "Cek frekuensi update monitoring isu",
+    "urutan": 2,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 235,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.1.4",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Konteks Organisasi (4.1)",
+    "kriteria": "Adakah tindakan perbaikan dilakukan apabila monitoring ini tidak terpenuhi?",
+    "panduan": "Cek rekaman tindakan perbaikan atas isu yang tidak termonitor",
+    "urutan": 3,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 236,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.2.1",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Memahami Kebutuhan dan Ekspektasi Pihak Terkait (4.2)",
+    "kriteria": "Apakah Organisasi telah mengidentifikasi pihak berkepentingan yang dapat mempengaruhi proses penyediaan produk atau jasa dari Organisasi?",
+    "panduan": "Cek Stakeholders Analysis di renstra/renja atau cek di lampiran manual ISO 9001",
+    "urutan": 4,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 237,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.2.2",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Memahami Kebutuhan dan Ekspektasi Pihak Terkait (4.2)",
+    "kriteria": "Apakah Organisasi telah mengidentifikasi persyaratan dari pihak berkepentingan tersebut?",
+    "panduan": "Tersimpan dimanakah dokumentasinya?",
+    "urutan": 5,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 238,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.2.3",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Memahami Kebutuhan dan Ekspektasi Pihak Terkait (4.2)",
+    "kriteria": "Sejauh apa kebutuhan dan harapan pihak berkepentingan ini termonitoring?",
+    "panduan": "Cek rekaman monitoring kebutuhan dan harapan pihak berkepentingan",
+    "urutan": 6,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 239,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.2.4",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Memahami Kebutuhan dan Ekspektasi Pihak Terkait (4.2)",
+    "kriteria": "Adakah tindakan perbaikan dilakukan apabila monitoring ini tidak terpenuhi?",
+    "panduan": "Cek rekaman tindakan perbaikan",
+    "urutan": 7,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 240,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.3.1",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Cakupan SMM (4.3)",
+    "kriteria": "Apakah Organisasi telah mengidentifikasi cakupan proses dalam penyediaan produk atau jasa Organisasi?",
+    "panduan": "Cek dokumen cakupan/ruang lingkup SMM",
+    "urutan": 8,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 241,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.3.2",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "Cakupan SMM (4.3)",
+    "kriteria": "Apakah cakupan ini sudah mempertimbangkan isu-isu dan pihak berkepentingan?",
+    "panduan": "Tersimpan dimanakah dokumentasinya?",
+    "urutan": 9,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 242,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.4.1",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "SMM dan Prosesnya (4.4.1 dan 4.4.2)",
+    "kriteria": "Apakah Organisasi telah mengidentifikasi setiap proses dalam penyediaan produk atau jasa Organisasi? (input, output; urutan dan interaksi; kriteria dan metode; sumber daya; tanggung jawab dan wewenang; penanganan risiko & peluang)",
+    "panduan": "Tersimpan dimanakah dokumentasinya? Apakah dokumen ini dipelihara dan disimpan dengan baik?",
+    "urutan": 10,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 243,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "4.4.2",
+    "bagian": "KLAUSUL 4 — TATA KELOLA",
+    "klausul": "SMM dan Prosesnya (4.4.1 dan 4.4.2)",
+    "kriteria": "Apakah proses tersebut dapat diukur dan dievaluasi sesuai dengan kepentingannya?",
+    "panduan": "Cek mekanisme pengukuran dan evaluasi proses",
+    "urutan": 11,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 244,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.1.1",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Kepemimpinan dan Komitmen (5.1.1)",
+    "kriteria": "Apakah Top Management menunjukkan kepemimpinan dan komitmen terhadap sistem manajemen mutu?",
+    "panduan": "Wawancara Top Management, cek kebijakan dan sasaran mutu yang ditandatangani",
+    "urutan": 12,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 245,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.1.2",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Fokus Pelanggan (5.1.2)",
+    "kriteria": "Apakah Top Management menunjukkan kepemimpinan dan komitmen terhadap fokus pelanggan?",
+    "panduan": "Cek bukti keterlibatan Top Management dalam isu pelanggan",
+    "urutan": 13,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 246,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.2.1",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Penetapan dan Komunikasi Kebijakan Mutu (5.2)",
+    "kriteria": "Apakah kebijakan mutu telah ditetapkan?",
+    "panduan": "Cek dokumen kebijakan mutu resmi",
+    "urutan": 14,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 247,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.2.2",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Penetapan dan Komunikasi Kebijakan Mutu (5.2)",
+    "kriteria": "Apakah kebijakan tersebut mencakup: tujuan dan konteks organisasi; kerangka kerja sasaran mutu; komitmen memenuhi persyaratan; komitmen peningkatan berkesinambungan?",
+    "panduan": "Verifikasi isi kebijakan mutu terhadap 4 poin di atas",
+    "urutan": 15,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 248,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.2.3",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Penetapan dan Komunikasi Kebijakan Mutu (5.2)",
+    "kriteria": "Apakah kebijakan mutu tersedia, terpelihara, dikomunikasikan, dipahami, dan tersedia untuk pihak berkepentingan?",
+    "panduan": "Cek filing kebijakan mutu, bukti sosialisasi, dan aksesibilitasnya",
+    "urutan": 16,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 249,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.3.1",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Tugas, Tanggung Jawab & Wewenang (5.3)",
+    "kriteria": "Apakah Organisasi telah menentukan jobdesk untuk seluruh pegawai?",
+    "panduan": "Cek dokumen uraian jabatan / jobdesk seluruh pegawai",
+    "urutan": 17,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 250,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.3.2",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Tugas, Tanggung Jawab & Wewenang (5.3)",
+    "kriteria": "Apakah jobdesk telah dikomunikasikan kepada seluruh pegawai?",
+    "panduan": "Cek bukti sosialisasi jobdesk",
+    "urutan": 18,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 251,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.3.3",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Tugas, Tanggung Jawab & Wewenang (5.3)",
+    "kriteria": "Apakah jobdesk telah dipahami oleh seluruh pegawai?",
+    "panduan": "Wawancara sampling pegawai",
+    "urutan": 19,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 252,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.3.4",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Tugas, Tanggung Jawab & Wewenang (5.3)",
+    "kriteria": "Apakah jobdesk sudah sesuai dengan struktur organisasi?",
+    "panduan": "Cek kesesuaian jobdesk dengan bagan struktur organisasi",
+    "urutan": 20,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 253,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "5.3.5",
+    "bagian": "KLAUSUL 5 — KEPEMIMPINAN",
+    "klausul": "Tugas, Tanggung Jawab & Wewenang (5.3)",
+    "kriteria": "Apakah terdapat struktur organisasi yang telah disahkan Top Management?",
+    "panduan": "Cek tanda tangan pengesahan pada bagan organisasi",
+    "urutan": 21,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 254,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.1.1",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Tindakan untuk menangani Risiko dan Peluang (6.1)",
+    "kriteria": "Apakah Organisasi telah melakukan analisa risiko dan peluang serta analisa pengendalian risiko?",
+    "panduan": "Cek dokumen risk register / analisa risiko dan peluang",
+    "urutan": 22,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 255,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.1.2",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Tindakan untuk menangani Risiko dan Peluang (6.1)",
+    "kriteria": "Berdasarkan apakah penilaian risiko dan peluang ini?",
+    "panduan": "Verifikasi dasar/metodologi penilaian risiko",
+    "urutan": 23,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 256,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.1.3",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Tindakan untuk menangani Risiko dan Peluang (6.1)",
+    "kriteria": "Tersimpan dimanakah dokumentasinya?",
+    "panduan": "Cek lokasi penyimpanan dokumen risiko dan peluang",
+    "urutan": 24,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 257,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.1.4",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Tindakan untuk menangani Risiko dan Peluang (6.1)",
+    "kriteria": "Apakah identifikasi ini juga telah berdasarkan isu internal dan eksternal?",
+    "panduan": "Verifikasi keterkaitan identifikasi risiko dengan isu klausul 4.1",
+    "urutan": 25,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 258,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.1.5",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Tindakan untuk menangani Risiko dan Peluang (6.1)",
+    "kriteria": "Adakah cara untuk mengevaluasi keefektifan tindakan pengendalian risiko?",
+    "panduan": "Cek mekanisme evaluasi efektivitas pengendalian risiko",
+    "urutan": 26,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 259,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.2.1",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Sasaran Mutu (6.2)",
+    "kriteria": "Apakah Organisasi telah memiliki sasaran mutu dan data pencapaiannya?",
+    "panduan": "Cek dokumen sasaran mutu dan rekaman pencapaiannya",
+    "urutan": 27,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 260,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.2.2",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Sasaran Mutu (6.2)",
+    "kriteria": "Dalam penetapan sasaran mutu, apakah ditetapkan: apa yang dilakukan; sumber daya; penanggung jawab; target waktu; cara evaluasi?",
+    "panduan": "Verifikasi kelengkapan 5 poin dalam dokumen sasaran mutu",
+    "urutan": 28,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 261,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.2.3",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Sasaran Mutu (6.2)",
+    "kriteria": "Apakah ada bukti objektif dari data monitoring sasaran mutu?",
+    "panduan": "Cek rekaman/laporan monitoring pencapaian sasaran mutu",
+    "urutan": 29,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 262,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.2.4",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Sasaran Mutu (6.2)",
+    "kriteria": "Apakah ada tindakan perbaikan apabila sasaran mutu tidak tercapai?",
+    "panduan": "Cek rekaman tindakan perbaikan atas sasaran yang tidak tercapai",
+    "urutan": 30,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 263,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.3.1",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Perencanaan Perubahan (6.3)",
+    "kriteria": "Apakah terdapat perubahan dalam proses, produk atau sistem dalam kurun waktu 3 bulan terakhir?",
+    "panduan": "Wawancara manajemen dan cek dokumen perubahan",
+    "urutan": 31,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 264,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "6.3.2",
+    "bagian": "KLAUSUL 6 — PERENCANAAN",
+    "klausul": "Perencanaan Perubahan (6.3)",
+    "kriteria": "Jika ada perubahan: apa konsekuensinya; bagaimana direncanakan; integrasi SMM; kecukupan sumber daya; alokasi tanggung jawab?",
+    "panduan": "Cek dokumen perencanaan perubahan (change management)",
+    "urutan": 32,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 265,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.3.1",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Kesadaran (7.3)",
+    "kriteria": "Sejauh apa kesadaran akan kualitas dipromosikan di Organisasi?",
+    "panduan": "Wawancara sampling karyawan, cek program sosialisasi",
+    "urutan": 33,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 266,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.3.2",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Kesadaran (7.3)",
+    "kriteria": "Aspek apa sajakah yang dipromosikan? (kebijakan mutu; sasaran mutu; kontribusi karyawan; implikasi ketidaksesuaian) Adakah buktinya?",
+    "panduan": "Cek bukti sosialisasi: notulen rapat, flyer, poster, e-mail blast, dll",
+    "urutan": 34,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 267,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.4.1",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Komunikasi (7.4)",
+    "kriteria": "Adakah program komunikasi internal dan eksternal? (apa; kapan; dengan siapa; bagaimana; siapa yang berkomunikasi)",
+    "panduan": "Cek dokumen rencana komunikasi / communication plan",
+    "urutan": 35,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 268,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.4.2",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Komunikasi (7.4)",
+    "kriteria": "Bagaimana pelaksanaan program komunikasi ini?",
+    "panduan": "Cek rekaman pelaksanaan komunikasi (notulen, laporan, dll)",
+    "urutan": 36,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 269,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.1",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Bagaimana mekanisme pembuatan dan revisi dokumen ataupun catatan?",
+    "panduan": "Cek prosedur pengendalian dokumen dan catatan",
+    "urutan": 37,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 270,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.2",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Adakah perubahan dokumen atau catatan dalam 3 bulan terakhir?",
+    "panduan": "Cek log revisi dokumen",
+    "urutan": 38,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 271,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.3",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Apakah Document Controller memiliki Daftar Induk Dokumen dan Catatan?",
+    "panduan": "Minta dan periksa Daftar Induk Dokumen (DID)",
+    "urutan": 39,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 272,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.4",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Apakah dokumen yang ada telah terdapat identifikasi dan tersedia apabila diperlukan?",
+    "panduan": "Sampling pengecekan dokumen di DID",
+    "urutan": 40,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 273,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.5",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Bagaimana ketentuan identifikasi setiap dokumen?",
+    "panduan": "Cek format penomoran/identifikasi dokumen",
+    "urutan": 41,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 274,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.6",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Adakah pengendalian dokumen yang berasal dari luar Organisasi?",
+    "panduan": "Cek daftar dan pengendalian dokumen eksternal",
+    "urutan": 42,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 275,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.7",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Apakah ada lokasi khusus untuk penyimpanan catatan mutu?",
+    "panduan": "Inspeksi fisik lokasi penyimpanan catatan",
+    "urutan": 43,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 276,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.8",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Bagaimana cara melakukan pemeliharaan catatan mutu?",
+    "panduan": "Cek prosedur pemeliharaan catatan mutu",
+    "urutan": 44,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 277,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.5.9",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Pengendalian Dokumen dan Catatan (7.5)",
+    "kriteria": "Apakah ada daftar checklist dalam melakukan proses pemeliharaan catatan mutu?",
+    "panduan": "Minta dan periksa checklist pemeliharaan catatan",
+    "urutan": 45,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 278,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.x.1",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Prosedur Pemantauan dan Pengembangan",
+    "kriteria": "Jelaskan alur proses pemantauan dan pengembangan",
+    "panduan": "Wawancara PIC pemantauan dan pengembangan",
+    "urutan": 46,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 279,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.x.2",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Prosedur Pemantauan dan Pengembangan",
+    "kriteria": "Apakah alur saat ini sudah efektif?",
+    "panduan": "Evaluasi efektivitas alur berdasarkan data kinerja",
+    "urutan": 47,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 280,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "7.x.3",
+    "bagian": "KLAUSUL 7 — DUKUNGAN",
+    "klausul": "Prosedur Pemantauan dan Pengembangan",
+    "kriteria": "Apakah terdapat kendala-kendala dalam menjalankan proses pemantauan dan pengembangan?",
+    "panduan": "Wawancara dan cek rekaman kendala yang pernah terjadi",
+    "urutan": 48,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 281,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.1.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Perencanaan Operasional (8.1)",
+    "kriteria": "Apakah perencanaan operasional (SOP/Work Instruction) sudah diterapkan?",
+    "panduan": "Cek dokumen SOP/WI yang berlaku dan bukti penerapannya di lapangan",
+    "urutan": 49,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 282,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.2.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Persyaratan Produk dan Layanan (8.2)",
+    "kriteria": "Apakah persyaratan pelanggan (kontrak/order) ditinjau sebelum disepakati?",
+    "panduan": "Cek rekaman tinjauan kontrak/order sebelum penandatanganan atau konfirmasi",
+    "urutan": 50,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 283,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.3.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Desain dan Pengembangan (8.3)",
+    "kriteria": "Apakah proses Desain & Pengembangan produk (jika ada) dikontrol tahapannya?",
+    "panduan": "Cek dokumen perencanaan desain, review, verifikasi, dan validasi. Jika tidak relevan, tandai N/A",
+    "urutan": 51,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 284,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.4.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Pengendalian Penyedia Eksternal (8.4)",
+    "kriteria": "Apakah vendor/supplier dievaluasi dan dipantau kinerjanya secara berkala?",
+    "panduan": "Cek daftar vendor/supplier yang disetujui, rekaman evaluasi, dan hasil monitoring kinerja",
+    "urutan": 52,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 285,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.5.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Pengendalian Produksi dan Penyediaan Layanan (8.5)",
+    "kriteria": "Apakah proses produksi/layanan dikendalikan (identifikasi, telusur, dan pengawetan)?",
+    "panduan": "Cek prosedur identifikasi produk, sistem traceability, dan pengendalian kondisi penyimpanan",
+    "urutan": 53,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 286,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.6.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Pelepasan Produk dan Layanan (8.6)",
+    "kriteria": "Apakah ada pemeriksaan (QC) sebelum produk/jasa dilepas ke pelanggan?",
+    "panduan": "Cek rekaman inspeksi/QC final, kriteria penerimaan, dan otorisasi pelepasan produk",
+    "urutan": 54,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 287,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "8.7.1",
+    "bagian": "KLAUSUL 8 — OPERASIONAL",
+    "klausul": "Pengendalian Ketidaksesuaian Output (8.7)",
+    "kriteria": "Apakah produk cacat (non-conforming) diberi label dan dipisahkan agar tidak terkirim?",
+    "panduan": "Cek prosedur penanganan produk NC, rekaman identifikasi/label, dan area karantina produk cacat",
+    "urutan": 55,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 288,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.1",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Pengukuran Kepuasan Pelanggan (9.1.2, 9.1.3)",
+    "kriteria": "Apa yang dilakukan untuk mengukur kepuasan pelanggan?",
+    "panduan": "Cek metode/instrumen pengukuran kepuasan pelanggan",
+    "urutan": 56,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 289,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.2",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Pengukuran Kepuasan Pelanggan (9.1.2, 9.1.3)",
+    "kriteria": "Jangka waktu pembuatan berapa kali dalam setahun?",
+    "panduan": "Cek frekuensi pelaksanaan survei kepuasan pelanggan",
+    "urutan": 57,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 290,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.3",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Pengukuran Kepuasan Pelanggan (9.1.2, 9.1.3)",
+    "kriteria": "Siapa saja sasaran atas survei tersebut?",
+    "panduan": "Cek daftar responden survei kepuasan pelanggan",
+    "urutan": 58,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 291,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.4",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Pengukuran Kepuasan Pelanggan (9.1.2, 9.1.3)",
+    "kriteria": "Jika sudah dilakukan monitoring kepuasan pelanggan apakah ada bukti pelaporannya?",
+    "panduan": "Minta laporan hasil survei kepuasan pelanggan",
+    "urutan": 59,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 292,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.5",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Pengukuran Kepuasan Pelanggan (9.1.2, 9.1.3)",
+    "kriteria": "Apabila ada saran dari pelanggan, bagaimana tindak lanjutnya?",
+    "panduan": "Cek rekaman tindak lanjut saran/keluhan pelanggan",
+    "urutan": 60,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 293,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.1.6",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Analisis dan Evaluasi (9.1.3)",
+    "kriteria": "Apakah Organisasi melakukan analisis dan evaluasi terhadap: kesesuaian produk/layanan; kepuasan pelanggan; kinerja SMM; efektivitas perencanaan; efektivitas tindakan risiko; kinerja penyedia eksternal; kebutuhan peningkatan SMM?",
+    "panduan": "Cek laporan analisis dan evaluasi yang mencakup 7 poin di atas",
+    "urutan": 61,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 294,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.2.1",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Audit Internal (9.2)",
+    "kriteria": "Bagaimana perencanaan audit internal yang ada di Organisasi? (frekuensi, metode, kriteria, ruang lingkup, tanggung jawab, pelaporan)",
+    "panduan": "Cek program/jadwal audit internal",
+    "urutan": 62,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 295,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.2.2",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Audit Internal (9.2)",
+    "kriteria": "Berdasarkan apakah pelaksanaan audit direncanakan?",
+    "panduan": "Verifikasi dasar penjadwalan audit internal",
+    "urutan": 63,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 296,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.2.3",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Audit Internal (9.2)",
+    "kriteria": "Berdasarkan apakah auditor dipilih dalam pelaksanaan audit internal?",
+    "panduan": "Cek kriteria pemilihan auditor internal",
+    "urutan": 64,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 297,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.2.4",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Audit Internal (9.2)",
+    "kriteria": "Bagaimana mekanisme verifikasi closing temuan audit internal?",
+    "panduan": "Cek prosedur closing temuan dan rekaman verifikasinya",
+    "urutan": 65,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 298,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.2.5",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Audit Internal (9.2)",
+    "kriteria": "Apa yang dilakukan bila verifikasi tindakan melewati tanggal yang telah ditetapkan?",
+    "panduan": "Wawancara dan cek prosedur eskalasi keterlambatan closing",
+    "urutan": 66,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 299,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.3.1",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Tinjauan Manajemen (9.3)",
+    "kriteria": "Apakah sudah ditentukan jadwal dalam melakukan tinjauan manajemen?",
+    "panduan": "Cek jadwal/kalender tinjauan manajemen",
+    "urutan": 67,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 300,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.3.2",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Tinjauan Manajemen (9.3)",
+    "kriteria": "Apakah ada MoM (Minutes of Meeting) dalam proses tinjauan manajemen?",
+    "panduan": "Minta notulen/MoM tinjauan manajemen terakhir",
+    "urutan": 68,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 301,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "9.3.3",
+    "bagian": "KLAUSUL 9 — EVALUASI KINERJA",
+    "klausul": "Tinjauan Manajemen (9.3)",
+    "kriteria": "Apakah input dan output tinjauan manajemen sudah sesuai dengan ketentuan dalam standar ISO?",
+    "panduan": "Verifikasi kesesuaian input/output MoM dengan persyaratan klausul 9.3",
+    "urutan": 69,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 302,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.1",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Apakah pernah terdapat ketidaksesuaian dalam pelaksanaan SMM dalam kurun waktu 3 bulan terakhir?",
+    "panduan": "Cek rekaman ketidaksesuaian (NCR)",
+    "urutan": 70,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 303,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.2",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Bagaimana tindakan koreksinya?",
+    "panduan": "Cek rekaman tindakan koreksi yang dilakukan",
+    "urutan": 71,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 304,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.3",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Apakah Organisasi menelusuri akar masalah dari ketidaksesuaian tersebut?",
+    "panduan": "Cek rekaman analisa akar masalah (root cause analysis)",
+    "urutan": 72,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 305,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.4",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Apakah Organisasi telah melakukan pengendalian ketidaksesuaian dan tindakan korektif?",
+    "panduan": "Cek rekaman tindakan korektif",
+    "urutan": 73,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 306,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.5",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Apakah telah dilakukan verifikasi terhadap ketidaksesuaian yang dikendalikan?",
+    "panduan": "Cek rekaman verifikasi pengendalian ketidaksesuaian",
+    "urutan": 74,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 307,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.2.6",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Ketidaksesuaian dan Tindakan Perbaikan (10.2)",
+    "kriteria": "Apakah Organisasi melakukan evaluasi keefektifan pelaksanaan tindakan korektif?",
+    "panduan": "Cek rekaman evaluasi efektivitas tindakan korektif",
+    "urutan": 75,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.itemchecklistiso",
+  "pk": 308,
+  "fields": {
+    "checklist": 4,
+    "id_klausul": "10.3.1",
+    "bagian": "KLAUSUL 10 — PENINGKATAN",
+    "klausul": "Peningkatan terus-menerus (10.3)",
+    "kriteria": "Apakah Organisasi terus meningkatkan kesesuaian, kecukupan, dan efektivitas SMM berdasarkan hasil Tinjauan Manajemen, Internal Audit, Survei Kepuasan Pelanggan, dll?",
+    "panduan": "Cek program peningkatan berkelanjutan dan rekaman implementasinya",
+    "urutan": 76,
+    "jumlah_sample": "",
+    "metode": "",
+    "temuan_objektif": "",
+    "hasil": ""
+  }
+},
+{
+  "model": "core.evaluasiaudit",
+  "pk": 8,
+  "fields": {
+    "formulir": 20,
+    "kesimpulan_evaluasi": "",
+    "rekomendasi": "PENDING",
+    "dievaluasi_oleh": null,
+    "tanggal_evaluasi": null,
+    "nomor_sertifikat": "",
+    "sftp_terkirim_pada": null,
+    "sftp_terkirim_oleh": null,
+    "sftp_nama_file": "",
+    "sftp_status_terakhir": "",
+    "nomor_rekomendasi": "",
+    "penilaian_1": "",
+    "penilaian_2": "",
+    "penilaian_3": "",
+    "penilaian_4": "",
+    "penilaian_5": "",
+    "penilaian_6": "",
+    "penilaian_7": "",
+    "dibuat_pada": "2026-07-21T09:27:56.462Z",
+    "diperbarui_pada": "2026-07-21T09:27:56.462Z"
+  }
+},
+{
+  "model": "core.evaluasiaudit",
+  "pk": 9,
+  "fields": {
+    "formulir": 21,
+    "kesimpulan_evaluasi": "",
+    "rekomendasi": "PENDING",
+    "dievaluasi_oleh": null,
+    "tanggal_evaluasi": null,
+    "nomor_sertifikat": "",
+    "sftp_terkirim_pada": null,
+    "sftp_terkirim_oleh": null,
+    "sftp_nama_file": "",
+    "sftp_status_terakhir": "",
+    "nomor_rekomendasi": "",
+    "penilaian_1": "",
+    "penilaian_2": "",
+    "penilaian_3": "",
+    "penilaian_4": "",
+    "penilaian_5": "",
+    "penilaian_6": "",
+    "penilaian_7": "",
+    "dibuat_pada": "2026-07-28T04:17:26.894Z",
+    "diperbarui_pada": "2026-07-28T04:17:26.894Z"
+  }
+},
+{
+  "model": "core.profilpenandatangan",
+  "pk": 1,
+  "fields": {
+    "nama": "Syamdian",
+    "nip": "198106052005021001",
+    "jabatan": "Kepala Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung",
+    "nik_bsre": "1234567890123452",
+    "aktif": true,
+    "keterangan_ttd": "Ditandatangani secara elektronik",
+    "link_qr": "",
+    "logo_lembaga": "profil/logo/logo_bspji.png",
+    "logo_kan": "profil/logo/035IDN.jpeg",
+    "ttd_x": 142,
+    "ttd_y": 50,
+    "ttd_w": 60,
+    "ttd_h": 60
+  }
+},
+{
+  "model": "core.konfigurasisftp",
+  "pk": 1,
+  "fields": {
+    "host": "36.91.220.134",
+    "port": 22,
+    "username": "bspji-node",
+    "password": "GantiPassword123",
+    "private_key_path": "",
+    "remote_dir": "/home/bspji-node/sertifikat/",
+    "timeout": 15,
+    "diperbarui_pada": "2026-07-08T15:32:14Z"
+  }
+},
+{
+  "model": "core.konfigurasiwagateway",
+  "pk": 1,
+  "fields": {
+    "api_url": "http://36.91.220.133:8000",
+    "api_key": "bocEotSkEOQ4elknvU1lzAaEnDpAqI",
+    "token_pengirim": "628117211272",
+    "aktif": true,
+    "diperbarui_pada": "2026-07-09T07:51:51.276Z"
+  }
+},
+{
+  "model": "core.konfigurasimenurole",
+  "pk": 1,
+  "fields": {
+    "role": "ADMIN",
+    "menu_dashboard": true,
+    "menu_formulir": true,
+    "menu_kaji_ulang": true,
+    "menu_audit_lapangan": true,
+    "menu_tindakan_perbaikan": true,
+    "menu_evaluasi_audit": true,
+    "menu_pengguna": true,
+    "menu_setting_sftp": true,
+    "menu_setting_notifikasi": true
+  }
+},
+{
+  "model": "core.konfigurasimenurole",
+  "pk": 2,
+  "fields": {
+    "role": "VERIFIKATOR",
+    "menu_dashboard": true,
+    "menu_formulir": true,
+    "menu_kaji_ulang": true,
+    "menu_audit_lapangan": true,
+    "menu_tindakan_perbaikan": true,
+    "menu_evaluasi_audit": true,
+    "menu_pengguna": false,
+    "menu_setting_sftp": false,
+    "menu_setting_notifikasi": false
+  }
+},
+{
+  "model": "core.konfigurasimenurole",
+  "pk": 3,
+  "fields": {
+    "role": "PIC_OPERASIONAL",
+    "menu_dashboard": true,
+    "menu_formulir": true,
+    "menu_kaji_ulang": true,
+    "menu_audit_lapangan": true,
+    "menu_tindakan_perbaikan": true,
+    "menu_evaluasi_audit": true,
+    "menu_pengguna": false,
+    "menu_setting_sftp": false,
+    "menu_setting_notifikasi": false
+  }
+},
+{
+  "model": "core.konfigurasimenurole",
+  "pk": 4,
+  "fields": {
+    "role": "EVALUATOR",
+    "menu_dashboard": false,
+    "menu_formulir": false,
+    "menu_kaji_ulang": false,
+    "menu_audit_lapangan": false,
+    "menu_tindakan_perbaikan": false,
+    "menu_evaluasi_audit": true,
+    "menu_pengguna": false,
+    "menu_setting_sftp": false,
+    "menu_setting_notifikasi": false
+  }
+},
+{
+  "model": "core.konfigurasimenurole",
+  "pk": 5,
+  "fields": {
+    "role": "MO",
+    "menu_dashboard": true,
+    "menu_formulir": true,
+    "menu_kaji_ulang": true,
+    "menu_audit_lapangan": true,
+    "menu_tindakan_perbaikan": true,
+    "menu_evaluasi_audit": true,
+    "menu_pengguna": true,
+    "menu_setting_sftp": true,
+    "menu_setting_notifikasi": true
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 1,
+  "fields": {
+    "nama": "Beras",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Pertanian dan Perkebunan"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 2,
+  "fields": {
+    "nama": "Biskuit",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 3,
+  "fields": {
+    "nama": "Tepung Beras",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 4,
+  "fields": {
+    "nama": "Kakao Bubuk",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 5,
+  "fields": {
+    "nama": "Kopi Instan",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 6,
+  "fields": {
+    "nama": "Kecap Asin",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 7,
+  "fields": {
+    "nama": "Kecap Manis",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 8,
+  "fields": {
+    "nama": "Tepung Tapioka",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 9,
+  "fields": {
+    "nama": "Gula Palma",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 10,
+  "fields": {
+    "nama": "Tepung Ketan",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 11,
+  "fields": {
+    "nama": "Minyak Goreng",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 12,
+  "fields": {
+    "nama": "Gula Rafinasi",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 13,
+  "fields": {
+    "nama": "Crude Palm Oil",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 14,
+  "fields": {
+    "nama": "Emping Melinjo",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 15,
+  "fields": {
+    "nama": "Minyak Goreng Sawit",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 16,
+  "fields": {
+    "nama": "Kopi Bubuk",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 17,
+  "fields": {
+    "nama": "Kopi Premiks",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 18,
+  "fields": {
+    "nama": "Mi Instan",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 19,
+  "fields": {
+    "nama": "Gula Kristal Putih",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 20,
+  "fields": {
+    "nama": "Keripik Singkong",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 21,
+  "fields": {
+    "nama": "Keripik Buah",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 22,
+  "fields": {
+    "nama": "Pati Jagung",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Tanaman dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 23,
+  "fields": {
+    "nama": "Madu",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Hewan dan Turunannya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 24,
+  "fields": {
+    "nama": "Air Mineral",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Pangan Lainnya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 25,
+  "fields": {
+    "nama": "Air Demineral",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Pangan Lainnya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 26,
+  "fields": {
+    "nama": "Garam Konsumsi Beriodium",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Pangan Lainnya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 27,
+  "fields": {
+    "nama": "Krimer Nabati Bubuk",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Pangan Lainnya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 28,
+  "fields": {
+    "nama": "Garam Industri Aneka Pangan",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Produk Pangan Lainnya"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 29,
+  "fields": {
+    "nama": "Pupuk Kalium Klorida (KCl)",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 30,
+  "fields": {
+    "nama": "Pupuk TSP",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 31,
+  "fields": {
+    "nama": "Pupuk NPK Padat",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 32,
+  "fields": {
+    "nama": "Pupuk Organik Padat",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 33,
+  "fields": {
+    "nama": "Pupuk Dolomit",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 34,
+  "fields": {
+    "nama": "Pupuk Urea",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.kompetensiauditor",
+  "pk": 35,
+  "fields": {
+    "nama": "Pupuk Amonium Sulfat (Pupuk ZA)",
+    "kode_standar": "PRODUK_SNI",
+    "keterangan": "Bahan dan Produk Kimia"
+  }
+},
+{
+  "model": "core.penilaiankinerja",
+  "pk": 4,
+  "fields": {
+    "penugasan": 6,
+    "nilai_1": null,
+    "nilai_2": null,
+    "nilai_3": null,
+    "nilai_4": null,
+    "nilai_5": null,
+    "nilai_6": null,
+    "nilai_7": null,
+    "nilai_8": null,
+    "komentar": "",
+    "nama_penilai": "",
+    "tanggal_penilaian": null,
+    "sudah_diisi": false,
+    "dibuat_pada": "2026-07-28T04:04:16.780Z",
+    "diperbarui_pada": "2026-07-28T04:04:16.780Z"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 1,
+  "fields": {
+    "tanggal": "2025-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 2,
+  "fields": {
+    "tanggal": "2025-01-27",
+    "keterangan": "Cuti Bersama Isra Mikraj"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 3,
+  "fields": {
+    "tanggal": "2025-01-28",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 4,
+  "fields": {
+    "tanggal": "2025-01-29",
+    "keterangan": "Cuti Bersama Tahun Baru Imlek"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 5,
+  "fields": {
+    "tanggal": "2025-01-30",
+    "keterangan": "Tahun Baru Imlek 2576"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 6,
+  "fields": {
+    "tanggal": "2025-03-29",
+    "keterangan": "Hari Raya Nyepi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 7,
+  "fields": {
+    "tanggal": "2025-03-31",
+    "keterangan": "Cuti Bersama Idul Fitri"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 8,
+  "fields": {
+    "tanggal": "2025-04-01",
+    "keterangan": "Cuti Bersama Idul Fitri"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 9,
+  "fields": {
+    "tanggal": "2025-04-02",
+    "keterangan": "Hari Raya Idul Fitri 1446 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 10,
+  "fields": {
+    "tanggal": "2025-04-03",
+    "keterangan": "Hari Raya Idul Fitri 1446 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 11,
+  "fields": {
+    "tanggal": "2025-04-04",
+    "keterangan": "Cuti Bersama Idul Fitri"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 12,
+  "fields": {
+    "tanggal": "2025-04-07",
+    "keterangan": "Cuti Bersama Idul Fitri"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 13,
+  "fields": {
+    "tanggal": "2025-04-18",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 14,
+  "fields": {
+    "tanggal": "2025-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 15,
+  "fields": {
+    "tanggal": "2025-05-12",
+    "keterangan": "Hari Raya Waisak"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 16,
+  "fields": {
+    "tanggal": "2025-05-13",
+    "keterangan": "Cuti Bersama Waisak"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 17,
+  "fields": {
+    "tanggal": "2025-05-29",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 18,
+  "fields": {
+    "tanggal": "2025-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 19,
+  "fields": {
+    "tanggal": "2025-06-06",
+    "keterangan": "Hari Raya Idul Adha 1446 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 20,
+  "fields": {
+    "tanggal": "2025-06-09",
+    "keterangan": "Cuti Bersama Idul Adha"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 21,
+  "fields": {
+    "tanggal": "2025-06-27",
+    "keterangan": "Tahun Baru Islam 1447 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 22,
+  "fields": {
+    "tanggal": "2025-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 23,
+  "fields": {
+    "tanggal": "2025-09-05",
+    "keterangan": "Maulid Nabi Muhammad SAW"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 24,
+  "fields": {
+    "tanggal": "2025-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 25,
+  "fields": {
+    "tanggal": "2025-12-26",
+    "keterangan": "Cuti Bersama Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 26,
+  "fields": {
+    "tanggal": "2026-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 27,
+  "fields": {
+    "tanggal": "2026-01-16",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 28,
+  "fields": {
+    "tanggal": "2026-02-17",
+    "keterangan": "Tahun Baru Imlek 2577"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 29,
+  "fields": {
+    "tanggal": "2026-03-19",
+    "keterangan": "Hari Raya Nyepi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 30,
+  "fields": {
+    "tanggal": "2026-03-20",
+    "keterangan": "Hari Raya Idul Fitri 1447 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 31,
+  "fields": {
+    "tanggal": "2026-03-21",
+    "keterangan": "Hari Raya Idul Fitri 1447 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 32,
+  "fields": {
+    "tanggal": "2026-04-03",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 33,
+  "fields": {
+    "tanggal": "2026-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 34,
+  "fields": {
+    "tanggal": "2026-05-14",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 35,
+  "fields": {
+    "tanggal": "2026-05-31",
+    "keterangan": "Hari Raya Waisak"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 36,
+  "fields": {
+    "tanggal": "2026-05-27",
+    "keterangan": "Hari Raya Idul Adha 1447 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 37,
+  "fields": {
+    "tanggal": "2026-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 38,
+  "fields": {
+    "tanggal": "2026-06-17",
+    "keterangan": "Tahun Baru Islam 1448 H"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 39,
+  "fields": {
+    "tanggal": "2026-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 40,
+  "fields": {
+    "tanggal": "2026-08-25",
+    "keterangan": "Maulid Nabi Muhammad SAW"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 41,
+  "fields": {
+    "tanggal": "2026-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 42,
+  "fields": {
+    "tanggal": "2027-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 43,
+  "fields": {
+    "tanggal": "2027-01-06",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 44,
+  "fields": {
+    "tanggal": "2027-02-06",
+    "keterangan": "Tahun Baru Imlek 2578"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 45,
+  "fields": {
+    "tanggal": "2027-03-09",
+    "keterangan": "Hari Raya Idul Fitri 1448 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 46,
+  "fields": {
+    "tanggal": "2027-03-10",
+    "keterangan": "Hari Raya Idul Fitri 1448 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 47,
+  "fields": {
+    "tanggal": "2027-03-26",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 48,
+  "fields": {
+    "tanggal": "2027-03-28",
+    "keterangan": "Hari Raya Nyepi (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 49,
+  "fields": {
+    "tanggal": "2027-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 50,
+  "fields": {
+    "tanggal": "2027-05-06",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 51,
+  "fields": {
+    "tanggal": "2027-05-16",
+    "keterangan": "Hari Raya Idul Adha 1448 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 52,
+  "fields": {
+    "tanggal": "2027-05-20",
+    "keterangan": "Hari Raya Waisak (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 53,
+  "fields": {
+    "tanggal": "2027-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 54,
+  "fields": {
+    "tanggal": "2027-06-06",
+    "keterangan": "Tahun Baru Islam 1449 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 55,
+  "fields": {
+    "tanggal": "2027-08-14",
+    "keterangan": "Maulid Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 56,
+  "fields": {
+    "tanggal": "2027-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 57,
+  "fields": {
+    "tanggal": "2027-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 58,
+  "fields": {
+    "tanggal": "2027-12-26",
+    "keterangan": "Cuti Bersama Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 59,
+  "fields": {
+    "tanggal": "2028-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 60,
+  "fields": {
+    "tanggal": "2028-01-26",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 61,
+  "fields": {
+    "tanggal": "2028-02-26",
+    "keterangan": "Hari Raya Idul Fitri 1449 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 62,
+  "fields": {
+    "tanggal": "2028-02-27",
+    "keterangan": "Hari Raya Idul Fitri 1449 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 63,
+  "fields": {
+    "tanggal": "2028-03-16",
+    "keterangan": "Hari Raya Nyepi (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 64,
+  "fields": {
+    "tanggal": "2028-04-14",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 65,
+  "fields": {
+    "tanggal": "2028-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 66,
+  "fields": {
+    "tanggal": "2028-05-04",
+    "keterangan": "Hari Raya Idul Adha 1449 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 67,
+  "fields": {
+    "tanggal": "2028-05-18",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 68,
+  "fields": {
+    "tanggal": "2028-05-25",
+    "keterangan": "Tahun Baru Islam 1450 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 69,
+  "fields": {
+    "tanggal": "2028-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 70,
+  "fields": {
+    "tanggal": "2028-06-04",
+    "keterangan": "Hari Raya Waisak (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 71,
+  "fields": {
+    "tanggal": "2028-08-02",
+    "keterangan": "Maulid Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 72,
+  "fields": {
+    "tanggal": "2028-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 73,
+  "fields": {
+    "tanggal": "2028-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 74,
+  "fields": {
+    "tanggal": "2028-12-26",
+    "keterangan": "Cuti Bersama Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 75,
+  "fields": {
+    "tanggal": "2029-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 76,
+  "fields": {
+    "tanggal": "2029-01-14",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 77,
+  "fields": {
+    "tanggal": "2029-02-13",
+    "keterangan": "Tahun Baru Imlek 2580"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 78,
+  "fields": {
+    "tanggal": "2029-02-14",
+    "keterangan": "Hari Raya Idul Fitri 1450 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 79,
+  "fields": {
+    "tanggal": "2029-02-15",
+    "keterangan": "Hari Raya Idul Fitri 1450 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 80,
+  "fields": {
+    "tanggal": "2029-03-05",
+    "keterangan": "Hari Raya Nyepi (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 81,
+  "fields": {
+    "tanggal": "2029-03-30",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 82,
+  "fields": {
+    "tanggal": "2029-04-24",
+    "keterangan": "Hari Raya Idul Adha 1450 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 83,
+  "fields": {
+    "tanggal": "2029-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 84,
+  "fields": {
+    "tanggal": "2029-05-14",
+    "keterangan": "Tahun Baru Islam 1451 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 85,
+  "fields": {
+    "tanggal": "2029-05-17",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 86,
+  "fields": {
+    "tanggal": "2029-05-24",
+    "keterangan": "Hari Raya Waisak (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 87,
+  "fields": {
+    "tanggal": "2029-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 88,
+  "fields": {
+    "tanggal": "2029-07-22",
+    "keterangan": "Maulid Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 89,
+  "fields": {
+    "tanggal": "2029-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 90,
+  "fields": {
+    "tanggal": "2029-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 91,
+  "fields": {
+    "tanggal": "2029-12-26",
+    "keterangan": "Cuti Bersama Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 92,
+  "fields": {
+    "tanggal": "2030-01-01",
+    "keterangan": "Tahun Baru Masehi"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 93,
+  "fields": {
+    "tanggal": "2030-01-03",
+    "keterangan": "Isra Mikraj Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 94,
+  "fields": {
+    "tanggal": "2030-02-03",
+    "keterangan": "Tahun Baru Imlek 2581"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 95,
+  "fields": {
+    "tanggal": "2030-02-04",
+    "keterangan": "Hari Raya Idul Fitri 1451 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 96,
+  "fields": {
+    "tanggal": "2030-02-05",
+    "keterangan": "Hari Raya Idul Fitri 1451 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 97,
+  "fields": {
+    "tanggal": "2030-03-25",
+    "keterangan": "Hari Raya Nyepi (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 98,
+  "fields": {
+    "tanggal": "2030-04-14",
+    "keterangan": "Hari Raya Idul Adha 1451 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 99,
+  "fields": {
+    "tanggal": "2030-04-19",
+    "keterangan": "Wafat Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 100,
+  "fields": {
+    "tanggal": "2030-05-01",
+    "keterangan": "Hari Buruh Internasional"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 101,
+  "fields": {
+    "tanggal": "2030-05-03",
+    "keterangan": "Tahun Baru Islam 1452 H (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 102,
+  "fields": {
+    "tanggal": "2030-05-09",
+    "keterangan": "Kenaikan Isa Al Masih"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 103,
+  "fields": {
+    "tanggal": "2030-05-14",
+    "keterangan": "Hari Raya Waisak (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 104,
+  "fields": {
+    "tanggal": "2030-06-01",
+    "keterangan": "Hari Lahir Pancasila"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 105,
+  "fields": {
+    "tanggal": "2030-07-11",
+    "keterangan": "Maulid Nabi Muhammad SAW (est.)"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 106,
+  "fields": {
+    "tanggal": "2030-08-17",
+    "keterangan": "Hari Kemerdekaan RI"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 107,
+  "fields": {
+    "tanggal": "2030-12-25",
+    "keterangan": "Hari Raya Natal"
+  }
+},
+{
+  "model": "core.harilibur",
+  "pk": 108,
+  "fields": {
+    "tanggal": "2030-12-26",
+    "keterangan": "Cuti Bersama Natal"
+  }
+},
+{
+  "model": "core.jedaspm",
+  "pk": 5,
+  "fields": {
+    "formulir": 19,
+    "mulai_jeda": "2026-07-13",
+    "selesai_jeda": null,
+    "alasan": "Perusahaan belum melakukan permohonan di SIINas",
+    "dijeda_oleh": 20,
+    "resume_otomatis": false,
+    "dibuat_pada": "2026-07-13T02:48:48.051Z"
+  }
+}
+]

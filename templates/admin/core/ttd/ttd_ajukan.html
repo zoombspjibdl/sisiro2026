@@ -1,0 +1,49 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Ajukan TTD{% endblock %}
+{% block content %}
+<div style="max-width:500px;">
+  <h1 style="font-size:20px;color:#1e293b;margin-bottom:20px;"><span class="mdi mdi-upload" style="vertical-align:middle;"></span> Ajukan Tanda Tangan Digital</h1>
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div style="padding:10px 16px;border-radius:8px;margin-bottom:12px;
+        {% if msg.tags == 'error' %}background:#fee2e2;color:#991b1b;{% else %}background:#d1fae5;color:#065f46;{% endif %}">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:24px;">
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px;color:#64748b;">Perusahaan</div>
+      <div style="font-weight:600;color:#1e293b;">{{ formulir.nama_perusahaan }}</div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:13px;color:#64748b;">Jenis Permohonan</div>
+      <div style="color:#1e293b;">{{ formulir.get_jenis_permohonan_display }}</div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px;">
+          File Sertifikat PDF <span style="color:#dc2626;">*</span>
+        </label>
+        <input type="file" name="file_sertifikat" accept=".pdf" required
+          style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px;font-size:13px;box-sizing:border-box;">
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Maksimal 10MB. Format PDF.</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit"
+          style="background:#059669;color:#fff;padding:9px 20px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+          <span class="mdi mdi-upload" style="vertical-align:middle;"></span> Upload & Ajukan
+        </button>
+        <a href="{% url 'ttd_list' %}"
+          style="background:#f1f5f9;color:#475569;padding:9px 20px;border-radius:6px;font-size:13px;text-decoration:none;border:1px solid #e2e8f0;">
+          Batal
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

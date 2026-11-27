@@ -1,0 +1,134 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:core_formulirpermohonan_changelist' %}">Formulir Permohonan</a>
+    &rsaquo; Upload Dokumen
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+    .upload-info { background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:10px 16px; font-size:13px; color:#1e40af; margin-bottom:16px; }
+    .upload-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .upload-table th { padding:9px 12px; text-align:left; font-size:11px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid #ddd; background:#f8f8f8; }
+    .upload-table td { padding:9px 12px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+    .upload-table tbody tr:hover { background:#fafafa; }
+    .badge-uploaded { display:inline-block; background:#d1fae5; color:#065f46; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:600; white-space:nowrap; }
+    .badge-belum { display:inline-block; background:#f1f5f9; color:#94a3b8; padding:2px 10px; border-radius:12px; font-size:11px; white-space:nowrap; }
+    .btn-lihat { display:inline-block; padding:4px 12px; background:#e0f2fe; color:#0369a1; border-radius:5px; font-size:12px; font-weight:500; text-decoration:none; white-space:nowrap; border:1px solid #bae6fd; }
+    .btn-lihat:hover { background:#bae6fd; }
+    .btn-upload { padding:4px 14px; background:#1d4ed8; color:#fff; border:none; border-radius:5px; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
+    .btn-upload:hover { background:#1e40af; }
+    .aksi-wrap { display:flex; gap:6px; align-items:center; flex-wrap:nowrap; }
+    .badge-siinas { display:inline-block; background:#dbeafe; color:#1e40af; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:600; white-space:nowrap; }
+    .btn-siinas-icon { width:28px; height:28px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; border-radius:5px; cursor:pointer; padding:0; }
+    .btn-siinas-icon:hover { background:#dbeafe; }
+    .btn-siinas-icon .mdi { font-size:15px; }
+    .lihat-slot { width:60px; flex-shrink:0; }
+    .file-input-real { display:none; }
+    .file-label { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; background:#f8fafc; border:1px solid #d1d5db; border-radius:5px; font-size:12px; color:#475569; cursor:pointer; white-space:nowrap; max-width:200px; overflow:hidden; }
+    .file-label:hover { background:#e2e8f0; border-color:#94a3b8; }
+    .file-label .file-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; display:inline-block; }
+    .progress-bar-wrap { background:#e2e8f0; border-radius:99px; height:8px; width:200px; display:inline-block; vertical-align:middle; margin-left:10px; }
+    .progress-bar-fill { background:#059669; height:8px; border-radius:99px; }
+</style>
+
+<h1>Upload Dokumen Pendukung</h1>
+<p style="color:#555; margin-bottom:14px; font-size:14px;">
+    <strong>{{ formulir.nama_perusahaan }}</strong> &mdash;
+    <span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;">{{ formulir.get_status_display }}</span>
+</p>
+
+{% if messages %}
+{% for msg in messages %}
+<p class="{% if msg.tags == 'error' %}errornote{% else %}successnote{% endif %}" style="padding:10px 14px;border-radius:6px;margin-bottom:12px;">{{ msg }}</p>
+{% endfor %}
+{% endif %}
+
+<div class="upload-info">
+    Format <strong>PDF</strong> (khusus foto produk: <strong>JPG/PNG</strong>), maks <strong>3MB</strong> per file. Tanda <span style="color:#dc2626;">*</span> = opsional.
+    Jika dokumen sudah tersedia/terverifikasi di SIINAS, klik <strong>"Sudah di SIINAS"</strong> tanpa perlu upload ulang.
+    Surat Permohonan, Data Perusahaan, dan Daftar Isian Permohonan diupload lewat tombol "Upload Berkas Ditandatangani" di halaman Daftar Permohonan.
+</div>
+
+<div style="margin-bottom:16px; font-size:13px; color:#555; display:flex; align-items:center; gap:12px;">
+    <span>{{ jumlah_upload }} / {{ total_dokumen }} terupload &nbsp;|&nbsp; {{ jumlah_wajib_upload }} / {{ total_wajib }} wajib</span>
+    <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:{% widthratio jumlah_wajib_upload total_wajib 100 %}%;"></div>
+    </div>
+</div>
+
+<div style="overflow-x:auto;">
+<table class="upload-table">
+    <thead>
+        <tr>
+            <th style="width:36px;">No</th>
+            <th>Jenis Dokumen</th>
+            <th style="width:60px; text-align:center;">Wajib</th>
+            <th style="width:100px; text-align:center;">Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in dokumen_list %}
+        <tr>
+            <td style="color:#aaa; text-align:center;">{{ item.nomor }}</td>
+            <td>
+                {{ item.nama }}
+                {% if not item.wajib %}<span style="color:#dc2626; font-size:11px;"> *</span>{% endif %}
+            </td>
+            <td style="text-align:center;">
+                {% if item.wajib %}
+                <span style="color:#059669; font-size:14px;">●</span>
+                {% else %}
+                <span style="color:#ccc; font-size:14px;">○</span>
+                {% endif %}
+            </td>
+            <td style="text-align:center;">
+                {% if item.sudah_di_siinas %}
+                <span class="badge-siinas"><span class="mdi mdi-check-decagram" style="vertical-align:middle;"></span> SIINAS</span>
+                {% elif item.uploaded %}
+                <span class="badge-uploaded"><span class="mdi mdi-check" style="vertical-align:middle;"></span> Terupload</span>
+                {% else %}
+                <span class="badge-belum">Belum</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="aksi-wrap">
+                    <div class="lihat-slot">
+                        {% if item.file_url %}
+                        <a href="{{ item.file_url }}" target="_blank" class="btn-lihat">Lihat</a>
+                        {% endif %}
+                    </div>
+                    <form method="post" enctype="multipart/form-data" style="display:flex; gap:6px; align-items:center; margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="nomor_dokumen" value="{{ item.nomor }}">
+                        <input type="file" name="file" accept="{% if item.nomor == 27 or item.nomor == 28 or item.nomor == 29 %}.jpg,.jpeg,.png{% else %}.pdf{% endif %}" id="file-{{ item.nomor }}" class="file-input-real"
+                               onchange="document.getElementById('label-{{ item.nomor }}').querySelector('.file-name').textContent = this.files[0] ? this.files[0].name : 'Pilih file...'">
+                        <label for="file-{{ item.nomor }}" class="file-label" id="label-{{ item.nomor }}">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span class="file-name">Pilih file...</span>
+                        </label>
+                        <button type="submit" class="btn-upload">Upload</button>
+                    </form>
+                    <form method="post" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="nomor_dokumen" value="{{ item.nomor }}">
+                        <input type="hidden" name="tandai_siinas" value="1">
+                        <button type="submit" class="btn-siinas-icon" title="Tandai dokumen ini sudah tersedia/terverifikasi di SIINAS"><span class="mdi mdi-link-variant"></span></button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<div style="margin-top:20px; padding-top:14px; border-top:1px solid #eee;">
+    <a href="{% url 'admin:core_formulirpermohonan_changelist' %}" class="button">← Kembali ke Daftar</a>
+</div>
+{% endblock %}

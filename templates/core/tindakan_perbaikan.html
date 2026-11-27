@@ -1,0 +1,247 @@
+{% extends 'core/base.html' %}
+{% block title %}Tindakan Perbaikan — {{ formulir.nama_perusahaan }}{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+<style>
+.tp-header { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.tp-header-title { font-size: 15px; font-weight: 700; }
+.tp-header-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+.tp-stats { display: flex; gap: 10px; }
+.tp-stat { background: rgba(255,255,255,0.12); border-radius: 8px; padding: 8px 16px; text-align: center; }
+.tp-stat-num { font-size: 20px; font-weight: 800; line-height: 1; }
+.tp-stat-label { font-size: 10px; opacity: 0.75; margin-top: 2px; }
+
+.laporan-banner { background: #f0fdf4; border: 1px solid #86efac; border-left: 4px solid #16a34a; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.laporan-banner-icon { font-size: 22px; }
+.laporan-banner-body { flex: 1; }
+.laporan-banner-title { font-size: 13px; font-weight: 600; color: #14532d; }
+.laporan-banner-sub { font-size: 12px; color: #166534; margin-top: 2px; }
+
+.temuan-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; }
+.temuan-card-header { padding: 12px 16px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid #f1f5f9; }
+.temuan-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+.badge-MINOR { background: #fef9c3; color: #92400e; border: 1px solid #fde68a; }
+.badge-MAJOR { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.badge-OBSERVASI { background: #ede9fe; color: #4c1d95; border: 1px solid #ddd6fe; }
+.temuan-klausul { font-size: 11px; font-weight: 700; color: #1e3a5f; }
+.temuan-kriteria { font-size: 12px; color: #334155; line-height: 1.6; margin-top: 2px; }
+
+.temuan-card-body { padding: 16px; }
+.tp-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { margin-bottom: 0; }
+.form-group label { font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 5px; }
+.form-group textarea { min-height: 80px; }
+.form-group input[type=date] { max-width: 200px; }
+
+.tp-status-bar { padding: 10px 16px; background: #f8fafc; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.status-pill { padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.status-DRAFT { background: #f1f5f9; color: #64748b; }
+.status-DIAJUKAN { background: #dbeafe; color: #1d4ed8; }
+.status-DITERIMA { background: #d1fae5; color: #065f46; }
+.status-DITOLAK { background: #fee2e2; color: #991b1b; }
+
+.catatan-verifikator { background: #fff7ed; border: 1px solid #fed7aa; border-left: 3px solid #f97316; border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 12px; color: #9a3412; }
+.bukti-preview { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: #1d4ed8; }
+</style>
+
+<!-- HEADER -->
+<div class="tp-header">
+    <div>
+        <div class="tp-header-title"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> Tindakan Perbaikan Audit</div>
+        <div class="tp-header-sub">{{ formulir.nama_perusahaan }} — Audit {{ penugasan.tanggal_audit|date:"j F Y" }}</div>
+    </div>
+    <div class="tp-stats">
+        <div class="tp-stat">
+            <div class="tp-stat-num">{{ total }}</div>
+            <div class="tp-stat-label">Total Temuan</div>
+        </div>
+        <div class="tp-stat" style="background:rgba(34,197,94,0.2);">
+            <div class="tp-stat-num">{{ selesai }}</div>
+            <div class="tp-stat-label">Diterima</div>
+        </div>
+        <div class="tp-stat" style="background:rgba(59,130,246,0.2);">
+            <div class="tp-stat-num">{{ diajukan }}</div>
+            <div class="tp-stat-label">Diajukan</div>
+        </div>
+    </div>
+</div>
+
+<!-- LAPORAN AUDIT -->
+<div class="laporan-banner">
+    <div class="laporan-banner-icon"><span class="mdi mdi-file-document" style="vertical-align:middle;"></span></div>
+    <div class="laporan-banner-body">
+        <div class="laporan-banner-title">Laporan Audit Tersedia</div>
+        <div class="laporan-banner-sub">Laporan audit yang telah ditandatangani sudah diunggah oleh auditor.
+            {% if hasil_audit.catatan %}<br><em>{{ hasil_audit.catatan }}</em>{% endif %}
+        </div>
+    </div>
+    <a href="{{ hasil_audit.file_laporan.url }}" target="_blank" class="btn btn-success btn-sm"><span class="mdi mdi-arrow-down" style="vertical-align:middle;"></span> Unduh Laporan</a>
+</div>
+
+{% if not temuan_list %}
+<div class="card" style="text-align:center;padding:40px;">
+    <div style="font-size:36px;margin-bottom:12px;"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span></div>
+    <p style="font-size:14px;color:#64748b;">Tidak ada temuan yang perlu ditindaklanjuti.</p>
+</div>
+{% else %}
+
+{% for t in temuan_list %}
+<div class="temuan-card">
+    <div class="temuan-card-header">
+        <span class="temuan-badge badge-{{ t.item.hasil }}">{{ t.item.get_hasil_display }}</span>
+        <div style="flex:1;">
+            <div class="temuan-klausul">{{ t.item.id_klausul }} — {{ t.item.klausul }}</div>
+            <div class="temuan-kriteria">{{ t.item.kriteria }}</div>
+            {% if t.item.temuan_objektif %}
+            <div style="margin-top:6px;background:#fff8f8;border-left:2px solid #fca5a5;padding:6px 10px;border-radius:4px;font-size:11px;color:#991b1b;">
+                <strong>Temuan:</strong> {{ t.item.temuan_objektif }}
+            </div>
+            {% endif %}
+        </div>
+        <span class="status-pill status-{{ t.tp.status }}">{{ t.tp.get_status_display }}</span>
+        {% if t.tp.is_overdue %}
+        <span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;"><span class="mdi mdi-clock-alert" style="vertical-align:middle;"></span> Terlambat</span>
+        {% endif %}
+    </div>
+
+    {% if t.tp.catatan_verifikator %}
+    <div style="padding:0 16px;">
+        <div class="catatan-verifikator">
+            <strong><span class="mdi mdi-message" style="vertical-align:middle;"></span> Catatan Verifikator:</strong> {{ t.tp.catatan_verifikator }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if t.tp.riwayat.exists %}
+    <div class="riwayat-section" style="padding: 0 16px 12px;">
+      <button class="riwayat-toggle" onclick="toggleRiwayat(this)" type="button">
+        <span class="mdi mdi-history" style="vertical-align:middle;"></span>
+        Riwayat Pengajuan ({{ t.tp.riwayat.count }}x)
+        <span class="mdi mdi-chevron-down" style="vertical-align:middle;font-size:14px;"></span>
+      </button>
+      <div class="riwayat-body-wrap">
+        {% for r in t.tp.riwayat.all %}
+        <div class="r-item">
+          <div class="r-dot {% if r.hasil_review == 'DITERIMA' %}r-dot-diterima{% elif r.hasil_review == 'DITOLAK' %}r-dot-ditolak{% else %}r-dot-pending{% endif %}">
+            {{ r.label_iterasi }}
+          </div>
+          <div class="r-card">
+            <div class="r-card-head">
+              Pengajuan {{ r.label_iterasi }}
+              {% if r.hasil_review == 'DITERIMA' %}
+                <span class="status-pill status-DITERIMA" style="font-size:10px;padding:1px 8px;">Diterima</span>
+              {% elif r.hasil_review == 'DITOLAK' %}
+                <span class="status-pill status-DITOLAK" style="font-size:10px;padding:1px 8px;">Perlu Revisi</span>
+              {% else %}
+                <span class="status-pill status-DIAJUKAN" style="font-size:10px;padding:1px 8px;">Menunggu</span>
+              {% endif %}
+              <span class="r-date">{{ r.diajukan_pada|date:"j M Y H:i" }}</span>
+            </div>
+            <div style="color:#475569;">
+              {% if r.akar_masalah %}<div><strong>Akar Masalah:</strong> {{ r.akar_masalah }}</div>{% endif %}
+              {% if r.tindakan_perbaikan %}<div><strong>Tindakan:</strong> {{ r.tindakan_perbaikan }}</div>{% endif %}
+              {% if r.bukti_file %}<a href="{{ r.bukti_file.url }}" target="_blank" style="color:#1d4ed8;font-size:11px;"><span class="mdi mdi-paperclip" style="vertical-align:middle;"></span> Lihat Bukti</a>{% endif %}
+            </div>
+            {% if r.hasil_review %}
+            <div class="r-review {% if r.hasil_review == 'DITERIMA' %}r-rev-ok{% else %}r-rev-ng{% endif %}">
+              <strong>{% if r.hasil_review == 'DITERIMA' %}Diterima{% else %}Perlu Revisi{% endif %}:</strong>
+              {{ r.catatan_reviewer|default:"—" }}
+            </div>
+            {% else %}
+            <div class="r-review r-rev-wait"><span class="mdi mdi-clock-outline" style="vertical-align:middle;"></span> Menunggu review auditor</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if t.tp.status != 'DITERIMA' %}
+    <div class="temuan-card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="item_pk" value="{{ t.item.pk }}">
+            <div class="tp-form-grid">
+                <div class="form-group">
+                    <label>Akar Masalah <span style="color:#dc2626;">*</span></label>
+                    <textarea name="akar_masalah" class="cl-textarea" placeholder="Jelaskan akar penyebab temuan ini...">{{ t.tp.akar_masalah }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tindakan Perbaikan <span style="color:#dc2626;">*</span></label>
+                    <textarea name="tindakan_perbaikan" class="cl-textarea" placeholder="Jelaskan tindakan yang sudah/akan dilakukan...">{{ t.tp.tindakan_perbaikan }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Target Selesai</label>
+                    <input type="date" name="target_selesai" class="cl-input" value="{{ t.tp.target_selesai|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label>Bukti Perbaikan (PDF/Gambar, maks 5MB)</label>
+                    <input type="file" name="bukti_file" accept=".pdf,.jpg,.jpeg,.png" style="padding:6px;border:1.5px dashed #e2e8f0;border-radius:6px;width:100%;font-size:12px;">
+                    {% if t.tp.bukti_file %}
+                    <div class="bukti-preview"><span class="mdi mdi-paperclip" style="vertical-align:middle;"></span> <a href="{{ t.tp.bukti_file.url }}" target="_blank">Lihat bukti yang sudah diupload</a></div>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+                <button type="submit" name="action" value="simpan" class="btn btn-secondary btn-sm"><span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan Draft</button>
+                <button type="submit" name="action" value="ajukan" class="btn btn-primary btn-sm"
+                    onclick="return confirm('Ajukan tindakan perbaikan ini? Pastikan semua data sudah lengkap.')">
+                    <span class="mdi mdi-upload" style="vertical-align:middle;"></span> Ajukan ke Verifikator
+                </button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="temuan-card-body" style="background:#f0fdf4;">
+        <div style="font-size:12px;color:#166534;">
+            <strong>Akar Masalah:</strong> {{ t.tp.akar_masalah|default:"—" }}<br>
+            <strong>Tindakan:</strong> {{ t.tp.tindakan_perbaikan|default:"—" }}<br>
+            {% if t.tp.target_selesai %}<strong>Target:</strong> {{ t.tp.target_selesai|date:"j F Y" }}<br>{% endif %}
+            {% if t.tp.bukti_file %}<strong>Bukti:</strong> <a href="{{ t.tp.bukti_file.url }}" target="_blank">Lihat File</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% endif %}
+
+<div style="margin-top:16px;">
+    <a href="{% url 'formulir_daftar' %}" class="btn btn-secondary">← Kembali ke Daftar</a>
+</div>
+<script>
+function toggleRiwayat(btn) {
+  const wrap = btn.nextElementSibling;
+  const isOpen = wrap.classList.contains('open');
+  wrap.classList.toggle('open', !isOpen);
+  const icon = btn.querySelector('.mdi-chevron-down, .mdi-chevron-up');
+  if (icon) { icon.className = icon.className.replace(isOpen ? 'mdi-chevron-up' : 'mdi-chevron-down', isOpen ? 'mdi-chevron-down' : 'mdi-chevron-up'); }
+}
+</script>
+
+<style>
+.cl-textarea { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 12px; width: 100%; box-sizing: border-box; resize: vertical; min-height: 80px; outline: none; font-family: inherit; line-height: 1.5; }
+.cl-textarea:focus { border-color: #1d4ed8; }
+.cl-input { border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 10px; font-size: 12px; width: 100%; box-sizing: border-box; outline: none; }
+.cl-input:focus { border-color: #1d4ed8; }
+
+/* Riwayat */
+.riwayat-section { margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+.riwayat-toggle { background: none; border: none; color: #6d28d9; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; display: flex; align-items: center; gap: 4px; }
+.riwayat-body-wrap { display: none; margin-top: 10px; }
+.riwayat-body-wrap.open { display: block; }
+.r-item { display: flex; gap: 10px; margin-bottom: 10px; }
+.r-dot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.r-dot-pending  { background: #dbeafe; color: #1d4ed8; border: 2px solid #93c5fd; }
+.r-dot-diterima { background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; }
+.r-dot-ditolak  { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+.r-card { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 12px; font-size: 12px; }
+.r-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 700; color: #1e293b; }
+.r-date { font-size: 11px; color: #94a3b8; margin-left: auto; }
+.r-review { margin-top: 6px; padding: 5px 9px; border-radius: 5px; font-size: 11px; }
+.r-rev-ok  { background: #f0fdf4; border-left: 3px solid #16a34a; color: #14532d; }
+.r-rev-ng  { background: #fff1f2; border-left: 3px solid #dc2626; color: #991b1b; }
+.r-rev-wait { background: #fffbeb; border-left: 3px solid #f59e0b; color: #78350f; }
+</style>
+{% endblock %}

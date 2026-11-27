@@ -1,0 +1,352 @@
+{% load i18n static unfold core_filters %}
+
+<style>
+.an-item { display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border-bottom:1px solid #f1f5f9;cursor:pointer;text-decoration:none;transition:background 0.12s; }
+.an-item:last-child { border-bottom:none; }
+.an-item:hover { background:#f8fafc; }
+.an-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;margin-top:1px; }
+.an-title { font-size:13px;font-weight:600;color:#1e293b;margin-bottom:2px; }
+.an-pesan { font-size:12px;color:#64748b;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.an-waktu { font-size:11px;color:#94a3b8;margin-top:3px; }
+.an-dot { display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;flex-shrink:0;margin-top:5px; }
+</style>
+
+<div class="flex flex-row gap-4 items-center ml-auto">
+    {% if environment %}
+        {% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}
+    {% endif %}
+
+
+    {# ===== NOTIF BELL ADMIN ===== #}
+    {% if user.is_staff and not user_is_auditor and not user_is_ppc %}
+    <div class="relative" id="adminNotifWrap">
+        <button id="adminNotifBtn"
+            onclick="toggleAdminNotif(event)"
+            title="Notifikasi"
+            class="relative flex items-center justify-center w-9 h-9 rounded-lg bg-base-100 hover:bg-base-200 dark:bg-base-800 dark:hover:bg-base-700 transition-colors border border-base-200 dark:border-base-700">
+            <span style="font-size:17px;line-height:1;"><span class="mdi mdi-bell" style="vertical-align:middle;"></span></span>
+            <span id="adminNotifBadge"
+                style="display:none;position:absolute;top:2px;right:2px;
+                       background:#ef4444;color:#fff;font-size:9px;font-weight:700;
+                       min-width:15px;height:15px;border-radius:8px;
+                       display:none;align-items:center;justify-content:center;
+                       padding:0 3px;border:2px solid #fff;line-height:1;">
+            </span>
+        </button>
+
+        <div id="adminNotifPanel"
+            style="display:none;position:absolute;top:calc(100% + 10px);right:0;
+                   width:360px;background:#fff;border-radius:14px;
+                   box-shadow:0 8px 32px rgba(0,0,0,0.15);z-index:9999;
+                   overflow:hidden;border:1px solid #e2e8f0;">
+            <div style="padding:14px 18px;background:linear-gradient(135deg,#1d4ed8,#2563eb);
+                        color:#fff;font-size:13px;font-weight:600;
+                        display:flex;align-items:center;justify-content:space-between;">
+                <span><span class="mdi mdi-bell" style="vertical-align:middle;"></span> Notifikasi Admin</span>
+                <span id="adminNotifCountLabel" style="font-size:11px;opacity:0.75;font-weight:400;"></span>
+            </div>
+            <div id="adminNotifList" style="max-height:420px;overflow-y:auto;">
+                <div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
+                    <div style="font-size:26px;margin-bottom:6px;"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span></div>Memuat...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function toggleAdminNotif(e) {
+        e.stopPropagation();
+        var panel = document.getElementById('adminNotifPanel');
+        var isOpen = panel.style.display === 'block';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) fetchAdminNotif();
+    }
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('adminNotifWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            document.getElementById('adminNotifPanel').style.display = 'none';
+        }
+    });
+    function fetchAdminNotif() {
+        fetch('/api/notif-admin/', {credentials:'same-origin'})
+            .then(function(r){ return r.json(); })
+            .then(function(data){ renderAdminNotif(data); })
+            .catch(function(){});
+    }
+
+    var TIPE_LABEL = {
+        'formulir_baru': 'Permohonan',
+        'bukti_bayar':   'Pembayaran',
+        'pks_ttd':       'PKS',
+        'ba_ttd':        'Berita Acara',
+    };
+
+    function renderAdminNotif(data) {
+        var badge = document.getElementById('adminNotifBadge');
+        var list = document.getElementById('adminNotifList');
+        var countLabel = document.getElementById('adminNotifCountLabel');
+        var count = data.count || 0;
+
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+        countLabel.textContent = count > 0 ? count + ' aksi perlu ditindak' : 'Semua sudah ditangani';
+
+        if (!data.notifikasi || data.notifikasi.length === 0) {
+            list.innerHTML = '<div style="padding:28px 16px;text-align:center;color:#94a3b8;font-size:13px;"><div style="font-size:28px;margin-bottom:8px;"><span class="mdi mdi-bell-off" style="vertical-align:middle;"></span></div>Tidak ada notifikasi baru</div>';
+            return;
+        }
+
+        var lastTipe = null;
+        var html = '';
+        data.notifikasi.forEach(function(n) {
+            // Separator antar tipe
+            if (n.tipe !== lastTipe) {
+                if (lastTipe !== null) {
+                    html += '<div style="height:1px;background:#f1f5f9;margin:0 16px;"></div>';
+                }
+                html += '<div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;">' +
+                    (TIPE_LABEL[n.tipe] || n.tipe) + '</div>';
+                lastTipe = n.tipe;
+            }
+            html += '<a class="an-item" href="' + n.url + '">' +
+                '<div class="an-icon" style="background:' + n.warna + '18;"><span class="mdi ' + n.icon + '"></span></div>' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                        '<span class="an-dot" style="background:' + n.warna + ';"></span>' +
+                        '<span class="an-title">' + n.judul + '</span>' +
+                    '</div>' +
+                    '<div class="an-pesan">' + n.pesan + '</div>' +
+                    '<div class="an-waktu"><span class="mdi mdi-clock" style="vertical-align:middle;"></span> ' + (n.label_waktu || '') + '</div>' +
+                '</div>' +
+            '</a>';
+        });
+        list.innerHTML = html;
+    }
+
+    // Poll setiap 30 detik
+    fetchAdminNotif();
+    setInterval(fetchAdminNotif, 30000);
+    </script>
+    {% endif %}
+    {# ===== END NOTIF BELL ===== #}
+
+    {# ===== NOTIF BELL AUDITOR ===== #}
+    {% if user_is_auditor %}
+    <div class="relative" id="auditorNotifWrap">
+        <button id="auditorNotifBtn"
+            onclick="toggleAuditorNotif(event)"
+            title="Notifikasi Auditor"
+            class="relative flex items-center justify-center w-9 h-9 rounded-lg bg-base-100 hover:bg-base-200 dark:bg-base-800 dark:hover:bg-base-700 transition-colors border border-base-200 dark:border-base-700">
+            <span style="font-size:17px;line-height:1;"><span class="mdi mdi-bell" style="vertical-align:middle;"></span></span>
+            <span id="auditorNotifBadge"
+                style="display:none;position:absolute;top:2px;right:2px;
+                       background:#ef4444;color:#fff;font-size:9px;font-weight:700;
+                       min-width:15px;height:15px;border-radius:8px;
+                       align-items:center;justify-content:center;
+                       padding:0 3px;border:2px solid #fff;line-height:1;">
+            </span>
+        </button>
+
+        <div id="auditorNotifPanel"
+            style="display:none;position:absolute;top:calc(100% + 10px);right:0;
+                   width:360px;background:#fff;border-radius:14px;
+                   box-shadow:0 8px 32px rgba(0,0,0,0.15);z-index:9999;
+                   overflow:hidden;border:1px solid #e2e8f0;">
+            <div style="padding:14px 18px;background:linear-gradient(135deg,#0891b2,#0e7490);
+                        color:#fff;font-size:13px;font-weight:600;
+                        display:flex;align-items:center;justify-content:space-between;">
+                <span><span class="mdi mdi-bell" style="vertical-align:middle;"></span> Notifikasi Auditor</span>
+                <span id="auditorNotifCountLabel" style="font-size:11px;opacity:0.75;font-weight:400;"></span>
+            </div>
+            <div id="auditorNotifList" style="max-height:420px;overflow-y:auto;">
+                <div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
+                    <div style="font-size:26px;margin-bottom:6px;"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span></div>Memuat...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var AUDITOR_TIPE_LABEL = {
+        'penugasan_baru':     'Penugasan Baru',
+        'audit_berlangsung':  'Sedang Berlangsung',
+        'checklist_draft':    'Checklist',
+        'tindakan_diajukan':  'Tindakan Perbaikan',
+    };
+
+    function toggleAuditorNotif(e) {
+        e.stopPropagation();
+        var panel = document.getElementById('auditorNotifPanel');
+        var isOpen = panel.style.display === 'block';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) fetchAuditorNotif();
+    }
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('auditorNotifWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            document.getElementById('auditorNotifPanel').style.display = 'none';
+        }
+    });
+    function fetchAuditorNotif() {
+        fetch('/api/notif-auditor/', {credentials:'same-origin'})
+            .then(function(r){ return r.json(); })
+            .then(function(data){ renderAuditorNotif(data); })
+            .catch(function(){});
+    }
+    function renderAuditorNotif(data) {
+        var badge = document.getElementById('auditorNotifBadge');
+        var list = document.getElementById('auditorNotifList');
+        var countLabel = document.getElementById('auditorNotifCountLabel');
+        var count = data.count || 0;
+
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+        countLabel.textContent = count > 0 ? count + ' perlu ditindak' : 'Semua sudah ditangani';
+
+        if (!data.notifikasi || data.notifikasi.length === 0) {
+            list.innerHTML = '<div style="padding:28px 16px;text-align:center;color:#94a3b8;font-size:13px;"><div style="font-size:28px;margin-bottom:8px;"><span class="mdi mdi-bell-off" style="vertical-align:middle;"></span></div>Tidak ada notifikasi baru</div>';
+            return;
+        }
+
+        var lastTipe = null;
+        var html = '';
+        data.notifikasi.forEach(function(n) {
+            if (n.tipe !== lastTipe) {
+                if (lastTipe !== null) html += '<div style="height:1px;background:#f1f5f9;margin:0 16px;"></div>';
+                html += '<div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;">' +
+                    (AUDITOR_TIPE_LABEL[n.tipe] || n.tipe) + '</div>';
+                lastTipe = n.tipe;
+            }
+            html += '<a class="an-item" href="' + n.url + '">' +
+                '<div class="an-icon" style="background:' + n.warna + '18;"><span class="mdi ' + n.icon + '"></span></div>' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                        '<span class="an-dot" style="background:' + n.warna + ';"></span>' +
+                        '<span class="an-title">' + n.judul + '</span>' +
+                    '</div>' +
+                    '<div class="an-pesan">' + n.pesan + '</div>' +
+                    '<div class="an-waktu"><span class="mdi mdi-clock" style="vertical-align:middle;"></span> ' + (n.label_waktu || '') + '</div>' +
+                '</div>' +
+            '</a>';
+        });
+        list.innerHTML = html;
+    }
+
+    fetchAuditorNotif();
+    setInterval(fetchAuditorNotif, 30000);
+    </script>
+    {% endif %}
+    {# ===== END NOTIF BELL AUDITOR ===== #}
+
+    {# ===== NOTIF BELL PPC ===== #}
+    {% if user_is_ppc %}
+    <div class="relative" id="ppcNotifWrap">
+        <button id="ppcNotifBtn"
+            onclick="togglePpcNotif(event)"
+            title="Notifikasi PPC"
+            class="relative flex items-center justify-center w-9 h-9 rounded-lg bg-base-100 hover:bg-base-200 dark:bg-base-800 dark:hover:bg-base-700 transition-colors border border-base-200 dark:border-base-700">
+            <span style="font-size:17px;line-height:1;"><span class="mdi mdi-bell" style="vertical-align:middle;"></span></span>
+            <span id="ppcNotifBadge"
+                style="display:none;position:absolute;top:2px;right:2px;
+                       background:#ef4444;color:#fff;font-size:9px;font-weight:700;
+                       min-width:15px;height:15px;border-radius:8px;
+                       align-items:center;justify-content:center;
+                       padding:0 3px;border:2px solid #fff;line-height:1;">
+            </span>
+        </button>
+
+        <div id="ppcNotifPanel"
+            style="display:none;position:absolute;top:calc(100% + 10px);right:0;
+                   width:360px;background:#fff;border-radius:14px;
+                   box-shadow:0 8px 32px rgba(0,0,0,0.15);z-index:9999;
+                   overflow:hidden;border:1px solid #e2e8f0;">
+            <div style="padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#6d28d9);
+                        color:#fff;font-size:13px;font-weight:600;
+                        display:flex;align-items:center;justify-content:space-between;">
+                <span><span class="mdi mdi-bell" style="vertical-align:middle;"></span> Notifikasi PPC</span>
+                <span id="ppcNotifCountLabel" style="font-size:11px;opacity:0.75;font-weight:400;"></span>
+            </div>
+            <div id="ppcNotifList" style="max-height:420px;overflow-y:auto;">
+                <div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
+                    <div style="font-size:26px;margin-bottom:6px;"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span></div>Memuat...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    var PPC_TIPE_LABEL = {
+        'penugasan_baru':    'Penugasan Baru',
+        'audit_berlangsung': 'Sedang Berlangsung',
+    };
+    function togglePpcNotif(e) {
+        e.stopPropagation();
+        var panel = document.getElementById('ppcNotifPanel');
+        var isOpen = panel.style.display === 'block';
+        panel.style.display = isOpen ? 'none' : 'block';
+        if (!isOpen) fetchPpcNotif();
+    }
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('ppcNotifWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            document.getElementById('ppcNotifPanel').style.display = 'none';
+        }
+    });
+    function fetchPpcNotif() {
+        fetch('/api/notif-ppc/', {credentials:'same-origin'})
+            .then(function(r){ return r.json(); })
+            .then(function(data){ renderPpcNotif(data); })
+            .catch(function(){});
+    }
+    function renderPpcNotif(data) {
+        var badge = document.getElementById('ppcNotifBadge');
+        var list = document.getElementById('ppcNotifList');
+        var countLabel = document.getElementById('ppcNotifCountLabel');
+        var count = data.count || 0;
+        if (count > 0) { badge.textContent = count; badge.style.display = 'flex'; }
+        else { badge.style.display = 'none'; }
+        countLabel.textContent = count > 0 ? count + ' perlu ditindak' : 'Semua sudah ditangani';
+        if (!data.notifikasi || data.notifikasi.length === 0) {
+            list.innerHTML = '<div style="padding:28px 16px;text-align:center;color:#94a3b8;font-size:13px;"><div style="font-size:28px;margin-bottom:8px;"><span class="mdi mdi-bell-off" style="vertical-align:middle;"></span></div>Tidak ada notifikasi baru</div>';
+            return;
+        }
+        var lastTipe = null; var html = '';
+        data.notifikasi.forEach(function(n) {
+            if (n.tipe !== lastTipe) {
+                if (lastTipe !== null) html += '<div style="height:1px;background:#f1f5f9;margin:0 16px;"></div>';
+                html += '<div style="padding:8px 16px 4px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;">' + (PPC_TIPE_LABEL[n.tipe] || n.tipe) + '</div>';
+                lastTipe = n.tipe;
+            }
+            html += '<a class="an-item" href="' + n.url + '">' +
+                '<div class="an-icon" style="background:' + n.warna + '18;"><span class="mdi ' + n.icon + '"></span></div>' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                        '<span class="an-dot" style="background:' + n.warna + ';"></span>' +
+                        '<span class="an-title">' + n.judul + '</span>' +
+                    '</div>' +
+                    '<div class="an-pesan">' + n.pesan + '</div>' +
+                    '<div class="an-waktu"><span class="mdi mdi-clock" style="vertical-align:middle;"></span> ' + (n.label_waktu || '') + '</div>' +
+                '</div></a>';
+        });
+        list.innerHTML = html;
+    }
+    fetchPpcNotif();
+    setInterval(fetchPpcNotif, 30000);
+    </script>
+    {% endif %}
+    {# ===== END NOTIF BELL PPC ===== #}
+
+    {% action_list %}
+
+    {% if nav_global_side %}
+        {{ nav_global_side }}
+    {% endif %}
+</div>

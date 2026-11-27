@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — SISIRO</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sky gradient */
+        .bg-sky { display: none; }
+
+        /* Clouds */
+        .cloud { display: none; }
+
+        /* City SVG background */
+        .bg-city { display: none; }
+
+        /* Logos */
+        .logo-left, .logo-right {
+            position: fixed;
+            top: 28px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-left  { left: 36px; }
+        .logo-right { display: none; }
+
+        .logo-icon-sisiro {
+            width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .logo-text-sisiro { line-height: 1.2; }
+        .logo-text-sisiro .name { font-size: 18px; font-weight: 800; color: #1d4ed8; letter-spacing: 0.06em; }
+        .logo-text-sisiro .sub  { font-size: 10px; color: #475569; font-weight: 500; }
+
+        .logo-icon-kemenperin {
+            width: 52px; height: 52px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            flex-shrink: 0;
+        }
+        .logo-text-kemenperin { line-height: 1.25; text-align: right; }
+        .logo-text-kemenperin .name { font-size: 13px; font-weight: 700; color: #1e293b; }
+        .logo-text-kemenperin .sub  { font-size: 10px; color: #64748b; }
+
+        /* Card */
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 400px;
+            padding: 16px;
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 36px 32px 28px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.15), 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Card header */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .card-header-icon {
+            width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .card-header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Alert */
+        .alert-error {
+            background: #fff1f2;
+            color: #9f1239;
+            border: 1px solid #fecdd3;
+            border-left: 4px solid #f43f5e;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 14px; }
+        input[type=text], input[type=password] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input::placeholder { color: #9ca3af; }
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+        }
+        .errorlist {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 4px;
+            list-style: none;
+        }
+
+        /* Submit */
+        .btn-login {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.15s;
+            text-align: center;
+        }
+        .btn-login:hover { background: #1d4ed8; }
+
+        /* Divider */
+        .card-divider {
+            height: 1px;
+            background: #f1f5f9;
+            margin: 20px 0;
+        }
+
+        /* Footer links */
+        .card-footer-link {
+            display: block;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 13px;
+            color: #475569;
+            text-decoration: none;
+            border-bottom: 1px solid #f1f5f9;
+            transition: color 0.15s;
+        }
+        .card-footer-link:last-child { border-bottom: none; }
+        .card-footer-link:hover { color: #1d4ed8; }
+        .card-footer-link .arrow { margin-left: 4px; }
+
+        /* Bottom text */
+        .bottom-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            color: rgba(30,41,59,0.45);
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 600px) {
+            .logo-left, .logo-right { display: none; }
+            .login-card { padding: 28px 20px 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-sky"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <!-- City SVG illustration -->
+    <svg class="bg-city" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+        <!-- Ground -->
+        <rect x="0" y="270" width="1440" height="50" fill="#a8d5a2"/>
+        <rect x="0" y="285" width="1440" height="35" fill="#8fbe89"/>
+        <!-- Road -->
+        <rect x="0" y="290" width="1440" height="12" fill="#b0bec5"/>
+        <rect x="100" y="295" width="80" height="3" fill="#fff" opacity="0.5" rx="2"/>
+        <rect x="300" y="295" width="80" height="3" fill="#fff" opacity="0.5" rx="2"/>
+        <rect x="600" y="295" width="80" height="3" fill="#fff" opacity="0.5" rx="2"/>
+        <rect x="900" y="295" width="80" height="3" fill="#fff" opacity="0.5" rx="2"/>
+        <rect x="1200" y="295" width="80" height="3" fill="#fff" opacity="0.5" rx="2"/>
+
+        <!-- LEFT SIDE BUILDINGS -->
+        <!-- Factory big -->
+        <rect x="20" y="160" width="90" height="115" fill="#90a4ae" rx="2"/>
+        <rect x="30" y="145" width="20" height="20" fill="#78909c" rx="2"/>
+        <rect x="60" y="135" width="20" height="30" fill="#78909c" rx="2"/>
+        <rect x="90" y="150" width="15" height="15" fill="#78909c" rx="2"/>
+        <!-- Factory chimney smoke -->
+        <ellipse cx="40" cy="138" rx="6" ry="8" fill="#cfd8dc" opacity="0.6"/>
+        <ellipse cx="70" cy="126" rx="7" ry="10" fill="#cfd8dc" opacity="0.5"/>
+        <!-- Factory windows -->
+        <rect x="30" y="175" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <rect x="55" y="175" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <rect x="80" y="175" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <rect x="30" y="200" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <rect x="55" y="200" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <rect x="80" y="200" width="15" height="12" fill="#b0bec5" rx="1"/>
+        <!-- Dome tanks -->
+        <rect x="25" y="230" width="35" height="40" fill="#78909c" rx="2"/>
+        <ellipse cx="42" cy="230" rx="18" ry="10" fill="#90a4ae"/>
+        <rect x="70" y="235" width="30" height="35" fill="#78909c" rx="2"/>
+        <ellipse cx="85" cy="235" rx="15" ry="8" fill="#90a4ae"/>
+
+        <!-- Tall office building left -->
+        <rect x="125" y="100" width="60" height="175" fill="#80cbc4" rx="2"/>
+        <rect x="130" y="108" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="108" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="108" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="126" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="126" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="126" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="144" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="144" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="144" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="162" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="162" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="162" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="180" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="180" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="180" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="198" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="198" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="198" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="130" y="216" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="148" y="216" width="10" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="166" y="216" width="10" height="10" fill="#b2dfdb" rx="1"/>
+
+        <!-- Medium building -->
+        <rect x="200" y="150" width="50" height="125" fill="#a5d6a7" rx="2"/>
+        <rect x="208" y="160" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="228" y="160" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="208" y="180" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="228" y="180" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="208" y="200" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="228" y="200" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="208" y="220" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <rect x="228" y="220" width="12" height="10" fill="#c8e6c9" rx="1"/>
+        <!-- Roof triangle -->
+        <polygon points="200,150 225,125 250,150" fill="#81c784"/>
+
+        <!-- Trees left -->
+        <rect x="265" y="255" width="8" height="20" fill="#795548"/>
+        <circle cx="269" cy="248" r="18" fill="#66bb6a"/>
+        <circle cx="260" cy="255" r="12" fill="#4caf50"/>
+        <circle cx="278" cy="253" r="13" fill="#4caf50"/>
+
+        <rect x="295" y="260" width="6" height="15" fill="#795548"/>
+        <circle cx="298" cy="254" r="14" fill="#66bb6a"/>
+
+        <!-- RIGHT SIDE BUILDINGS -->
+        <!-- House right -->
+        <rect x="1150" y="210" width="100" height="65" fill="#ffcc80" rx="2"/>
+        <polygon points="1145,210 1200,170 1255,210" fill="#ef9a9a"/>
+        <!-- House windows -->
+        <rect x="1162" y="225" width="20" height="18" fill="#b3e5fc" rx="2"/>
+        <rect x="1218" y="225" width="20" height="18" fill="#b3e5fc" rx="2"/>
+        <!-- House door -->
+        <rect x="1192" y="240" width="16" height="35" fill="#a1887f" rx="2"/>
+        <!-- Chimney -->
+        <rect x="1230" y="175" width="12" height="30" fill="#ef9a9a"/>
+
+        <!-- Tall building right -->
+        <rect x="1270" y="130" width="70" height="145" fill="#80cbc4" rx="2"/>
+        <rect x="1278" y="140" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="140" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="140" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1278" y="158" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="158" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="158" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1278" y="176" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="176" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="176" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1278" y="194" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="194" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="194" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1278" y="212" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="212" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="212" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1278" y="230" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1298" y="230" width="12" height="10" fill="#b2dfdb" rx="1"/>
+        <rect x="1318" y="230" width="12" height="10" fill="#b2dfdb" rx="1"/>
+
+        <!-- Medium building right -->
+        <rect x="1360" y="170" width="55" height="105" fill="#ce93d8" rx="2"/>
+        <rect x="1368" y="180" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1388" y="180" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1368" y="198" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1388" y="198" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1368" y="216" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1388" y="216" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1368" y="234" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <rect x="1388" y="234" width="12" height="10" fill="#e1bee7" rx="1"/>
+        <polygon points="1360,170 1387,148 1415,170" fill="#ba68c8"/>
+
+        <!-- Trees right -->
+        <rect x="1100" y="258" width="8" height="17" fill="#795548"/>
+        <circle cx="1104" cy="251" r="16" fill="#66bb6a"/>
+        <circle cx="1095" cy="257" r="11" fill="#4caf50"/>
+
+        <rect x="1125" y="260" width="7" height="15" fill="#795548"/>
+        <circle cx="1128" cy="254" r="14" fill="#81c784"/>
+
+        <!-- Fence -->
+        <rect x="0" y="278" width="1440" height="4" fill="#a5d6a7"/>
+        <rect x="50"  y="270" width="4" height="12" fill="#81c784"/>
+        <rect x="80"  y="270" width="4" height="12" fill="#81c784"/>
+        <rect x="110" y="270" width="4" height="12" fill="#81c784"/>
+        <rect x="1300" y="270" width="4" height="12" fill="#81c784"/>
+        <rect x="1330" y="270" width="4" height="12" fill="#81c784"/>
+        <rect x="1360" y="270" width="4" height="12" fill="#81c784"/>
+    </svg>
+
+    <!-- Logo kiri: SISIRO -->
+    <div class="logo-left">
+        <div class="logo-icon-sisiro"><img src="/static/logo_bspji.png" alt="Logo BSPJI" style="width:40px;height:40px;object-fit:contain;"></div>
+        <div class="logo-text-sisiro">
+            <div class="name">SISIRO</div>
+            <div class="sub">Sistem Sertifikasi<br>Produk Lampung</div>
+        </div>
+    </div>
+
+    <!-- Logo kanan: Kemenperin -->
+    <div class="logo-right">
+        <div class="logo-text-kemenperin">
+            <div class="name">Kementerian<br>Perindustrian</div>
+            <div class="sub">REPUBLIK INDONESIA</div>
+        </div>
+        <div class="logo-icon-kemenperin"><img src="/static/logo_bspji.png" alt="Logo BSPJI" style="width:40px;height:40px;object-fit:contain;"></div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="card-header">
+                <div class="card-header-icon"><img src="/static/logo_bspji.png" alt="Logo BSPJI" style="width:32px;height:32px;object-fit:contain;"></div>
+                <div class="card-header-title">Login ke SISIRO</div>
+            </div>
+
+            {% if messages %}
+            {% for msg in messages %}
+            <div class="alert-error">⚠️ {{ msg }}</div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+                <div class="form-group">
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+
+            <div class="card-divider"></div>
+
+            <a href="{% url 'signup' %}" class="card-footer-link">
+                Daftar Akun SISIRO <span class="arrow">→</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="bottom-text">© 2025 BSPJI Bandar Lampung · Kementerian Perindustrian RI</div>
+</body>
+</html>

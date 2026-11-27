@@ -1,0 +1,143 @@
+{% extends 'core/base.html' %}
+{% block title %}Penilaian Kinerja Auditor{% endblock %}
+{% block content %}
+<style>
+.pk-wrap { max-width: 900px; margin: 0 auto; }
+.pk-header { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.pk-header-title { font-size: 15px; font-weight: 700; }
+.pk-header-sub { font-size: 12px; opacity: 0.7; margin-top: 3px; }
+.pk-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; }
+.pk-card-header { padding: 11px 18px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #1e3a5f; }
+.pk-card-body { padding: 16px 18px; }
+.aspek-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.aspek-table th { padding: 8px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+.aspek-table th.col-aspek { text-align: left; }
+.aspek-table th.col-aud { background: #f0f7ff; border-left: 1px solid #dbeafe; min-width: 150px; }
+.aspek-table td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.aspek-table td.col-aud { border-left: 1px solid #f1f5f9; text-align: center; }
+.aspek-table tbody tr:hover { background: #f8fafc; }
+.radio-group { display: flex; gap: 8px; justify-content: center; }
+.radio-group label { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 10px; color: #64748b; }
+.radio-group input[type=radio] { accent-color: #1d4ed8; width: 15px; height: 15px; }
+.readonly-val { display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: 700; border-radius: 6px; padding: 2px 12px; font-size: 13px; }
+.done-banner { background: #f0fdf4; border: 1px solid #86efac; border-left: 4px solid #16a34a; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: #14532d; }
+.badge-lead { display:inline-block;background:#1d4ed8;color:#fff;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:700;margin-bottom:2px; }
+.badge-anggota { display:inline-block;background:#475569;color:#fff;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:700;margin-bottom:2px; }
+</style>
+
+<div class="pk-wrap">
+<div class="pk-header">
+    <div class="pk-header-title"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> Penilaian Kinerja Auditor</div>
+    <div class="pk-header-sub">{{ formulir.nama_perusahaan }} &middot; Audit {{ penugasan.tanggal_audit|date:"j F Y" }}</div>
+</div>
+
+{% if penilaian.sudah_diisi %}
+<div class="done-banner"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span> Penilaian sudah diisi pada {{ penilaian.tanggal_penilaian|date:"j F Y"|default:"—" }}. Terima kasih.</div>
+{% endif %}
+
+<div class="pk-card">
+    <div class="pk-card-header">FR.MS-SS.06 — Penilaian Kinerja / Anggota Tim</div>
+    <div class="pk-card-body">
+
+        {% if not penilaian.sudah_diisi %}<form method="post">{% csrf_token %}{% endif %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;font-size:13px;">
+            <div>
+                <label style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;display:block;margin-bottom:4px;">Tim Auditor</label>
+                <span>{{ penugasan.daftar_auditor }}</span>
+            </div>
+            <div>
+                <label style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;display:block;margin-bottom:4px;">SNI</label>
+                <span>{{ formulir.sni_digunakan|default:"—" }}</span>
+            </div>
+            <div>
+                <label style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;display:block;margin-bottom:4px;">Tanggal Audit</label>
+                <span>{{ penugasan.tanggal_audit|date:"j F Y" }}</span>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+        <table class="aspek-table">
+            <thead>
+                <tr>
+                    <th style="width:32px;">No</th>
+                    <th class="col-aspek">Aspek yang dinilai</th>
+                    {% for ad in auditor_data %}
+                    <th class="col-aud">
+                        {% if ad.is_lead %}<span class="badge-lead">Lead</span>{% else %}<span class="badge-anggota">Anggota</span>{% endif %}<br>
+                        {{ ad.auditor.get_full_name|default:ad.auditor.username }}
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+            <tr>
+                <td style="color:#94a3b8;text-align:center;">{{ row.no }}</td>
+                <td>{{ row.label }}</td>
+                {% for ad in auditor_data %}
+                <td class="col-aud">
+                    {% if penilaian.sudah_diisi %}
+                        {% for pk, val in row.cols %}{% if pk == ad.auditor.pk %}<span class="readonly-val">{{ val|default:"—" }}</span>{% endif %}{% endfor %}
+                    {% else %}
+                    <div class="radio-group">
+                        {% for v in "1234" %}
+                        <label><input type="radio" name="nilai_{{ ad.auditor.pk }}_{{ row.no }}" value="{{ v }}" required><span>{{ v }}</span></label>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div style="margin-top:18px;">
+            <label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:6px;">Komentar Tambahan</label>
+            {% if penilaian.sudah_diisi %}
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;font-size:13px;min-height:50px;">{{ penilaian.komentar|default:"—" }}</div>
+            {% else %}
+            <textarea name="komentar" rows="3" style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:9px 12px;font-size:13px;resize:vertical;font-family:inherit;box-sizing:border-box;">{{ penilaian.komentar }}</textarea>
+            {% endif %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
+            <div>
+                <label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px;">Nama Pimpinan Perusahaan <span style="color:#dc2626;">*</span></label>
+                {% if penilaian.sudah_diisi %}
+                <div style="font-size:13px;font-weight:600;">{{ penilaian.nama_penilai|default:"—" }}</div>
+                {% else %}
+                <input type="text" name="nama_penilai" required value="{{ penilaian.nama_penilai }}"
+                    style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;font-size:13px;box-sizing:border-box;">
+                {% endif %}
+            </div>
+            <div>
+                <label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px;">Tanggal Penilaian <span style="color:#dc2626;">*</span></label>
+                {% if penilaian.sudah_diisi %}
+                <div style="font-size:13px;">{{ penilaian.tanggal_penilaian|date:"j F Y"|default:"—" }}</div>
+                {% else %}
+                <input type="date" name="tanggal_penilaian" required value="{{ penilaian.tanggal_penilaian|date:'Y-m-d' }}"
+                    style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;font-size:13px;box-sizing:border-box;">
+                {% endif %}
+            </div>
+        </div>
+
+        {% if not penilaian.sudah_diisi %}
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+            <a href="{% url 'formulir_daftar' %}" class="btn btn-secondary">← Kembali</a>
+            <button type="submit" class="btn btn-primary"
+                onclick="return confirm('Kirim penilaian? Data tidak dapat diubah setelah dikirim.')">
+                <span class="mdi mdi-upload" style="vertical-align:middle;"></span> Kirim Penilaian
+            </button>
+        </div>
+        </form>
+        {% else %}
+        <div style="margin-top:16px;"><a href="{% url 'formulir_daftar' %}" class="btn btn-secondary">← Kembali</a></div>
+        {% endif %}
+
+    </div>
+</div>
+</div>
+{% endblock %}

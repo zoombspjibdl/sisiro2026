@@ -1,0 +1,39 @@
+{% extends "admin/change_list.html" %}
+{% load core_filters %}
+{% block object-tools-items %}
+{% with tahun_list="2025,2026,2027,2028,2029,2030"|split:"," %}
+<li>
+    <form method="post" action="import-libur/" style="display:inline;">
+        {% csrf_token %}
+        <input type="hidden" name="replace" value="0">
+        <select name="tahun" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;margin-right:4px;">
+            {% for y in tahun_list %}
+            <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit"
+            style="background:#059669;color:#fff;padding:7px 16px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;"
+            onclick="return confirm('Import hari libur tahun ini? Data yang sudah ada tidak akan ditimpa.')">
+            <span class="mdi mdi-calendar" style="vertical-align:middle;"></span> Import Hari Libur
+        </button>
+    </form>
+</li>
+<li>
+    <form method="post" action="import-libur/" style="display:inline;">
+        {% csrf_token %}
+        <input type="hidden" name="replace" value="1">
+        <select name="tahun" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;margin-right:4px;">
+            {% for y in tahun_list %}
+            <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit"
+            style="background:#dc2626;color:#fff;padding:7px 16px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;"
+            onclick="return confirm('HAPUS data lama dan import ulang? Ini akan menghapus semua hari libur tahun yang dipilih.')">
+            <span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Reset & Import Ulang
+        </button>
+    </form>
+</li>
+{% endwith %}
+{{ block.super }}
+{% endblock %}

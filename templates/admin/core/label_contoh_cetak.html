@@ -1,0 +1,161 @@
+{% load core_filters %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Label Contoh Uji - FR.MS-SS.41</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 9pt; background: #e8e8e8; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; background: #2c3e50; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.toolbar button { background: #27ae60; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+.toolbar button:hover { background: #219a52; }
+.toolbar a.btn-back { background: #7f8c8d; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.toolbar a.btn-back:hover { background: #636e72; }
+
+/* A5 per label */
+.sheet {
+  width: 148mm;
+  min-height: 210mm;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  margin-bottom: 24px;
+  padding: 10mm 12mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* satu label */
+.label-outer {
+  border: 2px solid #000;
+  position: relative;
+  padding: 4mm;
+}
+
+/* ikon gunting pojok kanan bawah */
+.cut-hint {
+  position: absolute;
+  bottom: 3mm;
+  right: 4mm;
+  font-size: 13px;
+  color: #bbb;
+  line-height: 1;
+}
+
+/* HEADER */
+.header-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; margin-bottom: 4px; }
+.logo-cell { width: 55px; border-right: 1.5px solid #000; text-align: center; padding: 3px; vertical-align: middle; }
+.logo-cell img { width: 46px; height: auto; }
+.title-cell { text-align: center; vertical-align: middle; padding: 3px 6px; }
+.title-form { font-size: 8pt; font-weight: bold; letter-spacing: 1px; }
+.title-main { font-size: 10pt; font-weight: bold; text-transform: uppercase; margin-top: 1px; }
+.title-note { font-size: 8pt; font-style: italic; margin-top: 1px; }
+.info-cell { width: 90px; border-left: 1.5px solid #000; padding: 0; vertical-align: top; }
+
+/* LABEL ROWS */
+.label-card-wrap { position: relative; border: 1.5px solid #000; }
+.watermark-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; z-index: 2; }
+.watermark-logo img { width: 40mm; height: auto; }
+
+.label-row { display: flex; border-bottom: 1px solid #000; }
+.label-row:last-child { border-bottom: none; }
+.label-key { width: 145px; min-width: 145px; padding: 3px 7px; font-size: 8pt; }
+.label-sep { width: 16px; min-width: 16px; padding: 3px 0; text-align: center; font-size: 8pt; }
+.label-val { flex: 1; padding: 3px 7px; font-size: 8pt; font-weight: bold; }
+
+/* SIGNATURE */
+.sig-section { margin-top: 5mm; padding: 0 2px; }
+.sig-flex { display: flex; justify-content: space-between; font-size: 8pt; }
+.sig-box { text-align: center; width: 44%; }
+.sig-space { height: 32px; }
+
+@media print {
+  body { background: white; padding: 0; margin: 0; }
+  .toolbar { display: none !important; }
+  .sheet { box-shadow: none; margin: 0; page-break-after: always; width: 148mm; min-height: 210mm; padding: 10mm 12mm; }
+  .sheet:last-of-type { page-break-after: auto; }
+  @page { size: A5 portrait; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨️ Cetak Label</button>
+  <a class="btn-back" href="/penugasan/{{ penugasan.pk }}/berita-acara/cetak/">← Berita Acara</a>
+  <a class="btn-back" href="/penugasan/{{ penugasan.pk }}/detail/">← Kembali</a>
+</div>
+
+{% for item in items %}
+<div class="sheet">
+
+  <div class="label-outer">
+    <div class="cut-hint">✂</div>
+
+    <!-- HEADER -->
+    <table class="header-table">
+      <tr>
+        <td class="logo-cell"><img src="/media/profil/logo/logo_bspji.png" alt="Logo BSPJI"></td>
+        <td class="title-cell">
+          <div class="title-form">FORM</div>
+          <div class="title-main">LABEL CONTOH UJI</div>
+          <div class="title-note">(LSPro/LPH)*</div>
+        </td>
+        <td class="info-cell">
+          <table style="width:100%;border-collapse:collapse;font-size:7.5pt;">
+            <tr style="border-bottom:1px solid #000;"><td style="padding:1px 4px;white-space:nowrap;">Dokumen No</td><td style="padding:1px 2px;">:</td><td style="padding:1px 4px;font-weight:bold;white-space:nowrap;">FR.MS-SS.41</td></tr>
+            <tr style="border-bottom:1px solid #000;"><td style="padding:1px 4px;">Edisi/Revisi</td><td style="padding:1px 2px;">:</td><td style="padding:1px 4px;font-weight:bold;">1/00</td></tr>
+            <tr style="border-bottom:1px solid #000;"><td style="padding:1px 4px;white-space:nowrap;">Tanggal Terbit</td><td style="padding:1px 2px;">:</td><td style="padding:1px 4px;font-weight:bold;">1/7/2025</td></tr>
+            <tr><td style="padding:1px 4px;">Halaman</td><td style="padding:1px 2px;">:</td><td style="padding:1px 4px;font-weight:bold;">1 dari 1</td></tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- FIELDS -->
+    <div class="label-card-wrap">
+      <div class="watermark-logo"><img src="/media/profil/logo/logo_bspji.png" alt=""></div>
+      <div class="label-row"><div class="label-key">Nomor SNI</div><div class="label-sep">:</div><div class="label-val">{{ formulir.sni_digunakan|default:"" }}</div></div>
+      <div class="label-row"><div class="label-key">Nama Produk</div><div class="label-sep">:</div><div class="label-val">{{ item.merk|default:formulir.tipe_jenis_produk }}</div></div>
+      <div class="label-row"><div class="label-key">Tipe Kemasan dan Ukuran</div><div class="label-sep">:</div><div class="label-val">{{ item.jenis_volume }}</div></div>
+      <div class="label-row"><div class="label-key">Jumlah Contoh</div><div class="label-sep">:</div><div class="label-val">{{ item.jumlah_kemasan }}</div></div>
+      <div class="label-row"><div class="label-key">Kode Produksi</div><div class="label-sep">:</div><div class="label-val">{{ item.kapasitas }}</div></div>
+      <div class="label-row"><div class="label-key">Kode Contoh</div><div class="label-sep">:</div><div class="label-val">{{ item.kode_contoh }}</div></div>
+      <div class="label-row"><div class="label-key">Tanggal Pengambilan</div><div class="label-sep">:</div><div class="label-val">{{ tanggal_str }}</div></div>
+      <div class="label-row"><div class="label-key">Nomor Berita Acara</div><div class="label-sep">:</div><div class="label-val">{{ nomor_ba }}</div></div>
+      <div class="label-row"><div class="label-key">Nama Perusahaan</div><div class="label-sep">:</div><div class="label-val">{{ formulir.nama_perusahaan }}</div></div>
+      <div class="label-row"><div class="label-key">Alamat Perusahaan</div><div class="label-sep">:</div><div class="label-val">{{ ba.alamat_pabrik|default:formulir.alamat_pabrik }}</div></div>
+      <div class="label-row"><div class="label-key">No &amp; Tgl Surat Tugas</div><div class="label-sep">:</div><div class="label-val">{{ penugasan.catatan|default:"" }}</div></div>
+      <div class="label-row" style="min-height:36px;"><div class="label-key">Nama Petugas</div><div class="label-sep">:</div><div class="label-val">{{ petugas }}</div></div>
+    </div>
+
+    <!-- TANDA TANGAN -->
+    <div class="sig-section">
+      <div class="sig-flex">
+        <div class="sig-box">
+          <div>Cap &amp; Tanda tangan</div>
+          <div>Perusahaan</div>
+          <div class="sig-space"></div>
+          <div>({{ ba.nama_penyiap|default:"................................" }})</div>
+        </div>
+        <div class="sig-box">
+          <div>Tanda tangan Petugas</div>
+          <div>Pengambil Contoh</div>
+          <div class="sig-space"></div>
+          <div>({{ petugas }})</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end label-outer -->
+
+</div>
+{% empty %}
+<div class="sheet" style="align-items:center;justify-content:center;color:#aaa;">
+  Belum ada item contoh. Silakan isi Berita Acara terlebih dahulu.
+</div>
+{% endfor %}
+
+</body>
+</html>

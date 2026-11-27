@@ -1,0 +1,77 @@
+seka{% extends "admin/change_form.html" %}
+{% load i18n admin_modify %}
+
+{% block after_related_objects %}
+{{ block.super }}
+
+{% if original and original.pk %}
+<div style="margin-top:20px;">
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+  <div style="padding:10px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-size:12px;font-weight:700;color:#1e293b;"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> Checklist Dokumen</span>
+    <span style="font-size:11px;color:#64748b;">Centang kelengkapan & kesesuaian lalu simpan.</span>
+  </div>
+  <form method="post" action="?_checklist=1">
+    {% csrf_token %}
+    <input type="hidden" name="_checklist" value="1">
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th style="padding:7px 10px;text-align:center;width:36px;font-size:10px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">No</th>
+          <th style="padding:7px 10px;text-align:left;font-size:10px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Nama Dokumen</th>
+          <th style="padding:7px 10px;text-align:center;width:50px;font-size:10px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">File</th>
+          <th style="padding:7px 10px;text-align:center;width:60px;font-size:10px;color:#7c3aed;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">SIINAS</th>
+          <th style="padding:7px 10px;text-align:center;width:68px;font-size:10px;color:#059669;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Lengkap</th>
+          <th style="padding:7px 10px;text-align:center;width:68px;font-size:10px;color:#1d4ed8;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Sesuai</th>
+          <th style="padding:7px 10px;text-align:left;font-size:10px;color:#64748b;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in checklist_items %}
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 10px;text-align:center;color:#94a3b8;font-size:11px;">{{ item.nomor }}</td>
+          <td style="padding:6px 10px;font-size:12px;color:#1e293b;">{{ item.nama_dokumen }}</td>
+          <td style="padding:6px 10px;text-align:center;">
+            {% if item.file_user %}
+            <a href="{{ item.file_user.url }}" target="_blank" style="color:#1d4ed8;font-size:13px;"><span class="mdi mdi-file-document" style="vertical-align:middle;"></span></a>
+            {% else %}<span style="color:#cbd5e1;font-size:11px;">—</span>{% endif %}
+          </td>
+          <td style="padding:6px 10px;text-align:center;">
+            {% if item.sudah_di_siinas %}
+            <span title="Sudah tersedia di SIINAS" style="color:#7c3aed;font-size:13px;">✅</span>
+            {% else %}<span style="color:#cbd5e1;font-size:11px;">—</span>{% endif %}
+          </td>
+          <td style="padding:6px 10px;text-align:center;">
+            <input type="checkbox" name="kelengkapan_{{ item.pk }}" {% if item.kelengkapan %}checked{% endif %}
+              style="width:16px;height:16px;accent-color:#059669;cursor:pointer;">
+          </td>
+          <td style="padding:6px 10px;text-align:center;">
+            <input type="checkbox" name="kesesuaian_{{ item.pk }}" {% if item.kesesuaian %}checked{% endif %}
+              style="width:16px;height:16px;accent-color:#1d4ed8;cursor:pointer;">
+          </td>
+          <td style="padding:6px 10px;">
+            <input type="text" name="keterangan_{{ item.pk }}" value="{{ item.keterangan }}" placeholder="—"
+              style="width:100%;border:1px solid #e2e8f0;border-radius:5px;padding:4px 8px;font-size:11px;color:#475569;">
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Belum ada dokumen checklist.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if checklist_items %}
+    <div style="padding:10px 16px;border-top:1px solid #f1f5f9;display:flex;justify-content:flex-end;">
+      <button type="submit"
+        style="background:#1d4ed8;color:#fff;padding:7px 20px;border-radius:7px;border:none;font-size:12px;font-weight:600;cursor:pointer;">
+        <span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan Checklist
+      </button>
+    </div>
+    {% endif %}
+  </form>
+</div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Masa Berlaku Sertifikat{% endblock %}
+
+{% block extrahead %}
+<style>
+  .ms-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+  .ms-header { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+  .ms-header-title { font-size: 16px; font-weight: 700; }
+  .ms-header-sub { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+
+  .ms-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-top: 4px; }
+  .ms-page-info { font-size: 12px; color: #64748b; }
+  .ms-page-btns { display: flex; gap: 8px; }
+  .ms-page-btn { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px 14px; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+  .ms-page-btn:hover { background: #e2e8f0; }
+
+  .ms-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #64748b; margin-bottom: 14px; }
+  .ms-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .ms-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .ms-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin-bottom: 10px; }
+  .ms-row-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .ms-company { font-size: 14px; font-weight: 700; color: #1e293b; }
+  .ms-company-sub { font-size: 11px; font-weight: 400; color: #64748b; margin-top: 1px; }
+  .ms-badge { padding: 3px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .ms-badge-merah { background: #fee2e2; color: #991b1b; }
+  .ms-badge-kuning { background: #fef3c7; color: #92400e; }
+  .ms-badge-hijau { background: #d1fae5; color: #065f46; }
+
+  .ms-bar-track { position: relative; height: 10px; background: #f1f5f9; border-radius: 6px; overflow: visible; margin-bottom: 10px; }
+  .ms-bar-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 6px; transition: width .3s; }
+  .ms-fill-merah { background: linear-gradient(90deg, #f87171, #dc2626); }
+  .ms-fill-kuning { background: linear-gradient(90deg, #fbbf24, #d97706); }
+  .ms-fill-hijau { background: linear-gradient(90deg, #4ade80, #16a34a); }
+  .ms-marker { position: absolute; top: -3px; width: 2px; height: 16px; background: #7c3aed; }
+  .ms-marker::after { content: 'Surveilen'; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #7c3aed; font-weight: 700; white-space: nowrap; }
+
+  .ms-dates { display: flex; gap: 18px; flex-wrap: wrap; font-size: 11.5px; color: #64748b; }
+  .ms-dates strong { color: #334155; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ms-wrap">
+    <div class="ms-legend">
+        <span><i style="background:#16a34a;"></i> &gt; 6 bulan lagi</span>
+        <span><i style="background:#d97706;"></i> &le; 6 bulan lagi</span>
+        <span><i style="background:#dc2626;"></i> &le; 3 bulan lagi</span>
+        <span><i style="background:#7c3aed;width:3px;height:14px;border-radius:0;"></i> Tanda Surveilen (1 tahun sejak terbit)</span>
+    </div>
+
+    {% for row in page_obj %}
+    <div class="ms-row">
+        <div class="ms-row-header">
+            <div>
+                <div class="ms-company">{{ row.formulir.nama_perusahaan }}</div>
+                <div class="ms-company-sub">{{ row.formulir.pemohon.get_full_name|default:row.formulir.pemohon.username }}</div>
+            </div>
+            <span class="ms-badge ms-badge-{{ row.warna }}">
+                {% if row.sisa_hari <= 0 %}Sudah Kadaluarsa{% else %}{{ row.sisa_bulan }} bulan lagi{% endif %}
+            </span>
+        </div>
+        <div class="ms-bar-track">
+            <div class="ms-bar-fill ms-fill-{{ row.warna }}" style="width:{{ row.persen }}%;"></div>
+            {% if row.tgl_surveilen %}<div class="ms-marker" style="left:20%;"></div>{% endif %}
+        </div>
+        <div class="ms-dates">
+            <span>Terbit: <strong>{{ row.tgl_terbit|date:"d M Y" }}</strong></span>
+            {% if row.tgl_surveilen %}<span>Surveilen: <strong>{{ row.tgl_surveilen|date:"d M Y" }}</strong></span>{% endif %}
+            <span>Kadaluarsa: <strong>{{ row.tgl_kadaluarsa|date:"d M Y" }}</strong></span>
+            <span>Progres masa berlaku: <strong>{{ row.persen }}%</strong></span>
+        </div>
+    </div>
+    {% empty %}
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:32px;text-align:center;color:#94a3b8;font-size:13px;">
+        Belum ada sertifikat terbit.
+    </div>
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="ms-pagination">
+        <span class="ms-page-info">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} sertifikat)</span>
+        <div class="ms-page-btns">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="ms-page-btn">‹ Sebelumnya</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="ms-page-btn">Berikutnya ›</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

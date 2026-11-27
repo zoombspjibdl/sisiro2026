@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FR.MS-SS.06 — Penilaian Kinerja</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; font-size: 11pt; color: #000; background: #fff; }
+  @page { size: A4; margin: 20mm 20mm 20mm 20mm; }
+  @media print {
+    body { margin: 0; }
+    .no-print { display: none; }
+  }
+
+  .header-table { width: 100%; border-collapse: collapse; border: 1.5px solid #000; margin-bottom: 18px; }
+  .header-table td { border: 1px solid #000; padding: 6px 10px; vertical-align: middle; }
+  .logo-cell { width: 90px; text-align: center; }
+  .logo-placeholder { font-size: 9pt; color: #555; border: 1px solid #ccc; padding: 8px; border-radius: 4px; }
+  .form-title-cell { text-align: center; font-weight: bold; }
+  .form-title-cell .main { font-size: 13pt; font-weight: bold; }
+  .form-title-cell .sub { font-size: 10pt; margin-top: 4px; }
+  .meta-cell { font-size: 9pt; }
+  .meta-cell table { border-collapse: collapse; }
+  .meta-cell td { padding: 1px 4px; }
+
+  h2 { text-align: center; font-size: 12pt; font-weight: bold; margin-bottom: 18px; text-transform: uppercase; }
+
+  .info-block { margin-bottom: 16px; font-size: 11pt; }
+  .info-block table { border-collapse: collapse; }
+  .info-block td { padding: 3px 6px; }
+  .info-block td:first-child { width: 140px; }
+  .info-block td:nth-child(2) { width: 10px; }
+
+  .nilai-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 10.5pt; }
+  .nilai-table th, .nilai-table td { border: 1px solid #000; padding: 6px 8px; }
+  .nilai-table th { text-align: center; background: #f5f5f5; font-weight: bold; }
+  .nilai-table td.center { text-align: center; }
+  .nilai-table td.no { text-align: center; width: 30px; }
+  .check { font-size: 14pt; font-weight: bold; }
+
+  .komentar-box { border: 1px solid #000; min-height: 70px; padding: 8px 10px; margin-bottom: 20px; font-size: 10.5pt; }
+  .komentar-label { font-size: 10.5pt; margin-bottom: 4px; }
+
+  .footer-section { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 10px; font-size: 10.5pt; }
+  .footer-left { width: 45%; }
+  .footer-right { width: 45%; text-align: center; }
+  .ttd-line { margin-top: 50px; border-top: 1px solid #000; padding-top: 4px; }
+
+  .print-btn { display: block; margin: 20px auto; padding: 10px 30px; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Tombol cetak (tidak muncul saat print) -->
+<div class="no-print" style="text-align:center;padding:16px 0 0;">
+    <button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+</div>
+
+<!-- HEADER -->
+<table class="header-table">
+  <tr>
+    <td class="logo-cell" rowspan="2">
+      <div class="logo-placeholder">LOGO<br>BSPJI</div>
+    </td>
+    <td class="form-title-cell" rowspan="2">
+      <div class="main">FORM</div>
+      <div class="sub"><strong>PENILAIAN KINERJA</strong><br>(LSPro/LSSM/LSSHACCP/LPH/LSIH)</div>
+    </td>
+    <td class="meta-cell">
+      <table>
+        <tr><td>Dokumen No</td><td>:</td><td>FR.MS-SS.06</td></tr>
+        <tr><td>Edisi/Revisi</td><td>:</td><td>1/00</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td class="meta-cell">
+      <table>
+        <tr><td>Tanggal Terbit</td><td>:</td><td>1/7/2025</td></tr>
+        <tr><td>Halaman</td><td>:</td><td>1 dari 1</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<h2>Penilaian Kinerja /Anggota Tim*)</h2>
+
+<!-- INFO -->
+<div class="info-block">
+  <table>
+    <tr><td>Nama Auditor</td><td>:</td><td>{{ penugasan.daftar_auditor }}</td></tr>
+    <tr><td>Audit/Verifikasi</td><td>:</td><td>{{ formulir.sni_digunakan|default:"—" }}</td></tr>
+    <tr><td>Tanggal audit</td><td>:</td><td>{{ penugasan.tanggal_audit|date:"j F Y" }}</td></tr>
+  </table>
+</div>
+
+<!-- TABEL NILAI -->
+<table class="nilai-table">
+  <thead>
+    <tr>
+      <th rowspan="2" style="width:30px;">No</th>
+      <th rowspan="2">Aspek yang dinilai</th>
+      {% for ad in auditor_data %}
+      <th colspan="4">
+        {% if ad.is_lead %}(Lead) {% endif %}{{ ad.auditor.get_full_name|default:ad.auditor.username }}
+      </th>
+      {% endfor %}
+    </tr>
+    <tr>
+      {% for ad in auditor_data %}
+      <th style="width:30px;">1</th>
+      <th style="width:30px;">2</th>
+      <th style="width:30px;">3</th>
+      <th style="width:30px;">4</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td class="no">{{ row.no }}</td>
+    <td>{{ row.label }}</td>
+    {% for pk, val in row.cols %}
+    <td class="center">{% if val == 1 %}<span class="check">✓</span>{% endif %}</td>
+    <td class="center">{% if val == 2 %}<span class="check">✓</span>{% endif %}</td>
+    <td class="center">{% if val == 3 %}<span class="check">✓</span>{% endif %}</td>
+    <td class="center">{% if val == 4 %}<span class="check">✓</span>{% endif %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  <tr>
+    <td colspan="{{ total_cols }}" style="padding:0;">
+      <div style="padding:6px 8px;">
+        <div class="komentar-label">Komentar tambahan :<br>
+        <span style="font-size:9.5pt;">(kolom ini dapat dilampiri lembar tambahan apabila diperlukan)</span></div>
+        <div style="min-height:50px;padding-top:4px;">{{ penilaian.komentar|default:"" }}</div>
+      </div>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<!-- FOOTER -->
+<div class="footer-section">
+  <div class="footer-left">
+    <p>*) &nbsp; Pilih salah Satu</p>
+    <p>**) Nilai &nbsp;1. Kurang</p>
+    <p style="margin-left:52px;">2. Cukup</p>
+    <p style="margin-left:52px;">3. Baik</p>
+    <p style="margin-left:52px;">4. Amat baik</p>
+  </div>
+  <div class="footer-right">
+    <p>{{ penilaian.tanggal_penilaian|date:"j F Y"|default:"............, ........................." }}</p>
+    <p style="margin-top:4px;">Pimpinan Perusahaan,</p>
+    <div class="ttd-line">
+      <p>({{ penilaian.nama_penilai|default:"................................." }})</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

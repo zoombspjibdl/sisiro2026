@@ -1,0 +1,893 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Dashboard Monitoring{% endblock %}
+{% block extrahead %}
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7/css/materialdesignicons.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+.db-wrap { max-width: 1200px; margin: 0 auto; padding: 20px 24px; }
+.db-title { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 20px; }
+
+/* STAT CARDS */
+.stat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 24px; }
+.stat-card { background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid #e2e8f0; border-top: 3px solid; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.stat-num { font-size: 28px; font-weight: 800; line-height: 1; }
+.stat-label { font-size: 11px; color: #64748b; margin-top: 4px; font-weight: 500; }
+
+/* URGENT */
+.urgent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+.urgent-card { background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); text-decoration: none; transition: box-shadow 0.15s; }
+.urgent-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.urgent-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.urgent-num { font-size: 22px; font-weight: 800; line-height: 1; }
+.urgent-label { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+/* PIPELINE */
+.pipeline-wrap { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px 24px; margin-bottom: 24px; }
+.pipeline-title { font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 16px; }
+.pipeline-bars { display: flex; flex-direction: column; gap: 10px; }
+.pipeline-row { display: flex; align-items: center; gap: 12px; }
+.pipeline-label { font-size: 12px; font-weight: 500; color: #475569; width: 140px; flex-shrink: 0; }
+.pipeline-bar-wrap { flex: 1; background: #f1f5f9; border-radius: 4px; height: 24px; overflow: hidden; }
+.pipeline-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; color: #fff; min-width: 30px; transition: width 0.5s ease; }
+.pipeline-count { font-size: 13px; font-weight: 700; color: #1e293b; width: 30px; text-align: right; flex-shrink: 0; }
+
+/* SLA */
+.sla-wrap { background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; margin-bottom:24px; }
+.sla-header { padding:14px 20px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.sla-title { font-size:13px; font-weight:700; color:#1e293b; }
+.sla-legend { display:flex; gap:12px; font-size:11px; }
+.sla-legend span { display:flex; align-items:center; gap:4px; }
+table.sla-table { width:100%; border-collapse:collapse; font-size:12px; }
+table.sla-table th { padding:9px 14px; text-align:left; font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; border-bottom:2px solid #f1f5f9; background:#f8fafc; }
+table.sla-table td { padding:10px 14px; border-bottom:1px solid #f8fafc; vertical-align:middle; }
+table.sla-table tbody tr:last-child td { border-bottom:none; }
+table.sla-table tbody tr:hover { background:#f8fafc; }
+.sla-bar-wrap { width:120px; background:#f1f5f9; border-radius:4px; height:8px; overflow:hidden; }
+.sla-bar { height:100%; border-radius:4px; }
+.sla-merah  { background:#ef4444; }
+.sla-kuning { background:#f59e0b; }
+.sla-hijau  { background:#22c55e; }
+.sla-pill { display:inline-block; padding:2px 10px; border-radius:20px; font-size:10px; font-weight:700; white-space:nowrap; }
+.sla-pill-merah  { background:#fee2e2; color:#991b1b; }
+.sla-pill-kuning { background:#fef9c3; color:#854d0e; }
+.sla-pill-hijau  { background:#d1fae5; color:#065f46; }
+.sla-empty { padding:28px; text-align:center; color:#94a3b8; font-size:13px; }
+.db-table-header { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+.db-table-title { font-size: 13px; font-weight: 700; color: #1e293b; }
+table.db-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.db-table th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid #f1f5f9; background: #f8fafc; }
+table.db-table td { padding: 11px 14px; border-bottom: 1px solid #f8fafc; vertical-align: middle; }
+table.db-table tbody tr:hover { background: #f8fafc; }
+table.db-table tbody tr:last-child td { border-bottom: none; }
+.status-pill { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+/* MONITORING PENUGASAN */
+.pngs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+.pngs-card { background:#fff; border-radius:10px; padding:14px 18px; border:1px solid #e2e8f0; border-left:4px solid; display:flex; align-items:center; gap:14px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.pngs-icon { font-size:22px; flex-shrink:0; }
+.pngs-num { font-size:26px; font-weight:800; line-height:1; }
+.pngs-label { font-size:11px; color:#64748b; margin-top:2px; font-weight:500; }
+.jadwal-wrap { background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; margin-bottom:24px; }
+.jadwal-header { padding:14px 20px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; }
+.jadwal-title { font-size:13px; font-weight:700; color:#1e293b; }
+table.jadwal-table { width:100%; border-collapse:collapse; font-size:12px; }
+table.jadwal-table th { padding:9px 14px; text-align:left; font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; border-bottom:2px solid #f1f5f9; background:#f8fafc; }
+table.jadwal-table td { padding:10px 14px; border-bottom:1px solid #f8fafc; vertical-align:middle; }
+table.jadwal-table tbody tr:last-child td { border-bottom:none; }
+table.jadwal-table tr.baris-merah { background:#fff5f5; }
+table.jadwal-table tr.baris-kuning { background:#fffdf0; }
+table.jadwal-table tr:hover { filter:brightness(0.97); }
+.beban-wrap { background:#fff; border-radius:10px; border:1px solid #e2e8f0; overflow:hidden; margin-bottom:24px; }
+.beban-bar-wrap { width:100px; background:#f1f5f9; border-radius:4px; height:8px; overflow:hidden; display:inline-block; vertical-align:middle; }
+.beban-bar { height:100%; border-radius:4px; background:#1d4ed8; }
+
+/* ── KPI Cards ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:#fff;border-radius:10px;border:1px solid #e8edf2;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.kpi-left{}
+.kpi-num{font-size:32px;font-weight:800;color:#1e293b;line-height:1;letter-spacing:-.01em}
+.kpi-lbl{font-size:12px;color:#64748b;margin-top:6px;font-weight:500}
+.kpi-note{font-size:11px;color:#94a3b8;margin-top:3px}
+.kpi-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-top:7px}
+.kb-up{background:#dcfce7;color:#15803d}
+.kb-dn{background:#fee2e2;color:#b91c1c}
+.kb-ok{background:#dbeafe;color:#1d4ed8}
+.kb-nt{background:#f1f5f9;color:#64748b}
+.kpi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+
+/* ── Chart Row ── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-card{background:#fff;border-radius:10px;border:1px solid #e8edf2;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.chart-title{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:2px}
+.chart-sub{font-size:11px;color:#94a3b8;margin-bottom:14px}
+.chart-wrap{position:relative;height:190px}
+
+@media(max-width:960px){.kpi-row{grid-template-columns:repeat(2,1fr)}.chart-row{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.chart-row{grid-template-columns:1fr}}
+
+/* ── Tindak Lanjut Row ── */
+.tindak-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.tindak-card{background:#fff;border-radius:10px;border:1px solid #e8edf2;box-shadow:0 1px 6px rgba(0,0,0,.06);overflow:hidden}
+.tindak-head{padding:13px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.tindak-title{font-size:13px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px}
+.tindak-badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+.tb-alert{background:#fee2e2;color:#991b1b}
+.tb-ok{background:#dcfce7;color:#15803d}
+.aksi-list{padding:4px 0}
+.aksi-item{display:flex;align-items:center;gap:10px;padding:10px 18px;text-decoration:none;color:inherit;border-top:1px solid #f8fafc;transition:background .1s}
+.aksi-item:first-child{border-top:none}
+.aksi-item:hover{background:#f8fafc}
+.aksi-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.aksi-lbl{font-size:12px;color:#475569;font-weight:500;flex:1}
+.aksi-num{font-size:20px;font-weight:800;min-width:26px;text-align:right}
+.aksi-arr{color:#d1d5db;font-size:16px;margin-left:2px}
+.pngs-inner{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;gap:1px}
+.pngs-metric{background:#fff;padding:16px 20px}
+.pngs-mnum{font-size:28px;font-weight:800;color:#1e293b;line-height:1}
+.pngs-mlbl{font-size:11px;color:#64748b;font-weight:500;margin-top:5px;display:flex;align-items:center;gap:4px}
+@media(max-width:700px){.tindak-row{grid-template-columns:1fr}}
+
+/* ── Formal Pipeline ── */
+.fp-wrap{background:#fff;border-radius:8px;border:1px solid #d1d5db;margin-bottom:20px;overflow:hidden}
+.fp-head{background:#fff;padding:12px 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e2e8f0}
+.fp-head-title{font-size:12px;font-weight:700;color:#1e293b;letter-spacing:.02em;flex:1;text-transform:uppercase}
+.fp-head-total{font-size:11px;color:#94a3b8;white-space:nowrap}
+.fp-body{display:flex;align-items:stretch;gap:0;padding:14px 16px;overflow-x:auto}
+.fp-stage{flex:1;min-width:95px;background:#fff;border:1px solid #e2e8f0;border-top:3px solid var(--fc,#1e3a5f);border-radius:6px;padding:12px 8px 10px;text-align:center}
+[data-fc="a"]{--fc:#1d4ed8}
+[data-fc="b"]{--fc:#b45309}
+[data-fc="c"]{--fc:#047857}
+[data-fc="d"]{--fc:#6d28d9}
+[data-fc="e"]{--fc:#0f766e}
+[data-fc="r"]{--fc:#b91c1c}
+.fp-icon{font-size:17px;color:var(--fc,#475569);margin-bottom:5px;line-height:1}
+.fp-num{font-size:26px;font-weight:800;color:#1e293b;line-height:1}
+.fp-name{font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.07em;margin-top:5px;white-space:nowrap}
+.fp-pct{font-size:10px;color:#94a3b8;margin-top:2px}
+.fp-bar-wrap{height:3px;background:#f1f5f9;border-radius:2px;margin-top:7px;overflow:hidden}
+.fp-bar{height:3px;border-radius:2px;background:var(--fc,#1e3a5f)}
+.fp-arr{flex-shrink:0;align-self:center;padding:0 6px;font-size:18px;color:#cbd5e1;line-height:1}
+.fp-sep{width:1px;background:#e2e8f0;margin:0 10px;align-self:stretch}
+.fp-stage-out{opacity:.7}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="db-wrap">
+
+
+<!-- ALUR PROSES SERTIFIKASI -->
+<!-- ── KPI CARDS ─────────────────────────────────────────────────── -->
+<div class="kpi-row">
+
+  <div class="kpi-card">
+    <div class="kpi-left">
+      <div class="kpi-num">{{ stats.total }}</div>
+      <div class="kpi-lbl">Total Permohonan</div>
+      <div class="kpi-note">{{ kpi_trend.masuk_ini }} masuk bulan ini</div>
+      {% with t=kpi_trend.masuk_tren %}
+        {% if t is not none %}
+          {% if t > 0 %}<span class="kpi-badge kb-up"><span class="mdi mdi-trending-up"></span> +{{ t }}% vs bln lalu</span>
+          {% elif t < 0 %}<span class="kpi-badge kb-dn"><span class="mdi mdi-trending-down"></span> {{ t }}% vs bln lalu</span>
+          {% else %}<span class="kpi-badge kb-nt">Sama dengan bln lalu</span>{% endif %}
+        {% else %}<span class="kpi-badge kb-nt">Data bln lalu: —</span>{% endif %}
+      {% endwith %}
+      {% if chart_tren.points %}
+      <div style="margin-top:8px;">
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;">6 bulan terakhir</div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:26px;">
+          {% for label, count, warna in chart_tren.points|slice:"-6:" %}
+          <div title="{{ label }}: {{ count }} permohonan" style="flex:1;background:{{ warna }};border-radius:2px 2px 0 0;height:{% widthratio count chart_tren.max 100 %}%;min-height:2px;transition:opacity .15s;"></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="kpi-icon" style="background:#eff6ff;color:#1d4ed8;"><span class="mdi mdi-file-document-multiple-outline"></span></div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-left">
+      <div class="kpi-num">{{ kpi_trend.aktif }}</div>
+      <div class="kpi-lbl">Sedang Diproses</div>
+      <div class="kpi-note">{{ stats.diajukan }} diajukan · {{ stats.audit }} audit lapangan · {{ stats.tindakan_perbaikan }} tindakan perbaikan · {{ stats.evaluasi }} evaluasi</div>
+      <span class="kpi-badge kb-nt">{{ stats.diverifikasi }} verifikasi · {{ stats.disetujui }} disetujui · {{ stats.penjadwalan_audit }} penjadwalan</span>
+    </div>
+    <div class="kpi-icon" style="background:#faf5ff;color:#7c3aed;"><span class="mdi mdi-progress-clock"></span></div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-left">
+      <div class="kpi-num">{{ stats.terbit }}</div>
+      <div class="kpi-lbl">Sertifikat Terbit</div>
+      <div class="kpi-note">{% if stats.total %}{% widthratio stats.terbit stats.total 100 %}% dari total permohonan{% endif %}</div>
+      {% if stats.ditolak > 0 %}
+        <span class="kpi-badge kb-nt">{{ stats.ditolak }} ditolak</span>
+      {% else %}
+        <span class="kpi-badge kb-up"><span class="mdi mdi-check"></span> Tidak ada ditolak</span>
+      {% endif %}
+    </div>
+    <div class="kpi-icon" style="background:#f0fdf4;color:#15803d;"><span class="mdi mdi-certificate-outline"></span></div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-left">
+      <div class="kpi-num">{{ kpi_trend.spm_pct }}<span style="font-size:16px;font-weight:600;color:#94a3b8">%</span></div>
+      <div class="kpi-lbl">Kepatuhan SPM</div>
+      <div class="kpi-note">SPM {{ spm_hari }} hari kerja</div>
+      {% if sla_kritis > 0 %}
+        <span class="kpi-badge kb-dn"><span class="mdi mdi-alert-outline"></span> {{ sla_kritis }} kritis</span>
+      {% elif sla_waspada > 0 %}
+        <span class="kpi-badge kb-nt"><span class="mdi mdi-clock-alert-outline"></span> {{ sla_waspada }} waspada</span>
+      {% else %}
+        <span class="kpi-badge kb-up"><span class="mdi mdi-shield-check-outline"></span> Semua dalam batas</span>
+      {% endif %}
+    </div>
+    <div class="kpi-icon" style="{% if kpi_trend.spm_pct < 80 %}background:#fff7ed;color:#c2410c{% else %}background:#f0fdf4;color:#15803d{% endif %};"><span class="mdi mdi-shield-check-outline"></span></div>
+  </div>
+
+</div>
+
+<!-- ── CHART ROW ──────────────────────────────────────────────────── -->
+<div class="chart-row">
+
+  <div class="chart-card">
+    <div class="chart-title">Distribusi Status</div>
+    <div class="chart-sub">Komposisi seluruh permohonan</div>
+    <div class="chart-wrap"><canvas id="chartStatus"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Tren Permohonan Masuk</div>
+    <div class="chart-sub">12 bulan terakhir</div>
+    <div class="chart-wrap"><canvas id="chartTren"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Distribusi Jenis Industri</div>
+    <div class="chart-sub">Berdasarkan seluruh permohonan</div>
+    <div class="chart-wrap"><canvas id="chartJenis"></canvas></div>
+  </div>
+
+</div>
+
+<!-- TINDAK LANJUT ROW -->
+<div class="tindak-row">
+
+  <!-- Menunggu Tindak Lanjut -->
+  <div class="tindak-card">
+    <div class="tindak-head">
+      <div class="tindak-title">
+        <span class="mdi mdi-bell-alert-outline" style="color:#dc2626;font-size:16px;"></span>
+        Menunggu Tindak Lanjut
+      </div>
+      {% if urgent.total > 0 %}
+      <span class="tindak-badge tb-alert">{{ urgent.total }} item</span>
+      {% else %}
+      <span class="tindak-badge tb-ok"><span class="mdi mdi-check"></span> Selesai</span>
+      {% endif %}
+    </div>
+    <div class="aksi-list">
+      <a href="/admin/core/invoice/?status_bayar__exact=DIBAYAR" class="aksi-item">
+        <div class="aksi-icon" style="background:#eff6ff;"><span class="mdi mdi-credit-card-outline" style="color:#1d4ed8;"></span></div>
+        <span class="aksi-lbl">Bukti Bayar Menunggu</span>
+        <span class="aksi-num" style="color:#1d4ed8;">{{ urgent.bukti_bayar }}</span>
+        <span class="mdi mdi-chevron-right aksi-arr"></span>
+      </a>
+      <a href="/admin/core/perjanjiankerjasama/?status__exact=DITANDATANGANI" class="aksi-item">
+        <div class="aksi-icon" style="background:#faf5ff;"><span class="mdi mdi-file-sign" style="color:#7c3aed;"></span></div>
+        <span class="aksi-lbl">PKS Menunggu Konfirmasi</span>
+        <span class="aksi-num" style="color:#7c3aed;">{{ urgent.pks_ttd }}</span>
+        <span class="mdi mdi-chevron-right aksi-arr"></span>
+      </a>
+      <a href="/admin/core/tindakanperbaikan/?status__exact=DIAJUKAN" class="aksi-item">
+        <div class="aksi-icon" style="background:#fff1f2;"><span class="mdi mdi-tools" style="color:#dc2626;"></span></div>
+        <span class="aksi-lbl">Tindakan Perbaikan</span>
+        <span class="aksi-num" style="color:#dc2626;">{{ urgent.tindakan }}</span>
+        <span class="mdi mdi-chevron-right aksi-arr"></span>
+      </a>
+      <a href="/evaluasi/" class="aksi-item">
+        <div class="aksi-icon" style="background:#fffbeb;"><span class="mdi mdi-chart-bar" style="color:#d97706;"></span></div>
+        <span class="aksi-lbl">Evaluasi Pending</span>
+        <span class="aksi-num" style="color:#d97706;">{{ urgent.evaluasi_pending }}</span>
+        <span class="mdi mdi-chevron-right aksi-arr"></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Monitoring Penugasan Audit -->
+  <div class="tindak-card">
+    <div class="tindak-head">
+      <div class="tindak-title">
+        <span class="mdi mdi-calendar-check-outline" style="color:#0f766e;font-size:16px;"></span>
+        Monitoring Penugasan Audit
+      </div>
+      <a href="/admin/core/penugasanaudit/" style="font-size:11px;color:#1d4ed8;text-decoration:none;font-weight:500;">Lihat semua →</a>
+    </div>
+    <div class="pngs-inner">
+      <div class="pngs-metric">
+        <div class="pngs-mnum" style="color:#b45309;">{{ penugasan_stats.dijadwalkan }}</div>
+        <div class="pngs-mlbl"><span class="mdi mdi-calendar-outline" style="color:#b45309;"></span> Dijadwalkan</div>
+      </div>
+      <div class="pngs-metric">
+        <div class="pngs-mnum" style="color:#1d4ed8;">{{ penugasan_stats.berlangsung }}</div>
+        <div class="pngs-mlbl"><span class="mdi mdi-play-circle-outline" style="color:#1d4ed8;"></span> Sedang Berlangsung</div>
+      </div>
+      <div class="pngs-metric" style="border-top:1px solid #f1f5f9;">
+        <div class="pngs-mnum" style="color:#dc2626;">{{ penugasan_stats.ditunda }}</div>
+        <div class="pngs-mlbl"><span class="mdi mdi-pause-circle-outline" style="color:#dc2626;"></span> Ditunda</div>
+      </div>
+      <div class="pngs-metric" style="border-top:1px solid #f1f5f9;">
+        <div class="pngs-mnum" style="color:#0f766e;">{{ penugasan_stats.sampel_minggu_ini }}</div>
+        <div class="pngs-mlbl"><span class="mdi mdi-flask-outline" style="color:#0f766e;"></span> Pengambilan Contoh (7 hari)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% if beban_pic %}
+<!-- BEBAN KERJA PIC OPERASIONAL -->
+<div class="beban-wrap">
+  <div class="jadwal-header">
+    <div class="jadwal-title">
+      <span class="mdi mdi-account-tie-outline" style="vertical-align:middle;margin-right:6px;font-size:16px;color:#1d4ed8;"></span>
+      Distribusi Penanganan Permohonan
+    </div>
+    {% if unassigned_pic > 0 %}
+    <span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;">
+      <span class="mdi mdi-account-off-outline" style="vertical-align:middle;"></span>
+      {{ unassigned_pic }} permohonan belum ditugaskan
+    </span>
+    {% else %}
+    <span style="font-size:12px;color:#64748b;">Semua permohonan aktif sudah ditugaskan</span>
+    {% endif %}
+  </div>
+  {% if beban_pic %}
+  <div style="display:flex;flex-wrap:wrap;gap:10px 16px;padding:10px 16px 0;font-size:11px;color:#64748b;">
+    {% for seg in beban_pic.0.stage_segments %}
+    <span><span style="width:8px;height:8px;border-radius:2px;background:{{ seg.color }};display:inline-block;margin-right:4px;"></span>{{ seg.label }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <table class="jadwal-table">
+    <thead>
+      <tr>
+        <th>Nama PIC</th>
+        <th style="min-width:160px;">Tahap</th>
+        <th style="text-align:center;">Total Aktif</th>
+        <th style="text-align:center;">Selesai</th>
+        <th style="text-align:center;">SPM Kritis</th>
+        <th>Distribusi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for item in beban_pic %}
+    <tr>
+      <td style="font-weight:600;color:#1e293b;">
+        {{ item.pic.get_full_name|default:item.pic.username }}
+        <div style="font-size:10px;color:#94a3b8;font-weight:400;">{{ item.pic.username }}</div>
+      </td>
+      <td>
+        {% if item.total_aktif %}
+        <div style="display:flex;height:16px;border-radius:4px;overflow:hidden;background:#f1f5f9;">
+          {% for seg in item.stage_segments %}
+          {% if seg.count %}<div title="{{ seg.label }}: {{ seg.count }}" style="width:{{ seg.pct|stringformat:'g' }}%;background:{{ seg.color }};"></div>{% endif %}
+          {% endfor %}
+        </div>
+        {% elif item.selesai %}
+        <span style="background:#d1fae5;color:#065f46;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;">
+          <span class="mdi mdi-check-circle-outline" style="vertical-align:middle;"></span> Semua permohonan selesai
+        </span>
+        {% else %}
+        <span style="color:#cbd5e1;font-size:11px;">Belum ada permohonan ditangani</span>
+        {% endif %}
+      </td>
+      <td style="text-align:center;">
+        {% if item.total_aktif %}<span style="font-size:18px;font-weight:800;color:#1e3a5f;">{{ item.total_aktif }}</span>{% else %}<span style="color:#cbd5e1;">—</span>{% endif %}
+      </td>
+      <td style="text-align:center;">
+        {% if item.selesai %}<span style="background:{% if not item.total_aktif %}#d1fae5{% else %}#e2e8f0{% endif %};color:{% if not item.total_aktif %}#065f46{% else %}#334155{% endif %};padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;">{{ item.selesai }}</span>{% else %}<span style="color:#e2e8f0;">—</span>{% endif %}
+      </td>
+      <td style="text-align:center;">
+        {% if item.kritis > 0 %}
+        <span style="background:#fee2e2;color:#991b1b;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;">
+          <span class="mdi mdi-alert" style="vertical-align:middle;"></span> {{ item.kritis }}
+        </span>
+        {% else %}
+        <span class="mdi mdi-check-circle-outline" style="color:#22c55e;font-size:16px;vertical-align:middle;"></span>
+        {% endif %}
+      </td>
+      <td style="min-width:120px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="beban-bar-wrap" style="flex:1;">
+            {% if beban_pic.0.total_keseluruhan > 0 %}
+            <div class="beban-bar" style="width:{% widthratio item.total_keseluruhan beban_pic.0.total_keseluruhan 100 %}%;"></div>
+            {% endif %}
+          </div>
+          <span style="font-size:10px;color:#94a3b8;width:24px;text-align:right;">{{ item.total_keseluruhan }}</span>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- BLOK 2: JADWAL 14 HARI KE DEPAN -->
+<div class="jadwal-wrap">
+    <div class="jadwal-header">
+        <div class="jadwal-title"><span class="mdi mdi-calendar-month" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>Jadwal Audit (14 Hari ke Depan)</div>
+        <a href="/admin/core/penugasanaudit/" style="font-size:12px;color:#1d4ed8;text-decoration:none;">Lihat semua →</a>
+    </div>
+    {% if jadwal_mendatang %}
+    <table class="jadwal-table">
+        <thead>
+            <tr>
+                <th>Perusahaan</th>
+                <th>Tgl Audit</th>
+                <th>Tgl Sampel</th>
+                <th>Lead Auditor</th>
+                <th>PPC</th>
+                <th>Status</th>
+                <th>H-</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in jadwal_mendatang %}
+        <tr class="baris-{{ p.warna_baris }}">
+            <td>
+                <div style="font-weight:600;color:#1e293b;">{{ p.formulir.nama_perusahaan }}</div>
+                <div style="font-size:11px;color:#64748b;">{{ p.formulir.get_jenis_industri_display }}</div>
+            </td>
+            <td style="white-space:nowrap;font-weight:600;color:{% if p.warna_baris == 'merah' %}#dc2626{% elif p.warna_baris == 'kuning' %}#d97706{% else %}#1e293b{% endif %};">
+                {{ p.tanggal_audit|date:"j M Y" }}
+            </td>
+            <td style="white-space:nowrap;color:#0f766e;">
+                {% if p.tanggal_sampel %}{{ p.tanggal_sampel|date:"j M Y" }}{% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+            <td>
+                {% if p.lead_auditor %}
+                <span style="font-weight:600;">{{ p.lead_auditor.get_full_name|default:p.lead_auditor.username }}</span>
+                {% else %}<span style="color:#f59e0b;font-size:11px;"><span class="mdi mdi-alert" style="vertical-align:middle;"></span> Belum ditentukan</span>{% endif %}
+            </td>
+            <td style="color:#166534;font-size:11px;">
+                {% if p.petugas_sampel %}{{ p.petugas_sampel.get_full_name|default:p.petugas_sampel.username }}{% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+            <td>
+                {% if p.status == 'DIJADWALKAN' %}
+                <span class="status-pill" style="background:#fef9c3;color:#854d0e;">Dijadwalkan</span>
+                {% else %}
+                <span class="status-pill" style="background:#dbeafe;color:#1d4ed8;">Berlangsung</span>
+                {% endif %}
+            </td>
+            <td style="text-align:center;">
+                {% if p.hari_lagi == 0 %}
+                <span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">Hari ini</span>
+                {% else %}
+                <span style="font-weight:700;color:{% if p.warna_baris == 'merah' %}#dc2626{% elif p.warna_baris == 'kuning' %}#d97706{% else %}#475569{% endif %};">{{ p.hari_lagi }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:28px;text-align:center;color:#94a3b8;font-size:13px;"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;margin-right:4px;"></span>Tidak ada jadwal audit dalam 14 hari ke depan.</div>
+    {% endif %}
+</div>
+
+<!-- BLOK 2B: SERTIFIKAT PERLU SURVEILEN / RESERTIFIKASI -->
+<div class="jadwal-wrap">
+    <div class="jadwal-header">
+        <div class="jadwal-title"><span class="mdi mdi-timer-sand" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>Sertifikat Perlu Surveilen / Resertifikasi</div>
+        <a href="/masa-berlaku-sertifikat/" style="font-size:12px;color:#1d4ed8;text-decoration:none;">Lihat semua masa berlaku →</a>
+    </div>
+    {% if sertifikat_alerts %}
+    <table class="jadwal-table">
+        <thead>
+            <tr>
+                <th>Perusahaan</th>
+                <th>Jenis</th>
+                <th>Target Tanggal</th>
+                <th>Sisa Waktu</th>
+                <th>H-</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for a in sertifikat_alerts %}
+        <tr class="baris-{{ a.warna }}">
+            <td>
+                <div style="font-weight:600;color:#1e293b;">{{ a.formulir.nama_perusahaan }}</div>
+                <div style="font-size:11px;color:#64748b;">{{ a.formulir.pemohon.get_full_name|default:a.formulir.pemohon.username }}</div>
+            </td>
+            <td>
+                {% if a.tipe == 'Surveilen' %}
+                <span class="status-pill" style="background:#ede9fe;color:#5b21b6;">Surveilen</span>
+                {% else %}
+                <span class="status-pill" style="background:#dbeafe;color:#1d4ed8;">Resertifikasi</span>
+                {% endif %}
+            </td>
+            <td style="white-space:nowrap;font-weight:600;color:{% if a.warna == 'merah' %}#dc2626{% elif a.warna == 'kuning' %}#d97706{% else %}#1e293b{% endif %};">
+                {{ a.tgl_target|date:"j M Y" }}
+            </td>
+            <td style="color:#475569;font-size:11px;">{{ a.sisa_bulan }} bulan lagi</td>
+            <td style="text-align:center;">
+                {% if a.sisa_hari <= 0 %}
+                <span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">Lewat</span>
+                {% else %}
+                <span style="font-weight:700;color:{% if a.warna == 'merah' %}#dc2626{% elif a.warna == 'kuning' %}#d97706{% else %}#475569{% endif %};">{{ a.sisa_hari }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:28px;text-align:center;color:#94a3b8;font-size:13px;"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;margin-right:4px;"></span>Tidak ada sertifikat yang perlu surveilen/resertifikasi dalam waktu dekat.</div>
+    {% endif %}
+</div>
+
+<!-- BLOK 3: BEBAN PER AUDITOR -->
+{% if beban_auditor %}
+<div class="beban-wrap">
+    <div class="jadwal-header">
+        <div class="jadwal-title"><span class="mdi mdi-account-group" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>Beban Penugasan per Auditor (Aktif)</div>
+        <a href="/admin/core/penugasanaudit/" style="font-size:12px;color:#1d4ed8;text-decoration:none;">Lihat semua →</a>
+    </div>
+    <table class="jadwal-table">
+        <thead>
+            <tr>
+                <th>Nama Auditor</th>
+                <th style="text-align:center;">Berlangsung</th>
+                <th style="text-align:center;">Dijadwalkan</th>
+                <th style="text-align:center;">Total Aktif</th>
+                <th>Proporsi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in beban_auditor %}
+        <tr>
+            <td style="font-weight:600;color:#1e293b;">{{ item.auditor.get_full_name|default:item.auditor.username }}</td>
+            <td style="text-align:center;">
+                {% if item.berlangsung %}
+                <span style="background:#dbeafe;color:#1d4ed8;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;">{{ item.berlangsung }}</span>
+                {% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+            <td style="text-align:center;">
+                {% if item.dijadwalkan %}
+                <span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;">{{ item.dijadwalkan }}</span>
+                {% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+            <td style="text-align:center;font-weight:800;font-size:16px;color:#1e3a5f;">{{ item.total_aktif }}</td>
+            <td style="min-width:120px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="beban-bar-wrap">
+                        <div class="beban-bar" style="width:{% widthratio item.total_aktif beban_auditor.0.total_aktif 100 %}%;"></div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+
+
+<!-- SLA TRACKING -->
+<div class="sla-wrap" id="sla-tracking">
+    <div class="sla-header">
+        <div class="sla-title"><span class="mdi mdi-timer" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>SLA Tracking ({{ spm_hari }} Hari Kerja SPM)
+            {% if sla_kritis > 0 %}<span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px;">{{ sla_kritis }} Kritis</span>{% endif %}
+            {% if sla_waspada > 0 %}<span style="background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-left:4px;">{{ sla_waspada }} Waspada</span>{% endif %}
+        </div>
+        <div class="sla-legend">
+            <span><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span> Kritis (≤3 hari / lewat)</span>
+            <span><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span> Waspada (≤7 hari)</span>
+            <span><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;"></span> Aman</span>
+        </div>
+    </div>
+    <form method="get" action="#sla-tracking" style="display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid #f1f5f9;">
+        <input type="text" name="sla_q" value="{{ q_sla }}" placeholder="Cari nama perusahaan atau pemohon…" style="flex:1;max-width:320px;padding:6px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;color:#1e293b;">
+        <button type="submit" style="background:#1d4ed8;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Cari</button>
+        {% if q_sla %}<a href="?#sla-tracking" style="align-self:center;font-size:12px;color:#94a3b8;text-decoration:none;">Reset</a>{% endif %}
+    </form>
+    {% if sla_page %}
+    <table class="sla-table">
+        <thead>
+            <tr>
+                <th>Perusahaan</th>
+                <th>Status Tahap</th>
+                <th>Tgl Pengajuan</th>
+                <th>Hari Berjalan</th>
+                <th style="width:140px;">Progress SPM</th>
+                <th>Sisa Hari</th>
+                <th>Perkiraan Selesai SPM</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in sla_page %}
+        {% with f=item.formulir s=item.sla %}
+        <tr style="{% if s.selesai %}opacity:0.6;{% elif s.warna == 'merah' %}background:#fff5f5;{% elif s.warna == 'kuning' %}background:#fffdf0;{% endif %}">
+            <td>
+                <div style="font-weight:600;color:#1e293b;">{{ f.nama_perusahaan }}</div>
+                <div style="font-size:11px;color:#64748b;">{{ f.nama_pemohon }}</div>
+            </td>
+            <td>
+                {% if f.status == 'DIAJUKAN' %}<span class="status-pill" style="background:#dbeafe;color:#1d4ed8;">Diajukan</span>
+                {% elif f.status == 'DIVERIFIKASI' %}<span class="status-pill" style="background:#fef9c3;color:#854d0e;">Verifikasi</span>
+                {% elif f.status == 'DISETUJUI' %}<span class="status-pill" style="background:#d1fae5;color:#065f46;">Disetujui</span>
+                {% elif f.status == 'PENJADWALAN_AUDIT' %}<span class="status-pill" style="background:#e0f2fe;color:#0369a1;">Penjadwalan</span>
+                {% elif f.status == 'AUDIT' %}<span class="status-pill" style="background:#ede9fe;color:#6d28d9;">Audit</span>
+                {% elif f.status == 'TINDAKAN_PERBAIKAN' %}<span class="status-pill" style="background:#ffedd5;color:#c2410c;">Tindakan Perbaikan</span>
+                {% elif f.status == 'EVALUASI' %}<span class="status-pill" style="background:#e0e7ff;color:#4338ca;">Evaluasi</span>
+                {% elif f.status == 'TERBIT' %}<span class="status-pill" style="background:#ccfbf1;color:#0f766e;"><span class="mdi mdi-check-circle" style="vertical-align:middle;"></span> Terbit</span>
+                {% else %}<span class="status-pill" style="background:#f1f5f9;color:#64748b;">{{ f.get_status_display }}</span>{% endif %}
+            </td>
+            <td style="color:#64748b;white-space:nowrap;">{{ f.dibuat_pada|date:"j M Y" }}</td>
+            <td style="text-align:center;font-weight:700;color:{% if s.selesai %}#64748b{% elif s.warna == 'merah' %}#dc2626{% elif s.warna == 'kuning' %}#d97706{% else %}#059669{% endif %};">
+                {{ s.hari_berjalan }}
+            </td>
+            <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <div class="sla-bar-wrap" style="flex:1;">
+                        <div class="sla-bar sla-{{ s.warna }}" style="width:{{ s.persen }}%;"></div>
+                    </div>
+                    <span style="font-size:10px;color:#94a3b8;width:28px;text-align:right;">{{ s.persen }}%</span>
+                </div>
+            </td>
+            <td style="text-align:center;">
+                {% if s.selesai %}
+                    {% if s.terlambat_spm %}
+                    <span class="sla-pill sla-pill-merah">Lewat SPM</span>
+                    {% else %}
+                    <span class="sla-pill sla-pill-hijau">Selesai <span class="mdi mdi-check" style="vertical-align:middle;"></span></span>
+                    {% endif %}
+                {% elif s.jeda_aktif %}
+                <span class="sla-pill" style="background:#dbeafe;color:#1d4ed8;"><span class="mdi mdi-pause" style="vertical-align:middle;"></span> Dijeda</span>
+                {% elif s.sisa < 0 %}
+                <span class="sla-pill sla-pill-merah">Lewat {{ s.sisa|stringformat:"d"|slice:"1:" }} hari</span>
+                {% else %}
+                <span class="sla-pill sla-pill-{{ s.warna }}">{{ s.sisa }} hari</span>
+                {% endif %}
+            </td>
+            <td style="text-align:center;font-size:12px;">
+                {% if s.tgl_deadline %}
+                <span style="font-weight:600;color:{% if s.terlambat_spm %}#dc2626{% elif s.warna == 'kuning' %}#d97706{% else %}#1e293b{% endif %};">
+                    {{ s.tgl_deadline|date:"j M Y" }}
+                </span>
+                {% if s.terlambat_spm %}<div style="font-size:10px;font-weight:700;color:#dc2626;"><span class="mdi mdi-alert" style="vertical-align:middle;"></span> Terlewat</div>{% endif %}
+                {% else %}—{% endif %}
+            </td>
+            <td>
+                <a href="/admin/core/formulirpermohonan/{{ f.pk }}/change/" style="background:#f1f5f9;color:#475569;padding:3px 10px;border-radius:6px;font-size:11px;text-decoration:none;border:1px solid #e2e8f0;">Detail</a>
+            </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if sla_page.paginator.num_pages > 1 %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e2e8f0;">
+        <span style="font-size:12px;color:#94a3b8;">Halaman {{ sla_page.number }} dari {{ sla_page.paginator.num_pages }} ({{ sla_page.paginator.count }} total)</span>
+        <div style="display:flex;gap:6px;">
+            {% if sla_page.has_previous %}
+            <a href="?sla_page={{ sla_page.previous_page_number }}{% if q_sla %}&sla_q={{ q_sla|urlencode }}{% endif %}#sla-tracking" style="background:#f1f5f9;color:#475569;padding:4px 12px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">&larr; Sebelumnya</a>
+            {% else %}
+            <span style="background:#f8fafc;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;border:1px solid #f1f5f9;">&larr; Sebelumnya</span>
+            {% endif %}
+            {% if sla_page.has_next %}
+            <a href="?sla_page={{ sla_page.next_page_number }}{% if q_sla %}&sla_q={{ q_sla|urlencode }}{% endif %}#sla-tracking" style="background:#f1f5f9;color:#475569;padding:4px 12px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">Selanjutnya &rarr;</a>
+            {% else %}
+            <span style="background:#f8fafc;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;border:1px solid #f1f5f9;">Selanjutnya &rarr;</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="sla-empty"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;margin-right:4px;"></span>Tidak ada permohonan aktif saat ini.</div>
+    {% endif %}
+</div>
+
+<!-- TABEL TERBARU -->
+<div class="db-table-wrap" id="permohonan-terbaru">
+    <div class="db-table-header">
+        <div class="db-table-title"><span class="mdi mdi-clock-outline" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>Permohonan Terbaru
+            <span style="font-weight:400;color:#94a3b8;font-size:12px;margin-left:4px;">({{ terbaru.paginator.count }} total)</span>
+        </div>
+        <a href="/admin/core/formulirpermohonan/" style="font-size:12px;color:#1d4ed8;text-decoration:none;">Lihat semua →</a>
+    </div>
+    <form method="get" action="#permohonan-terbaru" style="display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid #f1f5f9;">
+        <input type="text" name="q" value="{{ q_terbaru }}" placeholder="Cari nama perusahaan atau pemohon…" style="flex:1;max-width:320px;padding:6px 12px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;color:#1e293b;">
+        <button type="submit" style="background:#1d4ed8;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Cari</button>
+        {% if q_terbaru %}<a href="?#permohonan-terbaru" style="align-self:center;font-size:12px;color:#94a3b8;text-decoration:none;">Reset</a>{% endif %}
+    </form>
+    <table class="db-table">
+        <thead>
+            <tr>
+                <th>Perusahaan</th>
+                <th>Pemohon</th>
+                <th>Status</th>
+                <th>Jenis Industri</th>
+                <th>Tanggal</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for f in terbaru %}
+        <tr>
+            <td style="font-weight:600;">{{ f.nama_perusahaan }}</td>
+            <td style="color:#64748b;">{{ f.nama_pemohon }}</td>
+            <td>
+                {% if f.status == 'DIAJUKAN' %}<span class="status-pill" style="background:#dbeafe;color:#1d4ed8;">Diajukan</span>
+                {% elif f.status == 'DIVERIFIKASI' %}<span class="status-pill" style="background:#fef9c3;color:#854d0e;">Verifikasi</span>
+                {% elif f.status == 'DISETUJUI' %}<span class="status-pill" style="background:#d1fae5;color:#065f46;">Disetujui</span>
+                {% elif f.status == 'PENJADWALAN_AUDIT' %}<span class="status-pill" style="background:#e0f2fe;color:#0369a1;">Penjadwalan</span>
+                {% elif f.status == 'AUDIT' %}<span class="status-pill" style="background:#ede9fe;color:#6d28d9;">Audit</span>
+                {% elif f.status == 'TINDAKAN_PERBAIKAN' %}<span class="status-pill" style="background:#ffedd5;color:#c2410c;">Tindakan Perbaikan</span>
+                {% elif f.status == 'EVALUASI' %}<span class="status-pill" style="background:#e0e7ff;color:#4338ca;">Evaluasi</span>
+                {% elif f.status == 'TERBIT' %}<span class="status-pill" style="background:#ccfbf1;color:#0f766e;">Terbit</span>
+                {% elif f.status == 'DITOLAK' %}<span class="status-pill" style="background:#fee2e2;color:#991b1b;">Ditolak</span>
+                {% else %}<span class="status-pill" style="background:#f1f5f9;color:#64748b;">{{ f.get_status_display }}</span>{% endif %}
+            </td>
+            <td style="color:#475569;">{{ f.get_jenis_industri_display }}</td>
+            <td style="color:#94a3b8;white-space:nowrap;">{{ f.dibuat_pada|date:"j M Y" }}</td>
+            <td>
+                <a href="/admin/core/formulirpermohonan/{{ f.pk }}/change/" style="background:#f1f5f9;color:#475569;padding:3px 10px;border-radius:6px;font-size:11px;text-decoration:none;border:1px solid #e2e8f0;">Detail</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if terbaru.paginator.num_pages > 1 %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e2e8f0;">
+        <span style="font-size:12px;color:#94a3b8;">Halaman {{ terbaru.number }} dari {{ terbaru.paginator.num_pages }}</span>
+        <div style="display:flex;gap:6px;">
+            {% if terbaru.has_previous %}
+            <a href="?page={{ terbaru.previous_page_number }}{% if q_terbaru %}&q={{ q_terbaru|urlencode }}{% endif %}#permohonan-terbaru" style="background:#f1f5f9;color:#475569;padding:4px 12px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">&larr; Sebelumnya</a>
+            {% else %}
+            <span style="background:#f8fafc;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;border:1px solid #f1f5f9;">&larr; Sebelumnya</span>
+            {% endif %}
+            {% if terbaru.has_next %}
+            <a href="?page={{ terbaru.next_page_number }}{% if q_terbaru %}&q={{ q_terbaru|urlencode }}{% endif %}#permohonan-terbaru" style="background:#f1f5f9;color:#475569;padding:4px 12px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">Selanjutnya &rarr;</a>
+            {% else %}
+            <span style="background:#f8fafc;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;border:1px solid #f1f5f9;">Selanjutnya &rarr;</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- AKTIVITAS TERBARU -->
+<div class="db-table-wrap" style="margin-top:24px;">
+    <div class="db-table-header">
+        <div class="db-table-title"><span class="mdi mdi-bell-outline" style="vertical-align:middle;margin-right:6px;font-size:16px;"></span>Monitoring Waktu Sertifikasi</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;">
+
+        <div style="padding:16px;border-right:1px solid #f1f5f9;">
+            <div style="font-size:12px;font-weight:700;color:#0e7490;margin-bottom:10px;">
+                <span class="mdi mdi-certificate-outline" style="vertical-align:middle;margin-right:4px;"></span>Sertifikat Terbit
+            </div>
+            {% for a in aktivitas_terbit %}
+            <a href="{{ a.link }}" style="display:block;text-decoration:none;padding:7px 0;{% if not forloop.last %}border-bottom:1px solid #f8fafc;{% endif %}">
+                <div style="font-size:12px;font-weight:600;color:#1e293b;">{{ a.perusahaan }}</div>
+                <div style="display:flex;justify-content:space-between;margin-top:2px;">
+                    <span style="font-size:11px;color:#94a3b8;">{{ a.sub }}</span>
+                    <span style="font-size:11px;color:#0e7490;font-weight:600;">{{ a.waktu_label }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <div style="font-size:12px;color:#cbd5e1;">Belum ada sertifikat terbit.</div>
+            {% endfor %}
+        </div>
+
+        <div style="padding:16px;border-right:1px solid #f1f5f9;">
+            <div style="font-size:12px;font-weight:700;color:#c2410c;margin-bottom:10px;">
+                <span class="mdi mdi-calendar-alert-outline" style="vertical-align:middle;margin-right:4px;"></span>Perlu Surveilen / Resertifikasi
+            </div>
+            {% for a in aktivitas_alert %}
+            <a href="{{ a.link }}" style="display:block;text-decoration:none;padding:7px 0;{% if not forloop.last %}border-bottom:1px solid #f8fafc;{% endif %}">
+                <div style="font-size:12px;font-weight:600;color:#1e293b;">{{ a.perusahaan }}</div>
+                <div style="display:flex;justify-content:space-between;margin-top:2px;">
+                    <span style="font-size:11px;color:#94a3b8;">{{ a.sub }}</span>
+                    <span style="font-size:11px;font-weight:600;color:{% if a.warna == 'merah' %}#dc2626{% else %}#d97706{% endif %};">{{ a.waktu_label }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <div style="font-size:12px;color:#cbd5e1;">Tidak ada yang perlu ditindaklanjuti.</div>
+            {% endfor %}
+        </div>
+
+        <div style="padding:16px;">
+            <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:10px;">
+                <span class="mdi mdi-file-plus-outline" style="vertical-align:middle;margin-right:4px;"></span>Permohonan Baru Masuk
+            </div>
+            {% for a in aktivitas_baru %}
+            <a href="{{ a.link }}" style="display:block;text-decoration:none;padding:7px 0;{% if not forloop.last %}border-bottom:1px solid #f8fafc;{% endif %}">
+                <div style="font-size:12px;font-weight:600;color:#1e293b;">{{ a.perusahaan }}</div>
+                <div style="display:flex;justify-content:space-between;margin-top:2px;">
+                    <span style="font-size:11px;color:#94a3b8;">{{ a.sub }}</span>
+                    <span style="font-size:11px;color:#1d4ed8;font-weight:600;">{{ a.waktu_label }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <div style="font-size:12px;color:#cbd5e1;">Belum ada permohonan.</div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+</div>
+<script>
+Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#64748b';
+
+new Chart(document.getElementById('chartStatus'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Diajukan','Verifikasi','Disetujui','Penjadwalan','Audit','Tindakan Perbaikan','Evaluasi','Terbit','Ditolak'],
+    datasets: [{
+      data: [{{ stats.diajukan }},{{ stats.diverifikasi }},{{ stats.disetujui }},{{ stats.penjadwalan_audit }},{{ stats.audit }},{{ stats.tindakan_perbaikan }},{{ stats.evaluasi }},{{ stats.terbit }},{{ stats.ditolak }}],
+      backgroundColor: ['#1d4ed8','#d97706','#059669','#0284c7','#7c3aed','#ea580c','#4f46e5','#0e7490','#dc2626'],
+      borderWidth: 2, borderColor: '#fff', hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '70%', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } } }
+  }
+});
+
+new Chart(document.getElementById('chartTren'), {
+  type: 'line',
+  data: {
+    labels: {{ chart_tren.labels|safe }},
+    datasets: [{
+      label: 'Permohonan Masuk',
+      data: {{ chart_tren.data|safe }},
+      borderColor: 'rgba(29,78,216,1)',
+      backgroundColor: 'rgba(29,78,216,.12)',
+      fill: true, tension: 0.35,
+      pointRadius: 4, pointHoverRadius: 6,
+      pointBackgroundColor: '#fff', pointBorderColor: 'rgba(29,78,216,1)', pointBorderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+      x: {
+        grid: { display: false },
+        ticks: { maxRotation: 0, minRotation: 0, autoSkip: true, autoSkipPadding: 12, font: { size: 11 } }
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartJenis'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ chart_jenis.labels|safe }},
+    datasets: [{
+      label: 'Permohonan',
+      data: {{ chart_jenis.data|safe }},
+      backgroundColor: ['#3b82f6','#f59e0b','#22c55e','#8b5cf6','#14b8a6','#ef4444'],
+      borderWidth: 2, borderColor: '#fff', hoverOffset: 6
+    }]
+  },
+  options: {
+    cutout: '65%',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } } }
+  }
+});
+</script>
+{% endblock %}

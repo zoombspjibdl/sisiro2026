@@ -1,0 +1,79 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Evaluasi Audit{% endblock %}
+{% block extrahead %}
+<style>
+.ev-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+.ev-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.ev-table th { background: #1e3a5f; color: #fff; padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.ev-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; vertical-align: middle; }
+.ev-table tbody tr:hover { background: #f8fafc; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-pending { background: #f1f5f9; color: #64748b; }
+.badge-terbitkan { background: #d1fae5; color: #065f46; }
+.badge-audit_ulang { background: #fee2e2; color: #991b1b; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="ev-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div>
+            <h2 style="font-size:18px;font-weight:700;color:#1e293b;margin:0;">Evaluasi Audit</h2>
+            <p style="font-size:13px;color:#64748b;margin-top:4px;">Review hasil proses sertifikasi dari pengajuan hingga penutupan temuan</p>
+        </div>
+    </div>
+
+    {% if formulir_list %}
+    <table class="ev-table">
+        <thead>
+            <tr>
+                <th>Perusahaan</th>
+                <th>Status Permohonan</th>
+                <th>Tanggal Ajuan</th>
+                <th>Rekomendasi</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for f in formulir_list %}
+        <tr>
+            <td>
+                <div style="font-weight:600;">{{ f.nama_perusahaan }}</div>
+                <div style="font-size:11px;color:#64748b;">{{ f.nama_pemohon }}</div>
+            </td>
+            <td>
+                <span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;">
+                    {{ f.get_status_display }}
+                </span>
+            </td>
+            <td style="color:#64748b;font-size:12px;">{{ f.dibuat_pada|date:"j F Y" }}</td>
+            <td>
+                {% if f.evaluasi_audit %}
+                    {% if f.evaluasi_audit.rekomendasi == 'TERBITKAN' %}
+                    <span class="badge badge-terbitkan"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span> Terbitkan Sertifikat</span>
+                    {% elif f.evaluasi_audit.rekomendasi == 'AUDIT_ULANG' %}
+                    <span class="badge badge-audit_ulang"><span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Audit Ulang</span>
+                    {% else %}
+                    <span class="badge badge-pending"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span> Menunggu</span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-pending"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span> Belum Dievaluasi</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="/evaluasi/{{ f.pk }}/"
+                   style="background:#1e3a5f;color:#fff;padding:5px 14px;border-radius:6px;font-size:12px;text-decoration:none;font-weight:600;white-space:nowrap;">
+                    <span class="mdi mdi-chart-bar" style="vertical-align:middle;"></span> Buka Evaluasi
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:48px;color:#94a3b8;">
+        <div style="font-size:36px;margin-bottom:12px;"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span></div>
+        <p>Belum ada permohonan yang siap dievaluasi.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

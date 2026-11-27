@@ -1,0 +1,182 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrahead %}
+<style>
+.la-wrap { max-width: 980px; margin: 0 auto; padding: 20px 24px; }
+.la-header { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+.la-header-title { font-size: 16px; font-weight: 700; }
+.la-header-sub { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+.la-msg { border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; font-weight: 600; border: 1px solid; background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.la-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.la-card-header { padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #1e3a5f; }
+.la-card-body { padding: 20px 22px; }
+.readonly-info { font-size: 12.5px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 11px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+.form-group label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+.form-group textarea, .form-group input[type=text] {
+  border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 9px 11px; font-size: 13px; color: #1e293b; background: #fff; outline: none; font-family: inherit; width: 100%; box-sizing: border-box; resize: vertical;
+}
+.form-row { display: flex; gap: 16px; }
+.form-row .form-group { flex: 1; }
+.radio-inline { display: flex; gap: 18px; align-items: center; font-size: 13px; color: #334155; }
+.radio-inline label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; text-transform: none; color: #334155; letter-spacing: normal; }
+.btn-save { background: #1e3a5f; color: #fff; border: none; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-approve { background: #166534; color: #fff; border: none; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.readonly-box p { font-size: 12.5px; color: #475569; margin-bottom: 8px; line-height: 1.5; }
+.approve-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 16px 18px; font-size: 13px; color: #166534; }
+.la-links { margin-top: 4px; margin-bottom: 24px; }
+.la-links a { font-size: 13px; text-decoration: none; }
+.cl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cl-table th, .cl-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: middle; }
+.cl-table th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 11px; text-transform: uppercase; }
+.cl-table input[type=text] { border: 1px solid #e2e8f0; border-radius: 5px; padding: 5px 7px; font-size: 12.5px; width: 100%; box-sizing: border-box; }
+.wajib-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+.wajib-yes { background: #fee2e2; color: #991b1b; }
+.wajib-no { background: #f1f5f9; color: #94a3b8; }
+.radio-mtm { display: flex; gap: 10px; white-space: nowrap; }
+.radio-mtm label { display: flex; align-items: center; gap: 3px; font-size: 12px; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="la-wrap">
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="la-msg">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="la-card">
+        <div class="la-card-header"><span class="mdi mdi-information-outline" style="vertical-align:middle;"></span> Informasi Umum</div>
+        <div class="la-card-body">
+            <div class="readonly-info">
+                <strong>Nama Perusahaan:</strong> {{ penugasan.formulir.nama_perusahaan }}<br>
+                <strong>Alamat Kantor:</strong> {{ penugasan.formulir.alamat_kantor|default:"-" }}<br>
+                <strong>Alamat Pabrik:</strong> {{ penugasan.formulir.alamat_pabrik|default:"-" }}<br>
+                <strong>Sistem Manajemen:</strong> {% for label in penugasan.formulir.get_jenis_standar_list_display %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if boleh_edit_isi %}
+    <form method="post">
+        {% csrf_token %}
+
+        {% for bagian, items in bagian_map.items %}
+        <div class="la-card">
+            <div class="la-card-header">{{ bagian }}</div>
+            <div class="la-card-body" style="padding:0;">
+                <table class="cl-table">
+                    <thead><tr><th>Persyaratan</th><th style="width:70px;text-align:center;">Wajib</th><th style="width:150px;">Status Pemeriksaan</th><th style="width:28%;">Keterangan</th></tr></thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.nama_persyaratan }}</td>
+                            <td style="text-align:center;">
+                                {% if item.wajib %}<span class="wajib-badge wajib-yes">Wajib</span>{% else %}<span class="wajib-badge wajib-no">Opsional</span>{% endif %}
+                            </td>
+                            <td>
+                                <div class="radio-mtm">
+                                    <label><input type="radio" name="status_{{ item.pk }}" value="M" {% if item.status_pemeriksaan == "M" %}checked{% endif %}> M</label>
+                                    <label><input type="radio" name="status_{{ item.pk }}" value="TM" {% if item.status_pemeriksaan == "TM" %}checked{% endif %}> TM</label>
+                                    <label><input type="radio" name="status_{{ item.pk }}" value="" {% if not item.status_pemeriksaan %}checked{% endif %}> -</label>
+                                </div>
+                            </td>
+                            <td><input type="text" name="keterangan_{{ item.pk }}" value="{{ item.keterangan }}"></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="la-card">
+            <div class="la-card-header">Kesimpulan</div>
+            <div class="la-card-body">
+                <div class="form-group">
+                    <label>Kesimpulan</label>
+                    <div class="radio-inline">
+                        <label><input type="radio" name="kesimpulan" value="MEMENUHI" {% if laporan.kesimpulan == "MEMENUHI" %}checked{% endif %}> Memenuhi</label>
+                        <label><input type="radio" name="kesimpulan" value="TIDAK_MEMENUHI" {% if laporan.kesimpulan == "TIDAK_MEMENUHI" %}checked{% endif %}> Tidak Memenuhi</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Catatan</label>
+                    <textarea name="catatan" rows="2">{{ laporan.catatan }}</textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama Kepala (Disetujui Oleh)</label>
+                        <input type="text" name="nama_kepala" value="{{ laporan.nama_kepala }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Paraf Kepala</label>
+                        <input type="date" name="tanggal_kepala" value="{{ laporan.tanggal_kepala|date:'Y-m-d' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-save"><span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan Laporan</button>
+    </form>
+    {% else %}
+    {% for bagian, items in bagian_map.items %}
+    <div class="la-card">
+        <div class="la-card-header">{{ bagian }}</div>
+        <div class="la-card-body" style="padding:0;">
+            <table class="cl-table">
+                <thead><tr><th>Persyaratan</th><th style="width:70px;text-align:center;">Wajib</th><th style="width:100px;">Status</th><th style="width:28%;">Keterangan</th></tr></thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.nama_persyaratan }}</td>
+                        <td style="text-align:center;">{% if item.wajib %}<span class="wajib-badge wajib-yes">Wajib</span>{% else %}<span class="wajib-badge wajib-no">Opsional</span>{% endif %}</td>
+                        <td>{{ item.get_status_pemeriksaan_display|default:"-" }}</td>
+                        <td>{{ item.keterangan|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+    <div class="la-card">
+        <div class="la-card-header">Kesimpulan</div>
+        <div class="la-card-body readonly-box">
+            <p><strong>Kesimpulan:</strong> {{ laporan.get_kesimpulan_display|default:"Belum diisi" }}</p>
+            <p><strong>Catatan:</strong> {{ laporan.catatan|default:"-" }}</p>
+            <p><strong>Nama Kepala:</strong> {{ laporan.nama_kepala|default:"-" }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_mo %}
+    <div class="la-card">
+        <div class="la-card-header"><span class="mdi mdi-check-decagram-outline" style="vertical-align:middle;"></span> Persetujuan Manajer Operasional</div>
+        <div class="la-card-body">
+            {% if laporan.disetujui_oleh %}
+            <div class="approve-box">
+                <span class="mdi mdi-check-circle" style="vertical-align:middle;"></span>
+                Disetujui oleh <strong>{{ laporan.disetujui_oleh.get_full_name|default:laporan.disetujui_oleh.username }}</strong>
+                pada {{ laporan.tanggal_disetujui|date:"d F Y" }}
+            </div>
+            {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="aksi" value="setujui">
+                <button type="submit" class="btn-approve"><span class="mdi mdi-check" style="vertical-align:middle;"></span> Setujui Laporan Ini</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="la-links">
+        <a href="/penugasan/{{ penugasan.pk }}/audit-kecukupan/cetak/" style="color:#1e3a5f;font-weight:600;"><span class="mdi mdi-printer" style="vertical-align:middle;"></span> Lihat / Cetak Laporan</a>
+        <a href="/penugasan/{{ penugasan.pk }}/detail/" style="margin-left:16px;color:#64748b;">← Kembali ke Detail Penugasan</a>
+    </div>
+</div>
+{% endblock %}

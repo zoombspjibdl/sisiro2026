@@ -1,0 +1,599 @@
+{% extends "admin/base_site.html" %}
+{% load core_filters %}
+{% block title %}Checklist Audit{% endblock %}
+{% block extrahead %}
+<style>
+:root {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --conform: #16a34a;
+    --conform-bg: #f0fdf4;
+    --minor: #ca8a04;
+    --minor-bg: #fefce8;
+    --major: #dc2626;
+    --major-bg: #fff1f2;
+    --obs: #7c3aed;
+    --obs-bg: #faf5ff;
+    --na: #64748b;
+    --na-bg: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --header-bg: #1e3a5f;
+}
+
+/* Reset scroll */
+html, body { overflow-x: hidden; }
+#checklist-wrap { padding: 16px 20px; max-width: 100%; }
+
+/* HEADER — lebih soft */
+.cl-header {
+    background: var(--header-bg);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border: 1px solid #1a3354;
+}
+.cl-header-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.cl-logo {
+    background: #fff; border-radius: 6px; padding: 4px 9px;
+    font-weight: 900; font-size: 15px; flex-shrink: 0;
+    color: #1e3a5f;
+}
+.cl-logo span { color: #dc2626; }
+.cl-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+.cl-subtitle { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+.cl-header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* Identity fields */
+.cl-identity { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-field { min-width: 160px; flex: 1; }
+.cl-field label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: rgba(255,255,255,0.55); display: block; margin-bottom: 3px;
+}
+.cl-field input {
+    width: 100%; box-sizing: border-box;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px; padding: 5px 8px;
+    color: #fff; font-size: 11px; outline: none;
+    transition: border-color 0.15s;
+}
+.cl-field input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.12); }
+.cl-field input::placeholder { color: rgba(255,255,255,0.3); }
+
+/* Progress bar */
+.cl-progress {
+    background: rgba(0,0,0,0.15); border-radius: 6px;
+    padding: 10px 14px; margin-top: 12px;
+}
+.cl-progress-stats {
+    display: flex; gap: 16px; font-size: 11px; margin-bottom: 6px;
+    color: rgba(255,255,255,0.8); flex-wrap: wrap;
+}
+.cl-progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; }
+.cl-progress-fill { height: 100%; background: #4ade80; border-radius: 2px; transition: width 0.3s; }
+
+/* SUMMARY — compact inline */
+.cl-summary {
+    display: flex; gap: 8px; margin-bottom: 12px;
+}
+.cl-stat-card {
+    flex: 1; background: var(--white); border-radius: 8px;
+    padding: 10px 12px; text-align: center;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.cl-stat-card.conform { border-top-color: var(--conform); }
+.cl-stat-card.minor   { border-top-color: var(--minor); }
+.cl-stat-card.major   { border-top-color: var(--major); }
+.cl-stat-card.obs     { border-top-color: var(--obs); }
+.cl-stat-card.na      { border-top-color: var(--na); }
+.cl-stat-num { font-size: 22px; font-weight: 800; line-height: 1; }
+.cl-stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* SIDEBAR NAV */
+.cl-layout { display: flex; gap: 12px; align-items: flex-start; }
+.cl-sidebar {
+    width: 200px; flex-shrink: 0;
+    background: #fff; border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden; position: sticky; top: 16px;
+}
+.cl-sidebar-header {
+    padding: 10px 14px; background: #1e3a5f;
+    font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7);
+    text-transform: uppercase; letter-spacing: 0.6px;
+}
+.cl-nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 14px; font-size: 11px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer; border: none;
+    background: transparent; width: 100%; text-align: left;
+    border-bottom: 1px solid #f1f5f9; transition: all 0.12s;
+    gap: 6px;
+}
+.cl-nav-item:last-child { border-bottom: none; }
+.cl-nav-item:hover { background: #f8fafc; color: var(--text); }
+.cl-nav-item.active {
+    background: var(--primary-light); color: var(--primary);
+    font-weight: 700; border-left: 3px solid var(--primary);
+}
+.cl-nav-item .nav-num {
+    font-size: 9px; font-weight: 700; color: #94a3b8;
+    background: #f1f5f9; border-radius: 4px; padding: 1px 5px;
+    flex-shrink: 0;
+}
+.cl-nav-item.active .nav-num { background: #dbeafe; color: var(--primary); }
+.cl-nav-badge { font-size: 9px; padding: 1px 5px; border-radius: 8px; font-weight: 700; flex-shrink: 0; }
+.nav-badge-major { background: #fee2e2; color: var(--major); }
+.nav-badge-minor { background: #fef9c3; color: var(--minor); }
+
+.cl-content { flex: 1; min-width: 0; }
+
+/* TABLE */
+.cl-table-wrap {
+    background: var(--white); border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+.cl-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+.cl-table thead tr { background: #f1f5f9; }
+.cl-table th {
+    padding: 9px 10px; text-align: left; font-size: 10px;
+    font-weight: 700; color: var(--text-muted); letter-spacing: 0.4px;
+    border-bottom: 2px solid var(--border); border-right: 1px solid var(--border);
+    text-transform: uppercase;
+}
+.cl-table td {
+    padding: 9px 10px; border-bottom: 1px solid #f1f5f9;
+    border-right: 1px solid #f8fafc; vertical-align: top;
+}
+.cl-table tbody tr:hover { background: #fafbfc; }
+.cl-table tbody tr.has-major { border-left: 3px solid var(--major); background: #fff8f8; }
+.cl-table tbody tr.has-minor { border-left: 3px solid var(--minor); background: #fffdf0; }
+.cl-table tbody tr.has-obs   { border-left: 3px solid var(--obs); background: #fdf8ff; }
+
+/* Column widths */
+.col-klausul  { width: 150px; }
+.col-kriteria { width: auto; }
+.col-sample   { width: 60px; }
+.col-metode   { width: 110px; }
+.col-temuan   { width: 200px; }
+.col-hasil    { width: 80px; }
+
+/* INPUTS */
+.cl-input {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 7px; font-size: 11px; width: 100%;
+    box-sizing: border-box; outline: none; font-family: inherit;
+    background: #fff; color: var(--text);
+}
+.cl-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.08); }
+.cl-select {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 6px; font-size: 11px; width: 100%;
+    outline: none; cursor: pointer; background: #fff; color: var(--text);
+}
+.cl-select:focus { border-color: var(--primary); }
+.cl-textarea {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 7px; font-size: 11px; width: 100%;
+    box-sizing: border-box; resize: vertical; min-height: 56px;
+    outline: none; font-family: inherit; line-height: 1.5;
+    background: #fff; color: var(--text);
+}
+.cl-textarea:focus { border-color: var(--primary); }
+.cl-textarea.required-empty { border-color: var(--major); }
+
+/* HASIL BUTTONS */
+.hasil-btns { display: flex; flex-direction: column; gap: 3px; }
+.hasil-btn {
+    padding: 4px 0; width: 68px; border: 1.5px solid var(--border);
+    border-radius: 4px; font-size: 10px; font-weight: 700;
+    cursor: pointer; background: #fff; color: #94a3b8;
+    transition: all 0.1s; text-align: center;
+}
+.hasil-btn:hover { border-color: #94a3b8; color: var(--text); }
+.hasil-btn.active-CONFORM   { background: var(--conform-bg); border-color: var(--conform); color: var(--conform); }
+.hasil-btn.active-MINOR     { background: var(--minor-bg); border-color: var(--minor); color: var(--minor); }
+.hasil-btn.active-MAJOR     { background: var(--major-bg); border-color: var(--major); color: var(--major); }
+.hasil-btn.active-OBSERVASI { background: var(--obs-bg); border-color: var(--obs); color: var(--obs); }
+.hasil-btn.active-NA        { background: var(--na-bg); border-color: var(--na); color: var(--na); }
+
+/* PANDUAN */
+.panduan-toggle {
+    background: none; border: none; cursor: pointer;
+    font-size: 10px; color: var(--primary); padding: 0;
+    font-style: italic; margin-top: 3px; display: block;
+}
+.panduan-box {
+    margin-top: 4px; background: var(--primary-light);
+    border-left: 2px solid var(--primary); border-radius: 4px;
+    padding: 5px 8px; font-size: 10px; color: #1e40af;
+    line-height: 1.5; display: none;
+}
+.panduan-box.open { display: block; }
+
+/* CATATAN (dipisah dari kriteria utama) */
+.catatan-toggle {
+    background: none; border: none; cursor: pointer;
+    font-size: 10px; color: #92610a; padding: 0;
+    font-style: italic; margin-top: 3px; display: block;
+}
+.catatan-box {
+    margin-top: 4px; background: #fef7e6;
+    border-left: 2px solid #d99a1f; border-radius: 4px;
+    padding: 5px 8px; font-size: 10px; color: #7a5209;
+    line-height: 1.5; display: none;
+}
+.catatan-box.open { display: block; }
+
+/* KRITERIA: baris & daftar berhuruf/angka */
+.kriteria-body { font-size: 12px; color: #1e293b; line-height: 1.6; }
+.kriteria-line { margin-bottom: 2px; }
+.kriteria-list { margin: 2px 0 2px 16px; padding: 0; }
+.kriteria-list li { margin-bottom: 2px; }
+
+/* BUTTONS */
+.cl-btn {
+    padding: 7px 16px; border: none; border-radius: 7px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.15s; line-height: 1;
+}
+.cl-btn-primary   { background: var(--primary); color: #fff; }
+.cl-btn-primary:hover { background: #1d4ed8; }
+.cl-btn-success   { background: #16a34a; color: #fff; }
+.cl-btn-success:hover { background: #15803d; }
+.cl-btn-secondary { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.2); }
+.cl-btn-secondary:hover { background: rgba(255,255,255,0.2); }
+.cl-btn-print     { background: #7c3aed; color: #fff; }
+.cl-btn-print:hover { background: #6d28d9; }
+.cl-btn-nav       { background: var(--white); color: var(--text); border: 1.5px solid var(--border); }
+.cl-btn-nav:hover { background: #f1f5f9; }
+.cl-btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* SAVE STATUS */
+#save-status { font-size: 11px; color: rgba(255,255,255,0.5); }
+#save-status.saved  { color: #4ade80; }
+#save-status.saving { color: #fbbf24; }
+
+/* ACTIONS BAR */
+.cl-actions {
+    display: flex; gap: 8px; justify-content: space-between;
+    align-items: center; margin-top: 12px; padding: 10px 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="checklist-wrap">
+
+<!-- STATS CARDS -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+    <div style="background:#fff;border-radius:8px;padding:10px 12px;text-align:center;border:1px solid #e2e8f0;border-top:3px solid #94a3b8;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px;">Progress</div>
+        <div style="font-size:18px;font-weight:800;color:#1e293b;line-height:1;"><span id="prog-filled">0</span><span style="font-size:11px;font-weight:400;color:#94a3b8;">/{{ stats.total }}</span></div>
+    </div>
+    <div style="background:#fff;border-radius:8px;padding:10px 12px;text-align:center;border:1px solid #e2e8f0;border-top:3px solid #ca8a04;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px;"><span class="mdi mdi-alert" style="vertical-align:middle;color:#f59e0b;"></span> Minor</div>
+        <div style="font-size:22px;font-weight:800;color:#ca8a04;line-height:1;" id="prog-minor">{{ stats.minor }}</div>
+    </div>
+    <div style="background:#fff;border-radius:8px;padding:10px 12px;text-align:center;border:1px solid #e2e8f0;border-top:3px solid #dc2626;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px;"><span class="mdi mdi-close" style="vertical-align:middle;"></span> Major</div>
+        <div style="font-size:22px;font-weight:800;color:#dc2626;line-height:1;" id="prog-major">{{ stats.major }}</div>
+    </div>
+    <div style="background:#fff;border-radius:8px;padding:10px 12px;text-align:center;border:1px solid #e2e8f0;border-top:3px solid #7c3aed;">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px;">● Observasi</div>
+        <div style="font-size:22px;font-weight:800;color:#7c3aed;line-height:1;" id="prog-obs">{{ stats.observasi }}</div>
+    </div>
+</div>
+<span id="save-status" style="display:none;"></span>
+
+<!-- LAYOUT: SIDEBAR + CONTENT -->
+<div class="cl-layout">
+
+<!-- SIDEBAR NAVIGASI -->
+<div class="cl-sidebar">
+    <div class="cl-sidebar-header">{% if is_haccp %}Prinsip HACCP{% elif is_iso22000 %}Klausul ISO 22000{% else %}Klausul ISO 9001{% endif %}</div>
+    {% for bagian in bagian_list %}
+    <button class="cl-nav-item {% if forloop.first %}active{% endif %}"
+        onclick="switchTab({{ forloop.counter0 }}, this)"
+        data-idx="{{ forloop.counter0 }}">
+        <span class="nav-num">{{ forloop.counter }}</span>
+        <span style="flex:1;line-height:1.3;">{{ bagian }}</span>
+        <span class="cl-nav-badge" id="tab-badge-{{ forloop.counter0 }}"></span>
+    </button>
+    {% endfor %}
+</div>
+
+<!-- CONTENT AREA -->
+<div class="cl-content">
+
+<!-- TABLE PANELS -->
+{% for bagian, items in bagian_map.items %}
+<div class="cl-table-wrap" id="panel-{{ forloop.counter0 }}" style="{% if not forloop.first %}display:none;{% endif %}">
+    <div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:#1e3a5f;">
+        {{ bagian }}
+    </div>
+    <table class="cl-table">
+        <thead>
+            <tr>
+                <th class="col-klausul">{% if is_haccp %}Prinsip{% else %}Klausul{% endif %}</th>
+                <th class="col-kriteria">Kriteria Audit</th>
+                <th class="col-temuan">Temuan Objektif</th>
+                <th class="col-hasil" style="text-align:center;">Hasil</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr id="row-{{ item.pk }}" class="{% if 'MAJOR' in item.hasil %}has-major{% elif 'MINOR' in item.hasil %}has-minor{% elif 'OBSERVASI' in item.hasil %}has-obs{% endif %}">
+                <td style="font-size:11px;font-weight:600;color:#1e3a5f;line-height:1.4;">
+                    {% if is_haccp %}{% ifchanged item.prinsip %}{{ item.prinsip }}{% endifchanged %}{% else %}{% ifchanged item.klausul %}{{ item.klausul }}{% endifchanged %}{% endif %}
+                </td>
+                <td>
+                    <div class="kriteria-body">{{ item.kriteria|kriteria_main }}</div>
+                    {% if item.kriteria|has_catatan %}
+                    <button class="catatan-toggle" onclick="toggleCatatan('c-{{ item.pk }}')">▼ Catatan</button>
+                    <div class="catatan-box" id="c-{{ item.pk }}">{{ item.kriteria|kriteria_catatan }}</div>
+                    {% endif %}
+                    {% if item.panduan %}
+                    <button class="panduan-toggle" onclick="togglePanduan('p-{{ item.pk }}')">▼ Panduan verifikasi</button>
+                    <div class="panduan-box" id="p-{{ item.pk }}">{{ item.panduan|linebreaksbr }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <textarea class="cl-textarea {% if 'MAJOR' in item.hasil or 'MINOR' in item.hasil %}{% if not item.temuan_objektif %}required-empty{% endif %}{% endif %}"
+                        data-item="{{ item.pk }}" data-field="temuan_objektif"
+                        placeholder="Tulis temuan...">{{ item.temuan_objektif }}</textarea>
+                </td>
+                <td>
+                    <div class="hasil-btns">
+                        <button class="hasil-btn {% if 'MINOR' in item.hasil %}active-MINOR{% endif %}"
+                            data-item="{{ item.pk }}" data-val="MINOR"
+                            onclick="setHasil({{ item.pk }}, 'MINOR', this)">Minor</button>
+                        <button class="hasil-btn {% if 'MAJOR' in item.hasil %}active-MAJOR{% endif %}"
+                            data-item="{{ item.pk }}" data-val="MAJOR"
+                            onclick="setHasil({{ item.pk }}, 'MAJOR', this)">Major</button>
+                        <button class="hasil-btn {% if 'OBSERVASI' in item.hasil %}active-OBSERVASI{% endif %}"
+                            data-item="{{ item.pk }}" data-val="OBSERVASI"
+                            onclick="setHasil({{ item.pk }}, 'OBSERVASI', this)">Observasi</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+
+<!-- NAVIGATION -->
+<div class="cl-actions">
+    <button class="cl-btn cl-btn-nav" id="btn-prev" onclick="navTab(-1)">← Sebelumnya</button>
+    <div style="display:flex;gap:8px;">
+        <button class="cl-btn cl-btn-success" onclick="simpanChecklist()"><span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan</button>
+        <a href="/penugasan/{{ checklist.penugasan.pk }}/laporan-lengkap/" target="_blank" class="cl-btn cl-btn-print"><span class="mdi mdi-printer" style="vertical-align:middle;"></span> Cetak Laporan</a>
+        <a href="/penugasan/{{ checklist.penugasan.pk }}/laporan-ringkasan/" target="_blank" class="cl-btn cl-btn-print" style="background:#0f766e;"><span class="mdi mdi-file-chart-outline" style="vertical-align:middle;"></span> Laporan Ringkasan</a>
+        <a href="/admin/core/penugasanaudit/{{ checklist.penugasan.pk }}/change/" class="cl-btn cl-btn-nav">← Kembali</a>
+    </div>
+    <button class="cl-btn cl-btn-nav" id="btn-next" onclick="navTab(1)">Berikutnya →</button>
+</div>
+
+</div><!-- end cl-content -->
+</div><!-- end cl-layout -->
+</div>
+
+<script>
+const CHECKLIST_ID = {{ checklist.pk }};
+const TOTAL_BAGIAN = {{ bagian_list|length }};
+let activeTab = 0;
+const itemData = {};
+
+// Init data dari DOM
+document.querySelectorAll('[data-item]').forEach(el => {
+    const id = el.dataset.item;
+    if (!itemData[id]) itemData[id] = {};
+    itemData[id][el.dataset.field] = el.value;
+});
+document.querySelectorAll('.hasil-btn').forEach(btn => {
+    const id = btn.dataset.item;
+    if (!itemData[id]) itemData[id] = {};
+    if (btn.classList.toString().includes('active-')) {
+        const existing = itemData[id]['hasil'] ? itemData[id]['hasil'].split(',') : [];
+        existing.push(btn.dataset.val);
+        itemData[id]['hasil'] = existing.join(',');
+    }
+});
+
+// Live update
+document.querySelectorAll('[data-item][data-field]').forEach(el => {
+    el.addEventListener('input', () => {
+        const id = el.dataset.item;
+        itemData[id][el.dataset.field] = el.value;
+        updateStats();
+        markDirty();
+    });
+});
+
+function setHasil(itemId, val, btn) {
+    if (!itemData[itemId]) itemData[itemId] = {};
+    let current = (itemData[itemId]['hasil'] || '').split(',').filter(Boolean);
+    if (current.includes(val)) {
+        current = current.filter(v => v !== val);
+    } else {
+        current.push(val);
+    }
+    itemData[itemId]['hasil'] = current.join(',');
+
+    // Update button styles (beberapa bisa aktif sekaligus)
+    btn.closest('.hasil-btns').querySelectorAll('.hasil-btn').forEach(b => {
+        b.className = 'hasil-btn';
+        if (current.includes(b.dataset.val)) b.classList.add('active-' + b.dataset.val);
+    });
+
+    // Update row class (prioritas warna: Major > Minor > Observasi)
+    const row = document.getElementById('row-' + itemId);
+    row.className = '';
+    if (current.includes('MAJOR')) row.classList.add('has-major');
+    else if (current.includes('MINOR')) row.classList.add('has-minor');
+    else if (current.includes('OBSERVASI')) row.classList.add('has-obs');
+
+    updateStats();
+    updateTabBadges();
+    markDirty();
+}
+
+function updateStats() {
+    let minor=0, major=0, obs=0, filled=0;
+    Object.values(itemData).forEach(d => {
+        const vals = (d.hasil || '').split(',').filter(Boolean);
+        if (vals.length > 0) filled++;
+        if (vals.includes('MINOR')) minor++;
+        if (vals.includes('MAJOR')) major++;
+        if (vals.includes('OBSERVASI')) obs++;
+    });
+    document.getElementById('prog-filled').textContent = filled;
+    document.getElementById('prog-minor').textContent = minor;
+    document.getElementById('prog-major').textContent = major;
+    document.getElementById('prog-obs').textContent = obs;
+}
+
+function updateTabBadges() {
+    document.querySelectorAll('.cl-nav-item').forEach((tab, idx) => {
+        const panel = document.getElementById('panel-' + idx);
+        if (!panel) return;
+        let major=0, minor=0;
+        panel.querySelectorAll('tr[id^="row-"]').forEach(row => {
+            const id = row.id.replace('row-', '');
+            const vals = ((itemData[id] && itemData[id]['hasil']) || '').split(',').filter(Boolean);
+            if (vals.includes('MAJOR')) major++;
+            else if (vals.includes('MINOR')) minor++;
+        });
+        const badge = document.getElementById('tab-badge-' + idx);
+        if (major > 0) { badge.textContent = major + ' Major'; badge.className = 'cl-nav-badge nav-badge-major'; }
+        else if (minor > 0) { badge.textContent = minor + ' Minor'; badge.className = 'cl-nav-badge nav-badge-minor'; }
+        else { badge.textContent = ''; badge.className = 'cl-nav-badge'; }
+    });
+}
+
+function switchTab(idx, btn) {
+    document.querySelectorAll('.cl-table-wrap').forEach((p, i) => p.style.display = i === idx ? '' : 'none');
+    document.querySelectorAll('.cl-nav-item').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = idx;
+    document.getElementById('btn-prev').disabled = idx === 0;
+    document.getElementById('btn-next').disabled = idx === TOTAL_BAGIAN - 1;
+}
+
+function navTab(dir) {
+    const next = activeTab + dir;
+    if (next < 0 || next >= TOTAL_BAGIAN) return;
+    const navItems = document.querySelectorAll('.cl-nav-item');
+    switchTab(next, navItems[next]);
+}
+
+function togglePanduan(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    el.classList.toggle('open');
+    btn.textContent = el.classList.contains('open') ? '▲ Sembunyikan panduan' : '▼ Panduan verifikasi';
+}
+
+function toggleCatatan(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    el.classList.toggle('open');
+    btn.textContent = el.classList.contains('open') ? '▲ Sembunyikan catatan' : '▼ Catatan';
+}
+
+let dirty = false;
+function markDirty() {
+    dirty = true;
+    document.getElementById('save-status').textContent = '● Belum disimpan';
+    document.getElementById('save-status').className = 'saving';
+}
+
+function simpanChecklist() {
+    const status = document.getElementById('save-status');
+    status.textContent = '<span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span> Menyimpan...';
+    status.className = 'saving';
+
+    const payload = {
+        nomor_audit: document.getElementById('f-nomor') ? document.getElementById('f-nomor').value : '',
+        unit_kerja: document.getElementById('f-unit') ? document.getElementById('f-unit').value : '{{ checklist.unit_kerja|escapejs }}',
+        auditee: document.getElementById('f-auditee') ? document.getElementById('f-auditee').value : '{{ checklist.auditee|escapejs }}',
+        items: itemData,
+    };
+
+    fetch('{% if is_haccp %}/checklist/haccp/save/{% elif is_iso22000 %}/checklist/iso22000/save/{% else %}/checklist/save/{% endif %}{{ checklist.pk }}/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: JSON.stringify(payload),
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            status.textContent = '<span class="mdi mdi-check" style="vertical-align:middle;"></span> Tersimpan';
+            status.className = 'saved';
+            dirty = false;
+            showToast('Checklist berhasil disimpan', 'success');
+        } else {
+            status.textContent = '<span class="mdi mdi-close" style="vertical-align:middle;"></span> Gagal simpan';
+            status.className = '';
+            showToast('<span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span> Gagal menyimpan', 'error');
+        }
+    })
+    .catch(() => {
+        status.textContent = '<span class="mdi mdi-close" style="vertical-align:middle;"></span> Error';
+        showToast('<span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span> Terjadi kesalahan koneksi', 'error');
+    });
+}
+
+function showToast(msg, type) {
+    const existing = document.getElementById('cl-toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.id = 'cl-toast';
+    const isSuccess = type === 'success';
+    toast.innerHTML = `
+        <div style="font-size:28px;margin-bottom:8px;">${isSuccess ? '<span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span>' : '<span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span>'}</div>
+        <div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:4px;">${isSuccess ? 'Tersimpan!' : 'Gagal Menyimpan'}</div>
+        <div style="font-size:12px;color:#64748b;">${msg}</div>
+    `;
+    toast.style.cssText = `
+        position:fixed; top:50%; left:50%;
+        transform:translate(-50%,-50%) scale(0.8);
+        background:#fff; border-radius:16px;
+        padding:28px 36px; text-align:center;
+        box-shadow:0 20px 60px rgba(0,0,0,0.2);
+        z-index:99999; min-width:220px;
+        border-top:4px solid ${isSuccess ? '#16a34a' : '#dc2626'};
+        animation:toastPop 0.25s cubic-bezier(.34,1.56,.64,1) forwards;
+    `;
+    const overlay = document.createElement('div');
+    overlay.id = 'cl-toast-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.15);z-index:99998;';
+    document.head.insertAdjacentHTML('beforeend',
+        '<style>@keyframes toastPop{from{opacity:0;transform:translate(-50%,-50%) scale(0.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}</style>'
+    );
+    document.body.appendChild(overlay);
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.remove(); overlay.remove(); }, 2000);
+}
+
+// Auto-save setiap 60 detik
+setInterval(() => { if (dirty) simpanChecklist(); }, 60000);
+
+// Init
+updateStats();
+updateTabBadges();
+document.getElementById('btn-prev').disabled = true;
+</script>
+{% endblock %}

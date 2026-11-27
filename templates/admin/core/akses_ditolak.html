@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Akses Ditolak{% endblock %}
+{% block content %}
+<div style="max-width:480px;margin:60px auto;text-align:center;padding:0 20px;">
+    <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:40px 32px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+        <div style="font-size:52px;margin-bottom:16px;"><span class="mdi mdi-lock" style="vertical-align:middle;"></span></div>
+        <h2 style="font-size:18px;font-weight:700;color:#1e293b;margin-bottom:8px;">Akses Dibatasi</h2>
+        <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:20px;">
+            Hanya <strong>Lead Auditor</strong> yang dapat mengisi checklist audit ini.
+            {% if lead %}
+            <br>Lead Auditor yang ditugaskan: <strong>{{ lead.get_full_name|default:lead.username }}</strong>
+            {% endif %}
+        </p>
+        {% if penugasan %}
+        <div style="background:#f8fafc;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:#475569;text-align:left;">
+            <div><strong>Permohonan:</strong> {{ penugasan.formulir.nama_perusahaan }}</div>
+            <div><strong>Tanggal Audit:</strong> {{ penugasan.tanggal_audit|date:"j F Y" }}</div>
+        </div>
+        {% endif %}
+        <a href="/admin/core/penugasanaudit/"
+           style="display:inline-block;background:#1e3a5f;color:#fff;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">
+            ← Kembali ke Penugasan
+        </a>
+    </div>
+</div>
+{% endblock %}

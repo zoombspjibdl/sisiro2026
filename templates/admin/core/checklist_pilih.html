@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Pilih Checklist Audit{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:60px auto;text-align:center;padding:0 20px;">
+    <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:40px 32px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+        <div style="font-size:52px;margin-bottom:16px;"><span class="mdi mdi-clipboard-check-multiple-outline" style="vertical-align:middle;"></span></div>
+        <h2 style="font-size:18px;font-weight:700;color:#1e293b;margin-bottom:8px;">Pilih Checklist Audit</h2>
+        <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:24px;">
+            Permohonan <strong>{{ penugasan.formulir.nama_perusahaan }}</strong> mengajukan lebih dari satu standar sertifikasi.
+            Pilih checklist yang ingin diisi:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% if 'iso' in tersedia %}<a href="?tipe=iso"
+               style="display:block;background:#1e3a5f;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;">
+                Checklist ISO 9001 / Produk SNI
+            </a>{% endif %}
+            {% if 'haccp' in tersedia %}<a href="?tipe=haccp"
+               style="display:block;background:#166534;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;">
+                Checklist HACCP
+            </a>{% endif %}
+            {% if 'iso22000' in tersedia %}<a href="?tipe=iso22000"
+               style="display:block;background:#7c3aed;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;">
+                Checklist ISO 22000
+            </a>{% endif %}
+        </div>
+        <a href="/penugasan/{{ penugasan.pk }}/detail/"
+           style="display:inline-block;margin-top:24px;color:#64748b;font-size:12px;text-decoration:none;">
+            ← Kembali ke Detail Penugasan
+        </a>
+    </div>
+</div>
+{% endblock %}

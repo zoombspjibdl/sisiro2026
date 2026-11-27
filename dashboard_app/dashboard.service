@@ -1,0 +1,15 @@
+[Unit]
+Description=Dashboard Gabungan BSPJI Bandar Lampung
+After=network.target sisiro.service kalibrasi.service
+
+[Service]
+User=bspji-node
+WorkingDirectory=/home/bspji-node/sisiro/dashboard_app
+ExecStart=/home/bspji-node/kalibrasi_app/venv/bin/python app.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

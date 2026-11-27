@@ -1,0 +1,573 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Tanda Tangan Digital{% endblock %}
+
+{% block content %}
+<div style="max-width:1100px;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <h1 style="margin:0;font-size:20px;color:#1e293b;">Tanda Tangan Digital</h1>
+    <a href="{% url 'ttd_test' %}"
+      style="background:#f1f5f9;color:#475569;padding:7px 14px;border-radius:7px;
+      font-size:12px;font-weight:600;text-decoration:none;border:1px solid #e2e8f0;
+      display:inline-flex;align-items:center;gap:6px;">
+      <span class="material-symbols-outlined" style="font-size:16px;line-height:1;">network_check</span>
+      Test Koneksi BSrE
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div style="padding:10px 16px;border-radius:8px;margin-bottom:12px;
+        {% if msg.tags == 'success' %}background:#d1fae5;color:#065f46;
+        {% elif msg.tags == 'error' %}background:#fee2e2;color:#991b1b;
+        {% else %}background:#fef9c3;color:#854d0e;{% endif %}">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {# ── PANEL PROFIL PENANDATANGAN ── #}
+  <details style="margin-bottom:20px;" {% if not profil %}open{% endif %}>
+    <summary style="cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;
+      padding:12px 16px;font-weight:600;color:#1e293b;font-size:13px;list-style:none;
+      display:flex;align-items:center;gap:8px;">
+      <span><span class="mdi mdi-cog" style="vertical-align:middle;"></span> Profil Penandatangan (Kepala Balai)</span>
+      {% if profil %}
+        <span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:auto;">
+          <span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span> {{ profil.nama }}
+        </span>
+      {% else %}
+        <span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-left:auto;">
+          <span class="mdi mdi-alert" style="vertical-align:middle;color:#f59e0b;"></span> Belum dikonfigurasi
+        </span>
+      {% endif %}
+    </summary>
+    <div style="border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;padding:20px;background:#fff;">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="_save_profil" value="1">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Nama Lengkap *</label>
+            <input type="text" name="nama" value="{{ profil.nama|default:'' }}" required
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">NIP *</label>
+            <input type="text" name="nip" value="{{ profil.nip|default:'' }}" required
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div style="grid-column:1/-1;">
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Jabatan *</label>
+            <input type="text" name="jabatan" value="{{ profil.jabatan|default:'Kepala Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung' }}" required
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">NIK BSrE *
+              <span style="font-weight:400;color:#94a3b8;">(dari dokumen kredensial)</span>
+            </label>
+            <input type="text" name="nik_bsre" value="{{ profil.nik_bsre|default:'' }}" required
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;font-family:monospace;">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Keterangan TTD</label>
+            <input type="text" name="keterangan_ttd" value="{{ profil.keterangan_ttd|default:'Ditandatangani secara elektronik' }}"
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div style="grid-column:1/-1;">
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Link QR Code
+              <span style="font-weight:400;color:#94a3b8;">(URL yang di-encode dalam QR, kosongkan untuk default)</span>
+            </label>
+            <input type="url" name="link_qr" value="{{ profil.link_qr|default:'' }}"
+              placeholder="https://bspjibandarlampung.kemenperin.go.id"
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px;box-sizing:border-box;">
+          </div>
+          {# ── Logo ── #}
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Logo Lembaga
+              <span style="font-weight:400;color:#94a3b8;">(PNG/JPG)</span>
+            </label>
+            {% if profil.logo_lembaga %}
+              <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                <img src="{{ profil.logo_lembaga.url }}" style="height:40px;border:1px solid #e2e8f0;border-radius:4px;padding:2px;">
+                <span style="font-size:11px;color:#64748b;">Logo saat ini</span>
+              </div>
+            {% endif %}
+            <input type="file" name="logo_lembaga" accept="image/*"
+              style="width:100%;font-size:12px;">
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;">Logo KAN
+              <span style="font-weight:400;color:#94a3b8;">(PNG/JPG)</span>
+            </label>
+            {% if profil.logo_kan %}
+              <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                <img src="{{ profil.logo_kan.url }}" style="height:40px;border:1px solid #e2e8f0;border-radius:4px;padding:2px;">
+                <span style="font-size:11px;color:#64748b;">Logo saat ini</span>
+              </div>
+            {% endif %}
+            <input type="file" name="logo_kan" accept="image/*"
+              style="width:100%;font-size:12px;">
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit"
+            style="background:#1d4ed8;color:#fff;padding:8px 20px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+            <span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan Profil
+          </button>
+        </div>
+      </form>
+    </div>
+  </details>
+
+  {# ── SERTIFIKAT BELUM DIAJUKAN ── #}
+  {% if formulir_belum %}
+  <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:16px;margin-bottom:20px;">
+    <div style="font-weight:600;color:#92400e;font-size:13px;margin-bottom:10px;">
+      <span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> {{ formulir_belum|length }} sertifikat TERBIT belum diajukan TTD
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      {% for f in formulir_belum %}
+        <a href="{% url 'ttd_ajukan' f.pk %}"
+          style="background:#fff;border:1px solid #fcd34d;color:#92400e;padding:5px 12px;
+          border-radius:6px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+          <span class="mdi mdi-upload" style="vertical-align:middle;"></span> {{ f.nama_perusahaan }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── FORM MASSAL ── #}
+  <form method="post" action="{% url 'ttd_sign_massal' %}" id="form-massal">
+    {% csrf_token %}
+
+    <div id="panel-massal" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;
+      border-radius:10px;padding:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-weight:600;color:#1d4ed8;">TTD Massal</span>
+        <span id="label-terpilih" style="font-size:13px;color:#64748b;"></span>
+        <input type="password" name="passphrase" placeholder="Passphrase BSrE"
+          style="border:1px solid #93c5fd;border-radius:6px;padding:6px 12px;font-size:13px;width:220px;" required>
+        <button type="submit"
+          style="background:#1d4ed8;color:#fff;padding:7px 18px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+          Tanda Tangani Semua Terpilih
+        </button>
+      </div>
+    </div>
+
+    {# ── TABEL PERMOHONAN TTD ── #}
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;">
+            <th style="padding:10px 14px;width:36px;">
+              <input type="checkbox" id="check-all" title="Pilih semua">
+            </th>
+            <th style="padding:10px 14px;text-align:left;font-size:11px;color:#64748b;text-transform:uppercase;">Perusahaan</th>
+            <th style="padding:10px 14px;text-align:left;font-size:11px;color:#64748b;text-transform:uppercase;">Diajukan</th>
+            <th style="padding:10px 14px;text-align:center;font-size:11px;color:#64748b;text-transform:uppercase;">Status</th>
+            <th style="padding:10px 14px;text-align:center;font-size:11px;color:#64748b;text-transform:uppercase;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr style="border-bottom:1px solid #f1f5f9;{% if forloop.last %}border-bottom:none;{% endif %}">
+            <td style="padding:10px 14px;text-align:center;">
+              {% if item.status == 'MENUNGGU' %}
+              <input type="checkbox" name="selected_ids" value="{{ item.pk }}" class="cb-item">
+              {% endif %}
+            </td>
+            <td style="padding:10px 14px;">
+              <div style="font-weight:600;color:#1e293b;font-size:13px;">{{ item.formulir.nama_perusahaan }}</div>
+              <div style="font-size:11px;color:#94a3b8;">{{ item.formulir.get_jenis_permohonan_display }}</div>
+            </td>
+            <td style="padding:10px 14px;font-size:12px;color:#475569;">
+              {{ item.dibuat_pada|date:"d M Y H:i" }}<br>
+              <span style="color:#94a3b8;">{{ item.diajukan_oleh }}</span>
+            </td>
+            <td style="padding:10px 14px;text-align:center;">
+              {% if item.status == 'MENUNGGU' %}
+                <span style="background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span> Menunggu TTD</span>
+              {% elif item.status == 'DIPROSES' %}
+                <span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"><span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Diproses</span>
+              {% elif item.status == 'SELESAI' %}
+                <span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;"><span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span> Selesai</span>
+              {% elif item.status == 'GAGAL' %}
+                <span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;"
+                  onclick="tampilError('{{ item.catatan|escapejs }}')">
+                  <span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span> Gagal
+                </span>
+              {% endif %}
+            </td>
+            <td style="padding:10px 14px;text-align:center;">
+              <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;">
+                {% if item.file_sertifikat %}
+                  {# PDF sudah tampil langsung di halaman TTD #}
+                {% endif %}
+                {% if item.status == 'MENUNGGU' or item.status == 'GAGAL' %}
+                  <button type="button"
+                    onclick="bukaModalTTD('{% url 'ttd_sign' item.pk %}', '{% url 'ttd_ajukan' item.formulir.pk %}', '{{ item.formulir.nama_perusahaan|escapejs }}', '{{ item.formulir.get_jenis_permohonan_display|escapejs }}', '{% if item.file_sertifikat %}{{ item.file_sertifikat.url }}{% endif %}')"
+                    style="background:#1d4ed8;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;border:none;cursor:pointer;">
+                    <span class="mdi mdi-draw-pen" style="vertical-align:middle;"></span>️ TTD
+                  </button>
+                  <a href="{% url 'ttd_ajukan' item.formulir.pk %}"
+                    style="background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:6px;font-size:11px;text-decoration:none;border:1px solid #e2e8f0;">
+                    <span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Ganti File
+                  </a>
+                {% endif %}
+                {% if item.status == 'SELESAI' and item.file_sertifikat_signed %}
+                  <a href="{% url 'ttd_download' item.pk %}"
+                    style="background:#059669;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;text-decoration:none;">
+                    <span class="mdi mdi-arrow-down" style="vertical-align:middle;"></span>️ Download
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">
+              Belum ada permohonan TTD.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+
+{# ── MODAL ERROR ── #}
+<div id="modal-error" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:28px;max-width:460px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+      <span style="font-size:20px;"><span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span></span>
+      <span style="font-weight:700;font-size:15px;color:#991b1b;">Gagal Tanda Tangan Digital</span>
+    </div>
+    <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:14px;font-size:13px;color:#7f1d1d;line-height:1.6;" id="modal-error-text"></div>
+    <div style="margin-top:16px;font-size:12px;color:#94a3b8;">
+      Pastikan VPN aktif dan profil penandatangan sudah dikonfigurasi dengan benar.
+    </div>
+    <div style="margin-top:20px;text-align:right;">
+      <button onclick="tutupError()"
+        style="background:#1e293b;color:#fff;padding:8px 20px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const checkAll = document.getElementById('check-all');
+const panelMassal = document.getElementById('panel-massal');
+const labelTerpilih = document.getElementById('label-terpilih');
+const modalError = document.getElementById('modal-error');
+
+function updatePanel() {
+  const checked = document.querySelectorAll('.cb-item:checked');
+  panelMassal.style.display = checked.length > 0 ? 'block' : 'none';
+  labelTerpilih.textContent = checked.length + ' sertifikat dipilih';
+}
+
+checkAll.addEventListener('change', function() {
+  document.querySelectorAll('.cb-item').forEach(cb => cb.checked = this.checked);
+  updatePanel();
+});
+document.querySelectorAll('.cb-item').forEach(cb => cb.addEventListener('change', updatePanel));
+
+function tampilError(pesan) {
+  document.getElementById('modal-error-text').textContent = pesan;
+  modalError.style.display = 'flex';
+}
+
+function tutupError() {
+  modalError.style.display = 'none';
+}
+
+modalError.addEventListener('click', function(e) {
+  if (e.target === modalError) tutupError();
+});
+</script>
+
+{# ── MODAL TTD + PDF PREVIEW dengan overlay QR ── #}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+<div id="modal-ttd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9998;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;width:92vw;max-width:1100px;height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.3);overflow:hidden;">
+
+    {# Header #}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0;">
+      <div>
+        <div style="font-weight:700;font-size:14px;color:#1e293b;" id="modal-ttd-nama"></div>
+        <div style="font-size:11px;color:#94a3b8;" id="modal-ttd-jenis"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a id="modal-ttd-pdflink" href="#" target="_blank"
+          style="background:#f1f5f9;color:#475569;padding:5px 12px;border-radius:6px;font-size:11px;text-decoration:none;border:1px solid #e2e8f0;">
+          <span class="mdi mdi-link" style="vertical-align:middle;"></span> Buka di tab baru
+        </a>
+        <button onclick="tutupModalTTD()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#94a3b8;line-height:1;padding:4px;"><span class="mdi mdi-close" style="vertical-align:middle;"></span></button>
+      </div>
+    </div>
+
+    {# Body: PDF kiri, form kanan #}
+    <div style="display:flex;flex:1;overflow:hidden;">
+
+      {# PDF Viewer dengan canvas overlay #}
+      <div style="flex:1;background:#f1f5f9;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px;min-width:0;" id="pdf-pages-container">
+        <div style="color:#94a3b8;font-size:13px;padding:40px;" id="pdf-loading-msg">Memuat PDF...</div>
+      </div>
+
+      {# Panel TTD #}
+      <div style="width:250px;flex-shrink:0;padding:10px;display:flex;flex-direction:column;gap:6px;border-left:1px solid #e2e8f0;overflow:hidden;">
+
+        {# Info QR #}
+        <div style="background:#fefce8;border:1px solid #fde047;border-radius:6px;padding:8px;font-size:11px;color:#713f12;">
+          <div style="font-weight:600;margin-bottom:6px;"><span class="mdi mdi-map-marker" style="vertical-align:middle;"></span> Posisi QR Code</div>
+          <div style="margin-bottom:8px;">Geser kotak <span style="background:#ef4444;color:#fff;padding:1px 6px;border-radius:3px;font-size:11px;">merah</span> dengan mengubah koordinat di bawah.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div>
+              <label style="font-size:10px;font-weight:600;color:#92400e;">X (kiri→kanan)</label>
+              <input type="number" id="inp-ttd-x" value="{{ ttd_x }}" min="0" max="595"
+                style="width:100%;border:1px solid #fde047;border-radius:4px;padding:4px 6px;font-size:12px;box-sizing:border-box;background:#fff;">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:600;color:#92400e;">Y (bawah→atas)</label>
+              <input type="number" id="inp-ttd-y" value="{{ ttd_y }}" min="0" max="842"
+                style="width:100%;border:1px solid #fde047;border-radius:4px;padding:4px 6px;font-size:12px;box-sizing:border-box;background:#fff;">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:600;color:#92400e;">Lebar</label>
+              <input type="number" id="inp-ttd-w" value="{{ ttd_w }}" min="50" max="300"
+                style="width:100%;border:1px solid #fde047;border-radius:4px;padding:4px 6px;font-size:12px;box-sizing:border-box;background:#fff;">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:600;color:#92400e;">Tinggi</label>
+              <input type="number" id="inp-ttd-h" value="{{ ttd_h }}" min="50" max="300"
+                style="width:100%;border:1px solid #fde047;border-radius:4px;padding:4px 6px;font-size:12px;box-sizing:border-box;background:#fff;">
+            </div>
+          </div>
+          <button onclick="terapkanKoordinat()"
+            style="margin-top:8px;width:100%;background:#f59e0b;color:#fff;border:none;border-radius:5px;padding:6px;font-size:12px;font-weight:600;cursor:pointer;">
+            � Terapkan & Simpan
+          </button>
+        </div>
+
+        {# Navigasi halaman #}
+        <div id="pdf-nav" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Halaman</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button onclick="gantiHalaman(-1)" style="background:#e2e8f0;border:none;border-radius:4px;padding:3px 10px;cursor:pointer;font-size:14px;">‹</button>
+            <span id="pdf-page-info" style="font-size:13px;font-weight:600;color:#1e293b;min-width:60px;text-align:center;"></span>
+            <button onclick="gantiHalaman(1)" style="background:#e2e8f0;border:none;border-radius:4px;padding:3px 10px;cursor:pointer;font-size:14px;">›</button>
+          </div>
+        </div>
+
+        <form id="form-ttd-single" method="post" action="">
+          {% csrf_token %}
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px;">
+              Passphrase BSrE <span style="color:#dc2626;">*</span>
+            </label>
+            <input type="password" name="passphrase" id="modal-ttd-passphrase" required
+              placeholder="Masukkan passphrase Anda"
+              style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:9px 12px;font-size:13px;box-sizing:border-box;">
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">Passphrase tidak disimpan di sistem.</div>
+          </div>
+          <button type="submit"
+            style="width:100%;background:#1d4ed8;color:#fff;padding:10px;border-radius:6px;font-size:13px;font-weight:600;border:none;cursor:pointer;">
+            <span class="mdi mdi-draw-pen" style="vertical-align:middle;"></span>️ Tanda Tangani Sekarang
+          </button>
+        </form>
+
+        <a href="#" id="modal-ttd-ganti"
+          style="display:block;text-align:center;background:#f1f5f9;color:#475569;padding:8px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #e2e8f0;">
+          <span class="mdi mdi-refresh" style="vertical-align:middle;"></span> Ganti File PDF
+        </a>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Koordinat TTD dari server (sistem PDF: origin kiri-bawah, satuan point)
+let TTD_X_val = {{ ttd_x }};
+let TTD_Y_val = {{ ttd_y }};
+let TTD_W_val = {{ ttd_w }};
+let TTD_H_val = {{ ttd_h }};
+
+const modalTTD = document.getElementById('modal-ttd');
+let pdfDoc = null, totalPages = 0, currentPage = 1;
+
+function terapkanKoordinat() {
+  TTD_X_val = parseInt(document.getElementById('inp-ttd-x').value) || TTD_X_val;
+  TTD_Y_val = parseInt(document.getElementById('inp-ttd-y').value) || TTD_Y_val;
+  TTD_W_val = parseInt(document.getElementById('inp-ttd-w').value) || TTD_W_val;
+  TTD_H_val = parseInt(document.getElementById('inp-ttd-h').value) || TTD_H_val;
+  if (pdfDoc) renderHalaman(currentPage);
+
+  // Simpan ke server via AJAX
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  fetch('{% url "ttd_simpan_koordinat" %}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrfToken },
+    body: `x=${TTD_X_val}&y=${TTD_Y_val}&w=${TTD_W_val}&h=${TTD_H_val}`
+  })
+  .then(r => r.json())
+  .then(data => {
+    const btn = document.querySelector('[onclick="terapkanKoordinat()"]');
+    if (data.ok) {
+      btn.textContent = '<span class="mdi mdi-check-circle" style="vertical-align:middle;color:#22c55e;"></span> Tersimpan';
+      setTimeout(() => btn.textContent = '<span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Terapkan & Simpan', 2000);
+    } else {
+      btn.textContent = '<span class="mdi mdi-close-circle" style="vertical-align:middle;color:#ef4444;"></span> Gagal simpan';
+      setTimeout(() => btn.textContent = '<span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Terapkan & Simpan', 2000);
+    }
+  });
+}
+
+async function bukaModalTTD(signUrl, ajanUrl, nama, jenis, pdfUrl) {
+  document.getElementById('modal-ttd-nama').textContent = nama;
+  document.getElementById('modal-ttd-jenis').textContent = jenis;
+  document.getElementById('modal-ttd-pdflink').href = pdfUrl;
+  document.getElementById('form-ttd-single').action = signUrl;
+  document.getElementById('modal-ttd-ganti').href = ajanUrl;
+  document.getElementById('modal-ttd-passphrase').value = '';
+  modalTTD.style.display = 'flex';
+
+  // Reset
+  pdfDoc = null; currentPage = 1;
+  document.getElementById('pdf-loading-msg').style.display = 'block';
+  document.getElementById('pdf-loading-msg').textContent = 'Memuat PDF...';
+  document.getElementById('pdf-nav').style.display = 'none';
+  const container = document.getElementById('pdf-pages-container');
+  container.querySelectorAll('.pdf-page-wrap').forEach(el => el.remove());
+
+  // Tunggu browser selesai layout modal sebelum render (agar clientWidth tidak 0)
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  try {
+    pdfDoc = await pdfjsLib.getDocument({ url: pdfUrl, withCredentials: true }).promise;
+    totalPages = pdfDoc.numPages;
+    document.getElementById('pdf-loading-msg').style.display = 'none';
+    if (totalPages > 1) document.getElementById('pdf-nav').style.display = 'block';
+    await renderHalaman(1); // langsung ke halaman pertama (tempat QR)
+    currentPage = 1;
+    updateNavInfo();
+    setTimeout(() => document.getElementById('modal-ttd-passphrase').focus(), 100);
+  } catch(e) {
+    document.getElementById('pdf-loading-msg').textContent = 'Gagal memuat PDF: ' + e.message;
+    console.error('PDF.js error:', e);
+  }
+}
+
+async function renderHalaman(nomor) {
+  const container = document.getElementById('pdf-pages-container');
+  container.querySelectorAll('.pdf-page-wrap').forEach(el => el.remove());
+
+  const page = await pdfDoc.getPage(nomor);
+  const viewport = page.getViewport({ scale: 1.0 });
+
+  // Fit tinggi container agar seluruh halaman terlihat tanpa scroll
+  const containerH = (container.clientHeight - 32) || 500;
+  const containerW = (container.clientWidth - 32) || 600;
+  const scaleH = containerH / viewport.height;
+  const scaleW = containerW / viewport.width;
+  const scale = Math.min(scaleH, scaleW); // fit seluruh halaman
+  const scaledVP = page.getViewport({ scale });
+
+  // Wrapper posisi relative untuk overlay
+  const wrap = document.createElement('div');
+  wrap.className = 'pdf-page-wrap';
+  wrap.style.cssText = `position:relative;display:inline-block;box-shadow:0 2px 12px rgba(0,0,0,0.4);`;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = scaledVP.width;
+  canvas.height = scaledVP.height;
+  canvas.style.cssText = 'display:block;';
+
+  wrap.appendChild(canvas);
+
+  // Overlay QR hanya di halaman pertama
+  if (nomor === 1) {
+    const overlay = buatOverlayQR(scaledVP, scale);
+    wrap.appendChild(overlay);
+  }
+
+  container.appendChild(wrap);
+
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport: scaledVP }).promise;
+}
+
+function buatOverlayQR(viewport, scale) {
+  // Konversi koordinat PDF (origin kiri-bawah) ke canvas (origin kiri-atas)
+  const ox = TTD_X_val * scale;
+  const oy = viewport.height - (TTD_Y_val + TTD_H_val) * scale;
+  const ow = TTD_W_val * scale;
+  const oh = TTD_H_val * scale;
+
+  const div = document.createElement('div');
+  div.style.cssText = `
+    position:absolute;
+    left:${ox}px;
+    top:${oy}px;
+    width:${ow}px;
+    height:${oh}px;
+    border:2px dashed #ef4444;
+    background:rgba(239,68,68,0.08);
+    box-sizing:border-box;
+    pointer-events:none;
+  `;
+
+  const label = document.createElement('div');
+  label.textContent = 'QR Code';
+  label.style.cssText = `
+    position:absolute;
+    top:-20px;
+    left:0;
+    background:#ef4444;
+    color:#fff;
+    font-size:10px;
+    font-weight:600;
+    padding:2px 6px;
+    border-radius:3px 3px 0 0;
+    white-space:nowrap;
+  `;
+  div.appendChild(label);
+  return div;
+}
+
+async function gantiHalaman(delta) {
+  const target = currentPage + delta;
+  if (target < 1 || target > totalPages) return;
+  currentPage = target;
+  updateNavInfo();
+  await renderHalaman(currentPage);
+}
+
+function updateNavInfo() {
+  document.getElementById('pdf-page-info').textContent = `${currentPage} / ${totalPages}`;
+}
+
+function tutupModalTTD() {
+  modalTTD.style.display = 'none';
+  pdfDoc = null;
+  document.getElementById('pdf-pages-container').querySelectorAll('.pdf-page-wrap').forEach(el => el.remove());
+  document.getElementById('pdf-loading-msg').style.display = 'block';
+  document.getElementById('pdf-loading-msg').textContent = 'Memuat PDF...';
+}
+
+modalTTD.addEventListener('click', function(e) {
+  if (e.target === modalTTD) tutupModalTTD();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') tutupModalTTD();
+});
+</script>
+{% endblock %}

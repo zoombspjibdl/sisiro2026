@@ -1,0 +1,7 @@
+/* Tidak ada import Google Fonts - gunakan font lokal dari unfold */
+
+/* Sembunyikan tombol Filters unfold di semua halaman */
+a[class*="lg:rounded-t-default"][class*="lg:pb-11"],
+a[class*="lg:pb-11"][class*="border-base-200"] {
+    display: none !important;
+}

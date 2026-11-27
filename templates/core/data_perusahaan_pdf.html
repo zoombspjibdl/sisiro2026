@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Data Perusahaan - {{ f.nama_perusahaan }}</title>
+<style>
+  @page { size: A4 portrait; margin: 30mm 18mm 18mm 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 10pt; color: #000; background: #fff; line-height: 1.35; }
+
+  .form-code { text-align: right; font-size: 8pt; margin-bottom: 6px; }
+  .kop { margin-bottom: 16px; }
+  .kop2 { margin-bottom: 28px; }
+
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .meta-table td { padding: 2px 4px; vertical-align: top; font-size: 10pt; }
+  .meta-label { width: 110px; }
+  .meta-label-en { font-style: italic; font-size: 8.5pt; color: #333; }
+  .meta-colon { width: 14px; }
+
+  .tujuan { margin: 10px 0 14px; }
+  .tujuan .greet { margin-bottom: 4px; }
+  .tujuan .en { font-style: italic; font-size: 9pt; color: #333; }
+  .tujuan .bold { font-weight: bold; }
+
+  p { margin-bottom: 8px; text-align: justify; }
+  p.en { font-style: italic; font-size: 9pt; color: #333; margin-top: -4px; }
+
+  .coret { text-decoration: none; }
+  .coret.tidak-terpilih { text-decoration: line-through; color: #555; }
+  .coret.terpilih { font-weight: bold; text-decoration: underline; }
+
+  table.data-tbl { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9pt; }
+  table.data-tbl td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+  table.data-tbl td.num { width: 22px; text-align: center; }
+  table.data-tbl td.label { width: 34%; }
+  table.data-tbl td.label .en { display: block; font-style: italic; font-size: 8pt; color: #333; }
+  table.data-tbl td.colon { width: 12px; border-left: none; border-right: none; text-align: center; }
+  table.data-tbl td.value { width: 46%; }
+
+  .footnote { font-size: 8pt; margin-top: 10px; }
+  .footnote .en { font-style: italic; color: #333; }
+
+  .page-break { page-break-before: always; }
+
+  .ttd-block { margin-top: 8px; text-align: center; width: 260px; }
+  .ttd-block .jabatan { font-weight: bold; }
+  .ttd-block .jabatan-en { font-style: italic; font-size: 9pt; color: #333; margin-bottom: 60px; }
+  .ttd-block .nama { text-decoration: underline; font-weight: bold; }
+
+  .catatan-box { margin-top: 60px; font-size: 8.5pt; border-top: 1px solid #999; padding-top: 10px; }
+  .catatan-box p { margin-bottom: 6px; text-align: left; }
+  .catatan-box .en { font-style: italic; color: #333; }
+
+  .page-number { position: fixed; bottom: 10mm; right: 0; font-size: 8pt; color: #666; }
+
+  .print-notice {
+    background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+    border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+    font-family: Arial, sans-serif; font-size: 10pt;
+  }
+  .print-notice b { display: block; margin-bottom: 2px; }
+  @media print {
+    .print-notice { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-notice">
+  <b>&#9888; Sebelum mencetak / menyimpan sebagai PDF:</b>
+  Pastikan surat ini dicetak di atas <b>kertas berkop surat perusahaan</b>
+  (ada ruang kosong &plusmn;3cm di bagian atas tiap halaman untuk logo dan alamat perusahaan Anda).
+  Catatan ini tidak akan ikut tercetak.
+</div>
+
+<!-- ===== HALAMAN 1 ===== -->
+<div class="form-code">F.R.MS-SS.19</div>
+<div class="kop"></div>
+
+<table class="meta-table">
+  <tr>
+    <td class="meta-label">Nomor <span class="meta-label-en">(Number)</span></td>
+    <td class="meta-colon">:</td>
+    <td>{{ f.nomor_surat_permohonan|default:"-" }}</td>
+    <td style="width:60px;"></td>
+    <td class="meta-label" style="width:230px;">Tempat, Tanggal, Bulan, Tahun <span class="meta-label-en">(Place, Date, Month, Year)</span></td>
+    <td class="meta-colon">:</td>
+    <td>
+      {{ f.tempat_tanda_tangan|default:"-" }},
+      {% now "d F Y" %}
+    </td>
+  </tr>
+  <tr>
+    <td class="meta-label">Lampiran <span class="meta-label-en">(Attachment)</span></td>
+    <td class="meta-colon">:</td>
+    <td colspan="5">{{ jumlah_lampiran }} berkas</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Perihal <span class="meta-label-en">(Subject)</span></td>
+    <td class="meta-colon">:</td>
+    <td colspan="5">Data Perusahaan <span class="meta-label-en">(Company Data)</span></td>
+  </tr>
+</table>
+
+<div class="tujuan">
+  <div class="greet">Yth. <span class="en">(The honorable):</span></div>
+  <div class="bold">Kepala Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung</div>
+  <div class="en">(Head of Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung)</div>
+  <div>Jl. Soekarno-Hatta No. 51 Rajabasa</div>
+  <div>di- <span class="en">(At-)</span></div>
+  <div class="bold" style="text-decoration:underline;">Bandar Lampung</div>
+</div>
+
+<p>
+  Untuk melengkapi surat permohonan
+  {% for s in jenis_sertifikasi_lengkap %}
+  <span class="coret {% if s.checked %}terpilih{% else %}tidak-terpilih{% endif %}">{{ s.label }}</span>{% if not forloop.last %} /{% endif %}
+  {% endfor %}
+  (*) kami nomor: {{ f.nomor_surat_permohonan|default:"........." }},
+  Tanggal {% if f.tanggal_tanda_tangan %}{{ f.tanggal_tanda_tangan|date:"d F Y" }}{% else %}.........{% endif %},
+  kami sampaikan data perusahaan sebagai berikut:
+</p>
+<p class="en">
+  (To complete the application letter for ISO 9001:2015 Quality Management System Certification / Product Certification (SNI) /
+  HACCP Certification / Food Safety Management System Certification 22000:2018 / Environmental Management System Certification 14000:2018 (*),
+  Letter Number: {{ f.nomor_surat_permohonan|default:"........." }},
+  Letter Date: {% if f.tanggal_tanda_tangan %}{{ f.tanggal_tanda_tangan|date:"d F Y" }}{% else %}.........{% endif %},
+  we hereby submit the company data as follows:)
+</p>
+
+<table class="data-tbl">
+  <tr>
+    <td class="num">1.</td>
+    <td class="label">Nama Perusahaan<span class="en">(Company Name)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.nama_perusahaan }}</td>
+  </tr>
+  <tr>
+    <td class="num">2.</td>
+    <td class="label">Importir<span class="en">(Importer)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.importir|default:"-" }}</td>
+  </tr>
+  <tr>
+    <td class="num">3.</td>
+    <td class="label">Alamat<span class="en">(Address)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.alamat_kantor }}</td>
+  </tr>
+  <tr>
+    <td class="num">4.</td>
+    <td class="label">Lokasi Pabrik<span class="en">(Factory Location)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.alamat_pabrik }}</td>
+  </tr>
+  <tr>
+    <td class="num">5.</td>
+    <td class="label">Direksi<span class="en">(Director)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.direksi|default:"-" }}</td>
+  </tr>
+  <tr>
+    <td class="num">6.</td>
+    <td class="label">Penanggung Jawab Pabrik<span class="en">(Factory Responsible Person)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.penanggung_jawab_pabrik|default:"-" }}</td>
+  </tr>
+  <tr>
+    <td class="num">7.</td>
+    <td class="label">Nama Produk (**)<span class="en">(Product Name)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{% for mp in f.merek_produk.all %}{{ mp.komoditi|default:"-" }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+  </tr>
+  <tr>
+    <td class="num">8.</td>
+    <td class="label">Merek (**)<span class="en">(Trademark)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{% for mp in f.merek_produk.all %}{{ mp.merek_dagang|default:"-" }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+  </tr>
+  <tr>
+    <td class="num">9.</td>
+    <td class="label">Contoh Label Kemasan (**)<span class="en">(Packaging Label Illustration)</span></td>
+    <td class="colon">:</td>
+    <td class="value">Terlampir <span class="en">(Attached)</span></td>
+  </tr>
+  <tr>
+    <td class="num">10.</td>
+    <td class="label">Standar yang diacu (SNI) (**)<span class="en">(Reference Standard (SNI))</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ standar_produk }}</td>
+  </tr>
+  <tr>
+    <td class="num">11.</td>
+    <td class="label">Sistem Manajemen<span class="en">(Management System)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ sistem_manajemen }}</td>
+  </tr>
+  <tr>
+    <td class="num">12.</td>
+    <td class="label">Tipe Sertifikasi (**)<span class="en">(Type of certification)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.get_tipe_sertifikasi_display|default:"-" }}</td>
+  </tr>
+  <tr>
+    <td class="num">13.</td>
+    <td class="label">Nomor Izin Berusaha<span class="en">(Business Identification Number)</span></td>
+    <td class="colon">:</td>
+    <td class="value">{{ f.nomor_izin_berusaha|default:"-" }}</td>
+  </tr>
+  <tr>
+    <td class="num">14.</td>
+    <td class="label">Daftar Isian Permohonan (yang telah diisi)<span class="en">(Completed Application Form)</span></td>
+    <td class="colon">:</td>
+    <td class="value">Terlampir <span class="en">(Attached)</span></td>
+  </tr>
+  <tr>
+    <td class="num">15.</td>
+    <td class="label">Bagan alir proses produksi (untuk tipe 4/5) (**)<span class="en">(Production flow diagram for type 4/5)</span></td>
+    <td class="colon">:</td>
+    <td class="value">Terlampir <span class="en">(Attached)</span></td>
+  </tr>
+  <tr>
+    <td class="num">16.</td>
+    <td class="label">Dokumen Sistem Manajemen (untuk tipe 5)<span class="en">(Management System Documents for Type 5)</span></td>
+    <td class="colon">:</td>
+    <td class="value">Terlampir <span class="en">(Attached)</span></td>
+  </tr>
+</table>
+
+<p>Sebagai bahan pertimbangan terlampir disampaikan kelengkapan dokumen-dokumen yang diperlukan untuk dapat diproses lebih lanjut. Demikian atas perhatian dan kerjasamanya, kami ucapkan terima kasih.</p>
+<p class="en">(For your consideration, we enclose the complete documents/attachments required for further processing. Thank you for your attention and cooperation.)</p>
+
+<div class="page-number">1/2</div>
+
+<!-- ===== HALAMAN 2 ===== -->
+<div class="page-break"></div>
+<div class="form-code">F.R.MS-SS.19</div>
+<div class="kop2"></div>
+
+<div class="ttd-block">
+  <div class="jabatan">Pimpinan Perusahaan</div>
+  <div class="jabatan-en">(Company Director)</div>
+  <div class="nama">({{ f.nama_penandatangan|default:"...................................." }})</div>
+</div>
+
+<div class="catatan-box">
+  <p><b>Catatan <span class="en">(Notes):</span></b></p>
+  <p>(*) Coret yang tidak perlu <span class="en">(Cross the unnecessary ones)</span></p>
+  <p>(**) Diisi untuk pendaftaran SPPT SNI <span class="en">(Special addition for product certification)</span></p>
+  <p style="margin-top:10px;">Format ini dibuat dalam 2 bahasa (Indonesia &ndash; Inggris), mohon untuk mengisi dengan bahasa yang sesuai dan tidak menghilangkan identitas dokumen (nomor, revisi, edisi dan tanggal format).</p>
+  <p class="en">This form is available in 2 languages (Indonesia &ndash; English), please fill in the appropriate language and do not remove the identity of this form (such as number, revision, edition and date of format).</p>
+</div>
+
+<div class="page-number">2/2</div>
+
+</body>
+</html>

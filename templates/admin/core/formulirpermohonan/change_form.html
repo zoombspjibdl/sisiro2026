@@ -1,0 +1,129 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}{{ block.super }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+/* Invoice inline styling */
+.inline-group[id*="invoice"] .inline-related,
+.inline-group .inline-related:has(.field-bukti_bayar_card) {
+    background: #fff;
+    border: 2px solid #e0f2fe;
+    border-radius: 14px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(29,78,216,0.07);
+    margin-top: 8px;
+}
+
+/* Header inline invoice */
+.inline-group[id*="invoice"] h3,
+.inline-group .inline-related:has(.field-bukti_bayar_card) h3 {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    color: #fff !important;
+    padding: 14px 20px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Field rows inside invoice inline */
+.inline-group[id*="invoice"] .form-row,
+.inline-group .inline-related:has(.field-bukti_bayar_card) .form-row {
+    padding: 14px 20px;
+    border-bottom: 1px solid #f0f9ff;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    align-items: start;
+    gap: 12px;
+}
+
+.inline-group[id*="invoice"] .form-row:last-child,
+.inline-group .inline-related:has(.field-bukti_bayar_card) .form-row:last-child {
+    border-bottom: none;
+}
+
+.inline-group[id*="invoice"] label,
+.inline-group .inline-related:has(.field-bukti_bayar_card) label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-top: 4px;
+}
+
+/* Status badge in select */
+.inline-group[id*="invoice"] select,
+.inline-group .inline-related:has(.field-bukti_bayar_card) select {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    max-width: 260px;
+}
+
+/* File input */
+.inline-group[id*="invoice"] input[type=file],
+.inline-group .inline-related:has(.field-bukti_bayar_card) input[type=file] {
+    border: 2px dashed #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 16px;
+    background: #f8faff;
+    font-size: 13px;
+    width: 100%;
+    max-width: 420px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.inline-group[id*="invoice"] input[type=file]:hover,
+.inline-group .inline-related:has(.field-bukti_bayar_card) input[type=file]:hover {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+}
+
+/* Textarea catatan */
+.inline-group[id*="invoice"] textarea,
+.inline-group .inline-related:has(.field-bukti_bayar_card) textarea {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    width: 100%;
+    max-width: 420px;
+    resize: vertical;
+    min-height: 70px;
+}
+
+/* Add button */
+.inline-group[id*="invoice"] .add-row a,
+.inline-group .inline-related:has(.field-bukti_bayar_card) .add-row a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    background: #1d4ed8;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    margin: 12px 20px;
+    transition: background 0.15s;
+}
+.inline-group[id*="invoice"] .add-row a:hover {
+    background: #1e40af;
+}
+
+/* Empty state */
+.inline-group[id*="invoice"] .empty-form,
+.inline-group .inline-related:has(.field-bukti_bayar_card) .empty-form {
+    display: none;
+}
+</style>
+{% endblock %}

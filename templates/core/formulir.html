@@ -1,0 +1,743 @@
+{% extends 'core/base.html' %}
+{% block title %}Formulir Permohonan SNI - {{ step_labels|slice:step|last }}{% endblock %}
+{% block content %}
+
+<!-- Step indicator -->
+<div class="steps">
+    {% for label in step_labels %}
+    <div class="step-item {% if forloop.counter0 == step %}active{% elif forloop.counter0 < step %}done{% endif %}">
+        {{ forloop.counter }}. {{ label }}
+    </div>
+    {% endfor %}
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- SEKSI I -->
+    {% if step == 0 %}
+    <div class="card">
+        <h2>I. Keterangan Umum</h2>
+
+        <div class="form-group">
+            <label>{{ form.jenis_standar_list.label }}</label>
+            <div class="motivasi-list">{{ form.jenis_standar_list }}</div>
+            {{ form.jenis_standar_list.errors }}
+            <small style="color:#64748b;font-size:12px;">
+                Centang <strong>Sertifikasi Produk SNI</strong> untuk sertifikasi produk standar.
+                <strong>ISO 9001</strong> untuk sistem manajemen mutu. <strong>HACCP</strong> untuk keamanan pangan.
+                Boleh centang lebih dari satu jika mengajukan beberapa standar sekaligus.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.jenis_permohonan.label }}</label>
+            {{ form.jenis_permohonan }}
+            {{ form.jenis_permohonan.errors }}
+            <small style="color:#64748b;font-size:12px;">
+                Pilih <strong>Sertifikasi Awal</strong> untuk permohonan baru.
+                <strong>Surveilen</strong> dan <strong>Resertifikasi</strong> untuk perusahaan yang sudah memiliki sertifikat.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:400;">
+                {{ form.perluasan_ruang_lingkup }} {{ form.perluasan_ruang_lingkup.label }}
+            </label>
+            {{ form.perluasan_ruang_lingkup.errors }}
+            <small style="color:#64748b;font-size:12px;">
+                Centang jika permohonan <strong>Surveilen</strong>/<strong>Resertifikasi</strong> ini juga menambah produk atau ruang lingkup sertifikasi.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.jenis_industri.label }}</label>
+            {{ form.jenis_industri }}
+            {{ form.jenis_industri.errors }}
+        </div>
+
+        <div class="form-group">
+            <label>Sudah memiliki akun SIINAS?</label>
+            <div style="display:flex;gap:20px;margin-top:6px;">
+                <label style="display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
+                    <input type="radio" name="punya_akun_siinas" value="True"
+                        {% if form.punya_akun_siinas.value %}checked{% endif %}
+                        onchange="toggleSiinas(this.value)">
+                    Ya
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
+                    <input type="radio" name="punya_akun_siinas" value="False"
+                        {% if not form.punya_akun_siinas.value %}checked{% endif %}
+                        onchange="toggleSiinas(this.value)">
+                    Tidak
+                </label>
+            </div>
+            {{ form.punya_akun_siinas.errors }}
+        </div>
+
+        <div class="form-group" id="siinas-nomor-wrap" style="{% if not form.punya_akun_siinas.value %}display:none;{% endif %}">
+            <label>{{ form.nomor_akun_siinas.label }}</label>
+            {{ form.nomor_akun_siinas }}
+            {{ form.nomor_akun_siinas.errors }}
+            <small style="color:#64748b;font-size:12px;">Masukkan nomor atau username akun SIINAS yang dimiliki perusahaan.</small>
+        </div>
+
+        <h3>Data Pemohon</h3>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.nama_pemohon.label }}</label>
+                {{ form.nama_pemohon }}{{ form.nama_pemohon.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.jabatan_pemohon.label }}</label>
+                {{ form.jabatan_pemohon }}{{ form.jabatan_pemohon.errors }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>{{ form.alamat_pemohon.label }}</label>
+            {{ form.alamat_pemohon }}{{ form.alamat_pemohon.errors }}
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.telepon_pemohon.label }}</label>
+                {{ form.telepon_pemohon }}{{ form.telepon_pemohon.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.fax_pemohon.label }} (opsional)</label>
+                {{ form.fax_pemohon }}{{ form.fax_pemohon.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.email_pemohon.label }}</label>
+                {{ form.email_pemohon }}{{ form.email_pemohon.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.kewarganegaraan.label }}</label>
+                {{ form.kewarganegaraan }}{{ form.kewarganegaraan.errors }}
+            </div>
+        </div>
+
+        <h3>Data Perusahaan</h3>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.nama_perusahaan.label }}</label>
+                {{ form.nama_perusahaan }}{{ form.nama_perusahaan.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.bentuk_badan_hukum.label }}</label>
+                {{ form.bentuk_badan_hukum }}{{ form.bentuk_badan_hukum.errors }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>{{ form.alamat_kantor.label }}</label>
+            {{ form.alamat_kantor }}{{ form.alamat_kantor.errors }}
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.telepon_kantor.label }}</label>
+                {{ form.telepon_kantor }}{{ form.telepon_kantor.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.npwp_perusahaan.label }}</label>
+                {{ form.npwp_perusahaan }}{{ form.npwp_perusahaan.errors }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>{{ form.alamat_pabrik.label }}</label>
+            {{ form.alamat_pabrik }}{{ form.alamat_pabrik.errors }}
+        </div>
+        <div class="form-group">
+            <label>{{ form.telepon_pabrik.label }}</label>
+            {{ form.telepon_pabrik }}{{ form.telepon_pabrik.errors }}
+        </div>
+
+        <h3>Akte Notaris</h3>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.akte_notaris_nomor.label }}</label>
+                {{ form.akte_notaris_nomor }}{{ form.akte_notaris_nomor.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.akte_notaris_tanggal.label }}</label>
+                {{ form.akte_notaris_tanggal }}{{ form.akte_notaris_tanggal.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.nama_notaris.label }}</label>
+                {{ form.nama_notaris }}{{ form.nama_notaris.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.izin_usaha_industri.label }}</label>
+                {{ form.izin_usaha_industri }}{{ form.izin_usaha_industri.errors }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>{{ form.nomor_izin_berusaha.label }}</label>
+            {{ form.nomor_izin_berusaha }}{{ form.nomor_izin_berusaha.errors }}
+        </div>
+        <div class="form-group">
+            <label>{{ form.alamat_notaris.label }}</label>
+            {{ form.alamat_notaris }}{{ form.alamat_notaris.errors }}
+        </div>
+
+        <h3>Informasi Tambahan</h3>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.direksi.label }}</label>
+                {{ form.direksi }}{{ form.direksi.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.penanggung_jawab_pabrik.label }}</label>
+                {{ form.penanggung_jawab_pabrik }}{{ form.penanggung_jawab_pabrik.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.importir.label }}</label>
+                {{ form.importir }}{{ form.importir.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.tipe_sertifikasi.label }}</label>
+                {{ form.tipe_sertifikasi }}{{ form.tipe_sertifikasi.errors }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label>{{ form.penanggung_jawab_mutu.label }}</label>
+            {{ form.penanggung_jawab_mutu }}{{ form.penanggung_jawab_mutu.errors }}
+        </div>
+        <div class="form-group">
+            <label>{{ form.keanggotaan_asosiasi.label }}</label>
+            {{ form.keanggotaan_asosiasi }}{{ form.keanggotaan_asosiasi.errors }}
+        </div>
+        <div class="form-group" id="div_struktur_organisasi_file">
+            <label>{{ form.struktur_organisasi_file.label }}</label>
+            {{ form.struktur_organisasi_file }}{{ form.struktur_organisasi_file.errors }}
+        </div>
+        <div class="form-group">
+            <label>{{ form.denah_pabrik.label }}</label>
+            {{ form.denah_pabrik }}
+            <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.multi_lokasi_pabrik }}<label>{{ form.multi_lokasi_pabrik.label }}</label>
+            </div>
+        </div>
+        <div class="form-group conditional" id="div_lokasi_sama">
+            <label>{{ form.lokasi_sama_sebutkan.label }}</label>
+            {{ form.lokasi_sama_sebutkan }}
+        </div>
+        <div class="form-group conditional" id="div_audit_lokasi">
+            <div class="checkbox-row">
+                {{ form.audit_per_lokasi }}<label>{{ form.audit_per_lokasi.label }}</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.pernah_konsultasi_sistem }}<label>{{ form.pernah_konsultasi_sistem.label }}</label>
+            </div>
+        </div>
+        <div class="form-group conditional" id="div_konsultan">
+            <label>{{ form.nama_konsultan.label }}</label>
+            {{ form.nama_konsultan }}
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.ada_subkontrak_fungsi }}<label>{{ form.ada_subkontrak_fungsi.label }}</label>
+            </div>
+        </div>
+        <div class="form-group conditional" id="div_detail_subkontrak">
+            <label>{{ form.detail_subkontrak.label }}</label>
+            {{ form.detail_subkontrak }}
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.automasi_tinggi }}<label>{{ form.automasi_tinggi.label }}</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.pernah_sertifikasi_lain }}<label>{{ form.pernah_sertifikasi_lain.label }}</label>
+            </div>
+        </div>
+
+        <!-- Formset sertifikasi sebelumnya -->
+        {% if formset %}
+        <div class="conditional" id="div_sertifikasi_lain">
+            <h3>Daftar Sertifikasi Sebelumnya</h3>
+            {{ formset.management_form }}
+            <table class="formset-table">
+                <thead>
+                    <tr>
+                        <th>Bidang Sertifikasi</th>
+                        <th>Lembaga</th>
+                        <th>Standar Teknis</th>
+                        <th>Hapus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fs in formset %}
+                    <tr>
+                        <td>{{ fs.bidang_sertifikasi }}</td>
+                        <td>{{ fs.lembaga_sertifikasi }}</td>
+                        <td>{{ fs.standar_teknis }}</td>
+                        <td>{{ fs.DELETE }}</td>
+                        {{ fs.id }}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- SEKSI II -->
+    {% if step == 1 %}
+    <div class="card">
+        <h2>II. Lingkup Sertifikasi</h2>
+
+        <h3>Bagian 1 – Produk</h3>
+        <div class="form-group">
+            <label>{{ form.ruang_lingkup_sni.label }}</label>
+            <div style="max-height:260px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; background:#fff;">
+                {{ form.ruang_lingkup_sni }}
+            </div>
+            {{ form.ruang_lingkup_sni.errors }}
+            <small style="color:#64748b; display:block; margin-top:4px;">Bisa pilih lebih dari satu, sesuaikan dengan Standar Sertifikasi yang dipilih (misal SNI dan HACCP sekaligus).</small>
+            <small style="color:#64748b; display:block; margin-top:4px;">Pilihan menyesuaikan Standar Sertifikasi yang dicentang di langkah I. Keterangan Umum.</small>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.sni_digunakan.label }}</label>
+                {{ form.sni_digunakan }}{{ form.sni_digunakan.errors }}
+            </div>
+        </div>
+
+        {% if formset3 %}
+        <h3>Merek &amp; Jenis Produk</h3>
+        <small style="color:#64748b; display:block; margin-bottom:8px;">Tambahkan tiap merek dengan jenis produknya masing-masing. Kosongkan baris yang tidak dipakai.</small>
+        {{ formset3.management_form }}
+        <table class="formset-table">
+            <thead>
+                <tr><th>Merek Dagang</th><th>Tipe/Jenis Produk</th><th>Komoditi</th>{% if not instance.punya_akun_siinas %}<th>Sertifikat Merek</th>{% endif %}<th>Hapus</th></tr>
+            </thead>
+            <tbody id="tbody-merek-produk">
+                {% for fs in formset3 %}
+                <tr>
+                    <td>{{ fs.merek_dagang }}</td>
+                    <td>{{ fs.tipe_jenis_produk }}</td>
+                    <td>{{ fs.komoditi }}</td>
+                    {% if not instance.punya_akun_siinas %}
+                    <td>
+                        {% if fs.instance.sertifikat_merek %}<a href="{{ fs.instance.sertifikat_merek.url }}" target="_blank" class="existing-file-link" style="display:block; font-size:11px; margin-bottom:4px;">Lihat file</a>{% endif %}
+                        {{ fs.sertifikat_merek }}
+                    </td>
+                    {% endif %}
+                    <td style="text-align:center;">
+                        <span style="display:none;">{{ fs.DELETE }}</span>
+                        <button type="button" onclick="toggleHapusBarisMerek(this)" title="Hapus baris ini" style="background:none; border:none; cursor:pointer; padding:4px;">
+                            <i class="ph ph-trash" style="font-size:16px; color:#ef4444;"></i>
+                        </button>
+                    </td>
+                    {{ fs.id }}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="text-align:right; margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisMerekProduk()">Tambah</button>
+        </div>
+        {% endif %}
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.kapasitas_produksi_per_tahun.label }}</label>
+                {{ form.kapasitas_produksi_per_tahun }}{{ form.kapasitas_produksi_per_tahun.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.tahun_mulai_produksi.label }}</label>
+                {{ form.tahun_mulai_produksi }}{{ form.tahun_mulai_produksi.errors }}
+            </div>
+        </div>
+        {% if not instance.punya_akun_siinas %}
+        <div class="row">
+            <div class="form-group">
+                <label>{{ form.file_izin_merek.label }}</label>
+                {{ form.file_izin_merek }}{{ form.file_izin_merek.errors }}
+            </div>
+            <div class="form-group">
+                <label>{{ form.file_lisensi_merek.label }}</label>
+                {{ form.file_lisensi_merek }}{{ form.file_lisensi_merek.errors }}
+            </div>
+        </div>
+        {% else %}
+        <div class="form-group" style="color:#6b7280; font-size:13px; font-style:italic;">Sertifikat Merek &amp; Lisensi Merek tidak perlu diupload — data sudah tersedia di SIINAS.</div>
+        {% endif %}
+        <div class="form-group">
+            <div class="checkbox-row">
+                {{ form.produksi_berdasarkan_lisensi }}<label>{{ form.produksi_berdasarkan_lisensi.label }}</label>
+            </div>
+        </div>
+        <div class="form-group conditional" id="div_asal_lisensi">
+            <label>{{ form.asal_lisensi.label }}</label>
+            {{ form.asal_lisensi }}
+        </div>
+
+        <h3>Bagian 2 – Organisasi</h3>
+        <div class="form-group">
+            <label>{{ form.diagram_bisnis_file.label }}</label>
+            {{ form.diagram_bisnis_file }}{{ form.diagram_bisnis_file.errors }}
+        </div>
+        <div class="form-group"><div class="checkbox-row">{{ form.berdasarkan_subkontrak }}<label>{{ form.berdasarkan_subkontrak.label }}</label></div></div>
+        <div class="form-group"><div class="checkbox-row">{{ form.memberikan_subkontrak }}<label>{{ form.memberikan_subkontrak.label }}</label></div></div>
+        <div class="form-group"><div class="checkbox-row">{{ form.menerbitkan_perintah_kerja }}<label>{{ form.menerbitkan_perintah_kerja.label }}</label></div></div>
+        <div class="form-group conditional" id="div_identifikasi_batch">
+            <div class="checkbox-row">{{ form.perintah_kerja_identifikasi_batch }}<label>{{ form.perintah_kerja_identifikasi_batch.label }}</label></div>
+        </div>
+        <div class="form-group"><div class="checkbox-row">{{ form.identifikasi_pada_kontainer }}<label>{{ form.identifikasi_pada_kontainer.label }}</label></div></div>
+        <div class="form-group">
+            <label>{{ form.cara_pisah_produk_tidak_sesuai.label }}</label>
+            {{ form.cara_pisah_produk_tidak_sesuai }}
+            <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small>
+        </div>
+
+        <h3>Bagian 3 – Bahan Baku</h3>
+        <div class="form-group"><label>{{ form.jenis_bahan_baku.label }}</label>{{ form.jenis_bahan_baku }}</div>
+        <div class="form-group"><label>{{ form.spesifikasi_bahan_baku.label }}</label>{{ form.spesifikasi_bahan_baku }} <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small></div>
+        <div class="form-group"><label>{{ form.supplier_utama.label }}</label>{{ form.supplier_utama }} <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small></div>
+
+        <h3>Bagian 4 – Proses Produksi</h3>
+        {% if not instance.punya_akun_siinas %}
+        <div class="form-group"><label>{{ form.diagram_alir_proses_file.label }}</label>{{ form.diagram_alir_proses_file }}</div>
+        {% else %}
+        <div class="form-group" style="color:#6b7280; font-size:13px; font-style:italic;">Diagram Alir Proses tidak perlu diupload — data sudah tersedia di SIINAS.</div>
+        {% endif %}
+        <div class="form-group"><label>{{ form.tahapan_proses_kritis.label }}</label>{{ form.tahapan_proses_kritis }}</div>
+
+        <h3>Bagian 5 – Peralatan</h3>
+        <div class="form-group"><label>{{ form.daftar_mesin_produksi.label }}</label>{{ form.daftar_mesin_produksi }} <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small></div>
+        <div class="form-group"><label>{{ form.peralatan_inspeksi_pengujian.label }}</label>{{ form.peralatan_inspeksi_pengujian }} <small style="color:#64748b; display:block; margin-top:4px;">Atau tulis 'terlampir' di sini dan upload dokumennya di halaman Upload Dokumen Perusahaan.</small></div>
+        <div class="form-group"><div class="checkbox-row">{{ form.pengujian_di_lab_sendiri }}<label>{{ form.pengujian_di_lab_sendiri.label }}</label></div></div>
+        <div class="form-group"><div class="checkbox-row">{{ form.kerjasama_lab_independen }}<label>{{ form.kerjasama_lab_independen.label }}</label></div></div>
+        <div class="form-group"><label>{{ form.nama_laboratorium.label }}</label>{{ form.nama_laboratorium }}</div>
+        <div class="form-group"><label>{{ form.file_perjanjian_uji.label }}</label>{{ form.file_perjanjian_uji }}</div>
+        <div class="form-group conditional" id="div_laporan_uji">
+            <label>{{ form.file_laporan_pengujian.label }}</label>{{ form.file_laporan_pengujian }}
+        </div>
+
+        <h3>Bagian 6 – Dokumentasi</h3>
+        {% if formset4 %}
+        <div class="form-group">
+            <label>Dokumen Mutu (bisa lebih dari 1 file)</label>
+            {{ formset4.management_form }}
+            <table class="formset-table">
+                <thead><tr><th>File</th><th>Keterangan</th><th>Hapus</th></tr></thead>
+                <tbody id="tbody-dokumen-mutu">
+                    {% for fs in formset4 %}
+                    <tr>
+                        <td>
+                            {% if fs.instance.file %}<a href="{{ fs.instance.file.url }}" target="_blank" class="existing-file-link" style="display:block; font-size:11px; margin-bottom:4px;">Lihat file</a>{% endif %}
+                            {{ fs.file }}
+                        </td>
+                        <td>{{ fs.keterangan }}</td>
+                        <td style="text-align:center;">
+                            <span style="display:none;">{{ fs.DELETE }}</span>
+                            <button type="button" onclick="toggleHapusBarisMerek(this)" title="Hapus baris ini" style="background:none; border:none; cursor:pointer; padding:4px;">
+                                <i class="ph ph-trash" style="font-size:16px; color:#ef4444;"></i>
+                            </button>
+                        </td>
+                        {{ fs.id }}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div style="text-align:right; margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="tambahBarisDokumenMutu()">Tambah</button>
+            </div>
+        </div>
+        {% endif %}
+        <div class="row">
+            <div class="form-group"><label>{{ form.file_daftar_dokumen_induk.label }}</label>{{ form.file_daftar_dokumen_induk }}</div>
+        </div>
+        <div class="form-group"><label>{{ form.sistem_manajemen_dipakai.label }}</label>{{ form.sistem_manajemen_dipakai }}</div>
+
+        <h3>Bagian 7 – Pembubuhan Tanda SNI</h3>
+        {% if not instance.punya_akun_siinas %}
+        <div class="form-group"><label>{{ form.ilustrasi_tanda_sni_file.label }}</label>{{ form.ilustrasi_tanda_sni_file }}</div>
+        {% else %}
+        <div class="form-group" style="color:#6b7280; font-size:13px; font-style:italic;">Ilustrasi Pembubuhan Tanda SNI tidak perlu diupload — data sudah tersedia di SIINAS.</div>
+        {% endif %}
+        <div class="form-group"><label>{{ form.tahapan_pembubuhan_sni.label }}</label>{{ form.tahapan_pembubuhan_sni }}</div>
+    </div>
+    {% endif %}
+
+    <!-- SEKSI III -->
+    {% if step == 2 %}
+    <div class="card">
+        <h2>III. Tenaga Kerja</h2>
+        <div class="form-group">
+            <label>{{ form.total_tenaga_kerja.label }}</label>
+            {{ form.total_tenaga_kerja }}{{ form.total_tenaga_kerja.errors }}
+        </div>
+        <h3>Tenaga Kerja Langsung Terlatih</h3>
+        <div class="row">
+            <div class="form-group"><label>{{ form.tk_produksi.label }}</label>{{ form.tk_produksi }}</div>
+            <div class="form-group"><label>{{ form.tk_quality_control.label }}</label>{{ form.tk_quality_control }}</div>
+        </div>
+        <div class="row">
+            <div class="form-group"><label>{{ form.tk_perawatan.label }}</label>{{ form.tk_perawatan }}</div>
+            <div class="form-group"><label>{{ form.internal_auditor.label }}</label>{{ form.internal_auditor }}</div>
+        </div>
+        <h3>Tenaga Kerja Tidak Langsung</h3>
+        <div class="row">
+            <div class="form-group"><label>{{ form.tk_staf.label }}</label>{{ form.tk_staf }}</div>
+            <div class="form-group"><label>{{ form.tk_non_staf.label }}</label>{{ form.tk_non_staf }}</div>
+        </div>
+        <h3>Tenaga Ahli</h3>
+        <div class="row">
+            <div class="form-group"><label>{{ form.tenaga_ahli_indonesia.label }}</label>{{ form.tenaga_ahli_indonesia }}</div>
+            <div class="form-group"><label>{{ form.tenaga_ahli_asing.label }}</label>{{ form.tenaga_ahli_asing }}</div>
+        </div>
+        <h3>Shift Kerja</h3>
+        <div class="form-group"><div class="checkbox-row">{{ form.kerja_shift }}<label>{{ form.kerja_shift.label }}</label></div></div>
+        <div class="form-group conditional" id="div_shift">
+            <div class="form-group"><label>{{ form.jumlah_shift.label }}</label>{{ form.jumlah_shift }}</div>
+            <div class="form-group"><div class="checkbox-row">{{ form.pekerjaan_shift_sama }}<label>{{ form.pekerjaan_shift_sama.label }}</label></div></div>
+            <div class="form-group" id="div_jumlah_pekerja_sama">
+                <label>{{ form.jumlah_pekerja_per_shift.label }}</label>{{ form.jumlah_pekerja_per_shift }}
+            </div>
+            <div class="form-group" id="div_jumlah_pekerja_beda">
+                <label>{{ form.detail_pekerja_per_shift.label }}</label>{{ form.detail_pekerja_per_shift }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SEKSI IV & VI -->
+    {% if step == 3 %}
+    <div class="card">
+        <h2>IV. Pemasaran</h2>
+        <div class="form-group"><label>{{ form.pemasaran_lokal.label }}</label>{{ form.pemasaran_lokal }}{{ form.pemasaran_lokal.errors }}</div>
+        <div class="form-group"><label>{{ form.ekspor_asean.label }} (opsional)</label>{{ form.ekspor_asean }}</div>
+        <div class="form-group"><label>{{ form.ekspor_negara_lain.label }} (opsional)</label>{{ form.ekspor_negara_lain }}</div>
+        <div class="form-group"><label>{{ form.persyaratan_mutu_pasar.label }}</label>{{ form.persyaratan_mutu_pasar }}</div>
+
+        {% if formset2 %}
+        <h3>Volume Produksi (3 Tahun Terakhir)</h3>
+        {{ formset2.management_form }}
+        <table class="formset-table">
+            <thead>
+                <tr><th>Tahun</th><th>Jenis Produk</th><th>Spesifikasi</th><th>Jumlah Produksi</th><th>Hapus</th></tr>
+            </thead>
+            <tbody>
+                {% for fs in formset2 %}
+                <tr>
+                    <td>{{ fs.tahun }}</td>
+                    <td>{{ fs.jenis_produk }}</td>
+                    <td>{{ fs.spesifikasi }}</td>
+                    <td>{{ fs.jumlah_produksi }}</td>
+                    <td>{{ fs.DELETE }}</td>
+                    {{ fs.id }}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <h2 style="margin-top:28px;">VI. Lain-lain</h2>
+        <div class="form-group">
+            <label>{{ form.motivasi_sertifikasi.label }}</label>
+            <div class="motivasi-list">{{ form.motivasi_sertifikasi }}</div>
+            {{ form.motivasi_sertifikasi.errors }}
+        </div>
+        <div class="form-group conditional" id="div_motivasi_lain">
+            <label>{{ form.motivasi_lainnya.label }}</label>
+            {{ form.motivasi_lainnya }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- TANDA TANGAN -->
+    {% if step == 4 %}
+    <div class="card">
+        <h2>Tanda Tangan & Pernyataan</h2>
+        <div class="row">
+            <div class="form-group"><label>{{ form.nomor_surat_permohonan.label }}</label>{{ form.nomor_surat_permohonan }}{{ form.nomor_surat_permohonan.errors }}</div>
+        </div>
+        <div class="row">
+            <div class="form-group"><label>{{ form.tempat_tanda_tangan.label }}</label>{{ form.tempat_tanda_tangan }}{{ form.tempat_tanda_tangan.errors }}</div>
+            <div class="form-group"><label>{{ form.tanggal_tanda_tangan.label }}</label>{{ form.tanggal_tanda_tangan }}{{ form.tanggal_tanda_tangan.errors }}</div>
+        </div>
+        <div class="row">
+            <div class="form-group"><label>{{ form.nama_penandatangan.label }}</label>{{ form.nama_penandatangan }}{{ form.nama_penandatangan.errors }}</div>
+            <div class="form-group"><label>{{ form.jabatan_penandatangan.label }}</label>{{ form.jabatan_penandatangan }}{{ form.jabatan_penandatangan.errors }}</div>
+        </div>
+        <div class="form-group" style="margin-top:16px; padding:16px; background:#f9fafb; border-radius:8px; border:1px solid #e5e7eb;">
+            <div class="checkbox-row">
+                {{ form.pernyataan_disetujui }}
+                <label>Saya menyatakan bahwa semua informasi yang diberikan adalah benar dan dapat dipertanggungjawabkan.</label>
+            </div>
+            {{ form.pernyataan_disetujui.errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Navigasi -->
+    <div class="btn-group">
+        {% if prev_step is not None %}
+        <a href="{% url 'formulir_step' pk=pk step=prev_step %}" class="btn btn-secondary">← Sebelumnya</a>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">
+            {% if is_last %}Ajukan Formulir{% else %}Lanjut →{% endif %}
+        </button>
+    </div>
+</form>
+
+<script>
+function toggleConditional(checkboxId, targetId) {
+    const cb = document.getElementById(checkboxId);
+    const target = document.getElementById(targetId);
+    if (!cb || !target) return;
+    target.style.display = cb.checked ? 'block' : 'none';
+    cb.addEventListener('change', () => {
+        target.style.display = cb.checked ? 'block' : 'none';
+    });
+}
+
+// Step 0
+// SIINAS toggle
+function toggleSiinas(val) {
+    var wrap = document.getElementById('siinas-nomor-wrap');
+    if (wrap) wrap.style.display = (val === 'True') ? 'block' : 'none';
+    var strukturWrap = document.getElementById('div_struktur_organisasi_file');
+    if (strukturWrap) strukturWrap.style.display = (val === 'True') ? 'none' : 'block';
+}
+// Set initial state based on selected radio
+(function() {
+    var radios = document.querySelectorAll('input[name="punya_akun_siinas"]');
+    radios.forEach(function(r) {
+        if (r.checked) toggleSiinas(r.value);
+    });
+})();
+
+toggleConditional('id_multi_lokasi_pabrik', 'div_lokasi_sama');
+toggleConditional('id_multi_lokasi_pabrik', 'div_audit_lokasi');
+toggleConditional('id_pernah_konsultasi_sistem', 'div_konsultan');
+toggleConditional('id_ada_subkontrak_fungsi', 'div_detail_subkontrak');
+toggleConditional('id_pernah_sertifikasi_lain', 'div_sertifikasi_lain');
+
+// Step 1
+toggleConditional('id_produksi_berdasarkan_lisensi', 'div_asal_lisensi');
+toggleConditional('id_menerbitkan_perintah_kerja', 'div_identifikasi_batch');
+function toggleLaporanUji() {
+    var a = document.getElementById('id_pengujian_di_lab_sendiri');
+    var b = document.getElementById('id_kerjasama_lab_independen');
+    var target = document.getElementById('div_laporan_uji');
+    if (!target) return;
+    target.style.display = ((a && a.checked) || (b && b.checked)) ? 'block' : 'none';
+}
+(function() {
+    var a = document.getElementById('id_pengujian_di_lab_sendiri');
+    var b = document.getElementById('id_kerjasama_lab_independen');
+    if (a) a.addEventListener('change', toggleLaporanUji);
+    if (b) b.addEventListener('change', toggleLaporanUji);
+    toggleLaporanUji();
+})();
+
+// Step 2
+toggleConditional('id_kerja_shift', 'div_shift');
+
+function toggleShiftSama() {
+    var cb = document.getElementById('id_pekerjaan_shift_sama');
+    var sama = document.getElementById('div_jumlah_pekerja_sama');
+    var beda = document.getElementById('div_jumlah_pekerja_beda');
+    if (!cb) return;
+    if (sama) sama.style.display = cb.checked ? 'block' : 'none';
+    if (beda) beda.style.display = cb.checked ? 'none' : 'block';
+}
+(function() {
+    var cb = document.getElementById('id_pekerjaan_shift_sama');
+    if (cb) { cb.addEventListener('change', toggleShiftSama); toggleShiftSama(); }
+})();
+
+// Step 3
+function toggleHapusBarisMerek(btn) {
+    var row = btn.closest('tr');
+    var checkbox = row.querySelector('input[type="checkbox"]');
+    if (!checkbox) return;
+    checkbox.checked = !checkbox.checked;
+    row.style.opacity = checkbox.checked ? '0.4' : '1';
+    row.style.textDecoration = checkbox.checked ? 'line-through' : 'none';
+}
+
+function tambahBarisDokumenMutu() {
+    var totalInput = document.getElementById('id_dokumen_mutu_files-TOTAL_FORMS');
+    if (!totalInput) return;
+    var total = parseInt(totalInput.value, 10);
+    var tbody = document.getElementById('tbody-dokumen-mutu');
+    var lastRow = tbody.rows[tbody.rows.length - 1];
+    var newRow = lastRow.cloneNode(true);
+    newRow.querySelectorAll('a.existing-file-link').forEach(function(a) { a.remove(); });
+    var inputs = newRow.querySelectorAll('input');
+    inputs.forEach(function(inp) {
+        var name = inp.getAttribute('name');
+        if (!name) return;
+        var newName = name.replace(/dokumen_mutu_files-(\d+)-/, 'dokumen_mutu_files-' + total + '-');
+        inp.setAttribute('name', newName);
+        inp.setAttribute('id', 'id_' + newName);
+        if (inp.type === 'checkbox') {
+            inp.checked = false;
+        } else {
+            inp.value = '';
+        }
+    });
+    tbody.appendChild(newRow);
+    totalInput.value = total + 1;
+}
+
+function tambahBarisMerekProduk() {
+    var totalInput = document.getElementById('id_merek_produk-TOTAL_FORMS');
+    if (!totalInput) return;
+    var total = parseInt(totalInput.value, 10);
+    var tbody = document.getElementById('tbody-merek-produk');
+    var lastRow = tbody.rows[tbody.rows.length - 1];
+    var newRow = lastRow.cloneNode(true);
+
+    newRow.querySelectorAll('a.existing-file-link').forEach(function(a) { a.remove(); });
+    var inputs = newRow.querySelectorAll('input');
+    inputs.forEach(function(inp) {
+        var name = inp.getAttribute('name');
+        if (!name) return;
+        var newName = name.replace(/merek_produk-(\d+)-/, 'merek_produk-' + total + '-');
+        inp.setAttribute('name', newName);
+        inp.setAttribute('id', 'id_' + newName);
+        if (inp.type === 'checkbox') {
+            inp.checked = false;
+        } else {
+            inp.value = '';
+        }
+    });
+
+    tbody.appendChild(newRow);
+    totalInput.value = total + 1;
+}
+
+(function() {
+    const checkboxes = document.querySelectorAll('input[name="motivasi_sertifikasi"]');
+    const target = document.getElementById('div_motivasi_lain');
+    function check() {
+        const lainnya = Array.from(checkboxes).find(c => c.value === 'lainnya');
+        if (target) target.style.display = (lainnya && lainnya.checked) ? 'block' : 'none';
+    }
+    checkboxes.forEach(c => c.addEventListener('change', check));
+    check();
+})();
+</script>
+{% endblock %}

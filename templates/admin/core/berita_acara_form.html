@@ -1,0 +1,432 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrahead %}
+<style>
+.ba-wrap { max-width: 960px; margin: 0 auto; padding: 20px 24px; }
+.ba-header {
+    background: #1e3a5f; color: #fff; border-radius: 10px;
+    padding: 18px 22px; margin-bottom: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.ba-header-title { font-size: 16px; font-weight: 700; }
+.ba-header-sub { font-size: 12px; opacity: 0.7; margin-top: 3px; }
+.ba-header-badge { background: rgba(255,255,255,0.15); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; align-self: flex-start; }
+.ba-msg { border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; font-weight: 600; border: 1px solid; }
+.ba-msg-success { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.ba-msg-error   { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.ba-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.ba-card-header { padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #1e3a5f; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ba-card-header-left { display: flex; align-items: center; gap: 8px; }
+.ba-card-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.ba-card-body { padding: 20px 22px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input[type=text],
+.form-group input[type=date],
+.form-group select,
+.form-group textarea {
+    border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 9px 11px;
+    font-size: 13px; color: #1e293b; background: #fff;
+    transition: border-color .15s, box-shadow .15s; font-family: inherit; outline: none;
+    width: 100%; box-sizing: border-box;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,.08); }
+.form-group input[readonly] { background: #f8fafc; color: #64748b; cursor: default; }
+.nomor-ba-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.nomor-ba-sep { color: #94a3b8; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+.nomor-ba-wrap input { min-width: 0; }
+.nomor-ba-wrap input.nomor-urut { width: 60px; flex: 0 0 60px; }
+.nomor-ba-wrap input.nomor-surat { flex: 1 1 auto; }
+.nomor-ba-wrap input.nomor-bulan { width: 55px; flex: 0 0 55px; }
+.nomor-ba-wrap input.nomor-tahun { width: 65px; flex: 0 0 65px; }
+/* DATE PICKER */
+.datepicker-wrap { position: relative; }
+.datepicker-input-row { display: flex; align-items: stretch; }
+.datepicker-input-row input[type=text] { border-radius: 7px 0 0 7px; border-right: none; flex: 1; border: 1.5px solid #e2e8f0; padding: 9px 11px; font-size: 13px; color: #1e293b; background: #fff; outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; box-sizing: border-box; cursor: pointer; }
+.datepicker-input-row input[type=text]:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,.08); }
+.datepicker-btn { background: #1e3a5f; color: #fff; border: 1.5px solid #1e3a5f; border-radius: 0 7px 7px 0; padding: 0 12px; cursor: pointer; font-size: 15px; display: flex; align-items: center; transition: background .15s; flex-shrink: 0; }
+.datepicker-btn:hover { background: #162d4a; }
+.cal-popup { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 9999; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.12); width: 280px; overflow: hidden; }
+.cal-popup.open { display: block; }
+.cal-nav { background: #1e3a5f; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
+.cal-nav-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+.cal-nav-btn:hover { background: rgba(255,255,255,0.25); }
+.cal-month-year { font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; }
+.cal-grid { padding: 10px; }
+.cal-dow { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 4px; }
+.cal-dow span { text-align: center; font-size: 10px; font-weight: 700; color: #94a3b8; padding: 4px 0; }
+.cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+.cal-day { text-align: center; padding: 6px 2px; font-size: 12px; border-radius: 6px; cursor: pointer; color: #1e293b; transition: background .1s; }
+.cal-day:hover { background: #eff6ff; color: #1e3a5f; }
+.cal-day.today { font-weight: 700; color: #1e3a5f; }
+.cal-day.selected { background: #1e3a5f; color: #fff; font-weight: 700; }
+.cal-day.other-month { color: #cbd5e1; }
+.cal-ym-picker { display: none; padding: 10px; }
+.cal-ym-picker.open { display: block; }
+.cal-ym-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; margin-bottom: 8px; }
+.cal-ym-item { text-align: center; padding: 7px 4px; font-size: 12px; border-radius: 6px; cursor: pointer; color: #1e293b; transition: background .1s; }
+.cal-ym-item:hover { background: #eff6ff; }
+.cal-ym-item.active { background: #1e3a5f; color: #fff; font-weight: 700; }
+.cal-year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-year-nav span { font-size: 13px; font-weight: 700; color: #1e3a5f; }
+/* TABLE */
+table.ba-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.ba-table thead tr { background: #f1f5f9; }
+table.ba-table th { padding: 8px 8px; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; text-align: center; line-height: 1.4; }
+table.ba-table td { padding: 3px 4px; border: 1px solid #e2e8f0; vertical-align: middle; }
+table.ba-table td.num-cell { text-align: center; color: #94a3b8; font-weight: 600; font-size: 11px; width: 32px; }
+table.ba-table tbody tr:hover { background: #f8fafc; }
+table.ba-table input[type=text] { width: 100%; border: none; background: transparent; padding: 6px 7px; font-size: 12px; color: #1e293b; font-family: inherit; outline: none; }
+table.ba-table input[type=text]:focus { background: #eff6ff; border-radius: 4px; }
+table.ba-table td:focus-within { background: #f0f9ff; }
+.btn-del-row { background: #fee2e2; color: #dc2626; border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; margin: auto; transition: background .15s; }
+.btn-del-row:hover { background: #fca5a5; }
+.btn-add-row { background: #1e3a5f; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; transition: background .15s; }
+.btn-add-row:hover { background: #162d4a; }
+.empty-rows { text-align: center; padding: 28px; color: #94a3b8; font-size: 12px; display: none; }
+/* RINGKASAN */
+.ringkasan-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; align-items: start; }
+.ringkasan-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; }
+.ringkasan-item label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .4px; display: block; margin-bottom: 5px; min-height: 28px; }
+.ringkasan-item input { width: 100%; border: 1.5px solid #e2e8f0; border-radius: 6px; padding: 7px 8px; font-size: 13px; font-family: inherit; color: #1e293b; outline: none; background: #fff; box-sizing: border-box; margin-top: auto; }
+.ringkasan-item input:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,.08); }
+.ba-actions { display: flex; gap: 10px; align-items: center; padding: 16px 0 4px; }
+.btn-simpan { background: #1e3a5f; color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .15s; }
+.btn-simpan:hover { background: #162d4a; }
+.btn-batal { padding: 10px 18px; background: #f1f5f9; color: #475569; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; border: 1.5px solid #e2e8f0; transition: background .15s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-batal:hover { background: #e2e8f0; color: #1e293b; }
+.form-divider { border: none; border-top: 1px solid #f1f5f9; margin: 4px 0; grid-column: 1 / -1; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .ringkasan-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ba-wrap">
+
+  {% if messages %}
+  {% for msg in messages %}
+  <div class="ba-msg {% if msg.tags == 'error' %}ba-msg-error{% else %}ba-msg-success{% endif %}">
+    {% if msg.tags == 'error' %}<span class="mdi mdi-close" style="vertical-align:middle;"></span>{% else %}<span class="mdi mdi-check" style="vertical-align:middle;"></span>{% endif %} {{ msg }}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <div class="ba-header">
+    <div>
+      <div class="ba-header-title"><span class="mdi mdi-clipboard-text" style="vertical-align:middle;"></span> Berita Acara Pelaksanaan Pengambilan Contoh</div>
+      <div class="ba-header-sub">{{ penugasan.formulir.nama_perusahaan }} &middot; {{ penugasan.formulir.nama_pemohon }}</div>
+    </div>
+    <span class="ba-header-badge">Penugasan #{{ penugasan.pk }}</span>
+  </div>
+
+  <form method="post" id="baForm">
+    {% csrf_token %}
+    <input type="hidden" name="items_json" id="items_json">
+    <input type="hidden" name="tanggal_pengambilan" id="tanggal_hidden"
+      value="{% if ba.tanggal_pengambilan %}{{ ba.tanggal_pengambilan|date:'Y-m-d' }}{% endif %}">
+
+    <!-- CARD: INFORMASI UMUM -->
+    <div class="ba-card">
+      <div class="ba-card-header">
+        <div class="ba-card-header-left">
+          <div class="ba-card-icon" style="background:#eff6ff;color:#1e3a5f;"><span class="mdi mdi-file-document" style="vertical-align:middle;"></span></div>
+          Informasi Umum
+        </div>
+      </div>
+      <div class="ba-card-body">
+        <div class="form-grid">
+
+          <!-- Nomor BA: format  001/BA-PPC/BSPJI-BL/IV/2026 -->
+          <div class="form-group span-2">
+            <label>Nomor Berita Acara (format: 001/BA-PPC/BSPJI-BL/IV/2026)</label>
+            <input type="text" name="nomor_ba_full"
+              value="{{ ba.nomor_a }}/{{ ba.nomor_surat }}/{{ ba.nomor_bulan }}/{{ ba.nomor_b }}"
+              placeholder="001/BA-PPC/BSPJI-BL/IV/2026">
+          </div>
+
+          <!-- Tanggal -->
+          <div class="form-group">
+            <label>Tanggal Pengambilan</label>
+            <div class="datepicker-wrap" id="dpWrap">
+              <div class="datepicker-input-row">
+                <input type="text" id="dpDisplay" placeholder="Pilih tanggal..." readonly
+                  value="{% if ba.tanggal_pengambilan %}{{ ba.tanggal_pengambilan|date:'d F Y' }}{% endif %}"
+                  onclick="toggleCal()">
+                <button type="button" class="datepicker-btn" onclick="toggleCal()"><span class="mdi mdi-calendar" style="vertical-align:middle;"></span></button>
+              </div>
+              <div class="cal-popup" id="calPopup">
+                <div class="cal-nav">
+                  <button type="button" class="cal-nav-btn" onclick="calMove(-1)">&#8249;</button>
+                  <span class="cal-month-year" id="calTitle" onclick="toggleYMPicker()"></span>
+                  <button type="button" class="cal-nav-btn" onclick="calMove(1)">&#8250;</button>
+                </div>
+                <div class="cal-ym-picker" id="ymPicker">
+                  <div class="cal-year-nav">
+                    <button type="button" class="cal-nav-btn" style="background:#e2e8f0;color:#1e293b;" onclick="ymYearMove(-1)">&#8249;</button>
+                    <span id="ymYear"></span>
+                    <button type="button" class="cal-nav-btn" style="background:#e2e8f0;color:#1e293b;" onclick="ymYearMove(1)">&#8250;</button>
+                  </div>
+                  <div class="cal-ym-grid" id="ymMonthGrid"></div>
+                </div>
+                <div class="cal-grid" id="calGrid">
+                  <div class="cal-dow"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+                  <div class="cal-days" id="calDays"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hari -->
+          <div class="form-group">
+            <label>Hari</label>
+            <input type="text" name="hari" id="fieldHari" value="{{ ba.hari }}" placeholder="Otomatis terisi saat pilih tanggal">
+          </div>
+
+          <hr class="form-divider">
+
+          <!-- Nama Perusahaan (readonly dari formulir) -->
+          <div class="form-group">
+            <label>Nama Perusahaan</label>
+            <input type="text" value="{{ penugasan.formulir.nama_perusahaan }}" readonly>
+          </div>
+
+          <!-- Alamat Pabrik -->
+          <div class="form-group">
+            <label>Alamat Pabrik</label>
+            <input type="text" name="alamat_pabrik"
+              value="{% if ba.alamat_pabrik %}{{ ba.alamat_pabrik }}{% else %}{{ penugasan.formulir.alamat_pabrik }}{% endif %}"
+              placeholder="Alamat pabrik">
+          </div>
+
+          <hr class="form-divider">
+
+          <!-- Nama Saksi Perusahaan -->
+          <div class="form-group">
+            <label>Nama Saksi Perusahaan</label>
+            <input type="text" name="nama_penyiap" value="{{ ba.nama_penyiap }}" placeholder="Nama lengkap">
+          </div>
+
+          <!-- Jabatan -->
+          <div class="form-group">
+            <label>Jabatan</label>
+            <input type="text" name="jabatan_penyiap" value="{{ ba.jabatan_penyiap }}" placeholder="Jabatan di perusahaan">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD: RINCIAN CONTOH -->
+    <div class="ba-card">
+      <div class="ba-card-header">
+        <div class="ba-card-header-left">
+          <div class="ba-card-icon" style="background:#f0f9ff;color:#0284c7;"><span class="mdi mdi-package-variant" style="vertical-align:middle;"></span></div>
+          Rincian Contoh yang Diambil
+        </div>
+        <button type="button" class="btn-add-row" onclick="addRow()">
+          <span style="font-size:15px;line-height:1">+</span> Tambah Baris
+        </button>
+      </div>
+      <div class="ba-card-body" style="padding:0">
+        <div style="overflow-x:auto">
+          <table class="ba-table" id="itemTable">
+            <thead>
+              <tr>
+                <th style="width:32px">No</th>
+                <th style="min-width:80px">Merk **)</th>
+                <th style="min-width:110px">Jenis dan Volume<br>Kemasan **)</th>
+                <th style="min-width:90px">Jumlah Kemasan<br>Tiap Paket</th>
+                <th style="min-width:120px">Titik Sampling:<br>lini Produksi / Gudang</th>
+                <th style="min-width:80px">Kode<br>Contoh</th>
+                <th style="min-width:110px">Kapasitas produksi/<br>Volume Produk di Gudang</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody id="itemBody">
+              {% for item in items %}
+              <tr>
+                <td class="num-cell">{{ forloop.counter }}</td>
+                <td><input type="text" value="{{ item.merk }}" data-field="merk" placeholder="—"></td>
+                <td><input type="text" value="{{ item.jenis_volume }}" data-field="jenis_volume" placeholder="—"></td>
+                <td><input type="text" value="{{ item.jumlah_kemasan }}" data-field="jumlah_kemasan" placeholder="—"></td>
+                <td><input type="text" value="{{ item.titik_sampling }}" data-field="titik_sampling" placeholder="—"></td>
+                <td><input type="text" value="{{ item.kode_contoh }}" data-field="kode_contoh" placeholder="—"></td>
+                <td><input type="text" value="{{ item.kapasitas }}" data-field="kapasitas" placeholder="—"></td>
+                <td><button type="button" class="btn-del-row" onclick="removeRow(this)" title="Hapus">×</button></td>
+              </tr>
+              {% empty %}
+              {% for i in "12345" %}
+              <tr>
+                <td class="num-cell">{{ forloop.counter }}</td>
+                <td><input type="text" value="" data-field="merk" placeholder="—"></td>
+                <td><input type="text" value="" data-field="jenis_volume" placeholder="—"></td>
+                <td><input type="text" value="" data-field="jumlah_kemasan" placeholder="—"></td>
+                <td><input type="text" value="" data-field="titik_sampling" placeholder="—"></td>
+                <td><input type="text" value="" data-field="kode_contoh" placeholder="—"></td>
+                <td><input type="text" value="" data-field="kapasitas" placeholder="—"></td>
+                <td><button type="button" class="btn-del-row" onclick="removeRow(this)" title="Hapus">×</button></td>
+              </tr>
+              {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-rows" id="emptyState">Belum ada baris. Klik <strong>Tambah Baris</strong> untuk mulai mengisi.</div>
+      </div>
+    </div>
+
+    <!-- CARD: CATATAN & RINGKASAN -->
+    <div class="ba-card">
+      <div class="ba-card-header">
+        <div class="ba-card-header-left">
+          <div class="ba-card-icon" style="background:#fdf4ff;color:#9333ea;"><span class="mdi mdi-note-edit" style="vertical-align:middle;"></span></div>
+          Catatan &amp; Ringkasan
+        </div>
+      </div>
+      <div class="ba-card-body">
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label>Catatan Produk No.1 (mewakili ... kemasan)</label>
+            <input type="text" name="catatan_produk_1" value="{{ ba.catatan_produk_1 }}" placeholder="mis. 3 kemasan">
+          </div>
+          <div class="form-group">
+            <label>Catatan Produk No.2 (mewakili ... kemasan)</label>
+            <input type="text" name="catatan_produk_2" value="{{ ba.catatan_produk_2 }}" placeholder="mis. 2 kemasan">
+          </div>
+          <div class="form-group span-2">
+            <label>Catatan Lain yang Mendukung</label>
+            <input type="text" name="catatan_lain" value="{{ ba.catatan_lain }}" placeholder="Catatan tambahan jika ada">
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">
+          Masing-masing titik diambil sebanyak ... paket meliputi:
+        </div>
+        <div class="ringkasan-grid">
+          <div class="ringkasan-item">
+            <label>Arsip Perusahaan (paket)</label>
+            <input type="text" name="jml_paket_masing" value="{{ ba.jml_paket_masing }}" placeholder="—">
+          </div>
+          <div class="ringkasan-item">
+            <label>Pengujian Laboratorium (paket)</label>
+            <input type="text" name="jml_pengujian" value="{{ ba.jml_pengujian }}" placeholder="—">
+          </div>
+          <div class="ringkasan-item">
+            <label>Arsip LSPro (paket)</label>
+            <input type="text" name="jml_arsip" value="{{ ba.jml_arsip }}" placeholder="—">
+          </div>
+          <div class="ringkasan-item">
+            <label>Total Paket</label>
+            <input type="text" name="jml_paket_total" value="{{ ba.jml_paket_total }}" placeholder="—">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ba-actions">
+      <button type="submit" class="btn-simpan"><span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan &amp; Cetak PDF</button>
+      <a href="/penugasan/{{ penugasan.pk }}/detail/" class="btn-batal">← Batal</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+function addRow() {
+  const tbody = document.getElementById('itemBody');
+  const idx = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="num-cell">${idx}</td>
+    <td><input type="text" value="" data-field="merk" placeholder="—"></td>
+    <td><input type="text" value="" data-field="jenis_volume" placeholder="—"></td>
+    <td><input type="text" value="" data-field="jumlah_kemasan" placeholder="—"></td>
+    <td><input type="text" value="" data-field="titik_sampling" placeholder="—"></td>
+    <td><input type="text" value="" data-field="kode_contoh" placeholder="—"></td>
+    <td><input type="text" value="" data-field="kapasitas" placeholder="—"></td>
+    <td><button type="button" class="btn-del-row" onclick="removeRow(this)" title="Hapus">×</button></td>
+  `;
+  tbody.appendChild(tr);
+  renumber();
+  tr.querySelector('input').focus();
+}
+function removeRow(btn) { btn.closest('tr').remove(); renumber(); }
+function renumber() {
+  const rows = document.querySelectorAll('#itemBody tr');
+  rows.forEach((tr, i) => { const c = tr.querySelector('.num-cell'); if (c) c.textContent = i + 1; });
+  document.getElementById('emptyState').style.display = rows.length === 0 ? 'block' : 'none';
+}
+document.getElementById('baForm').addEventListener('submit', function () {
+  const items = [];
+  document.querySelectorAll('#itemBody tr').forEach(tr => {
+    const obj = {};
+    tr.querySelectorAll('input[data-field]').forEach(inp => { obj[inp.dataset.field] = inp.value; });
+    if (Object.values(obj).some(v => v.trim() !== '')) items.push(obj);
+  });
+  document.getElementById('items_json').value = JSON.stringify(items);
+});
+renumber();
+
+// ── CALENDAR ──────────────────────────────────────────────
+const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI_ID  = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const hiddenInput = document.getElementById('tanggal_hidden');
+const dpDisplay   = document.getElementById('dpDisplay');
+const calPopup    = document.getElementById('calPopup');
+const ymPicker    = document.getElementById('ymPicker');
+const calGrid     = document.getElementById('calGrid');
+let calDate = new Date(), selectedDate = null, ymMode = false, ymTempYear = calDate.getFullYear();
+const initVal = hiddenInput.value;
+if (initVal) { const p = initVal.split('-'); selectedDate = new Date(+p[0],+p[1]-1,+p[2]); calDate = new Date(selectedDate); }
+
+function toggleCal() { calPopup.classList.toggle('open'); if (calPopup.classList.contains('open')) renderCal(); }
+function calMove(dir) { if (ymMode) return; calDate.setMonth(calDate.getMonth()+dir); renderCal(); }
+function renderCal() {
+  ymMode = false; ymPicker.classList.remove('open'); calGrid.style.display = '';
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('calTitle').textContent = BULAN_ID[m] + ' ' + y;
+  const firstDay = new Date(y,m,1).getDay(), daysInMonth = new Date(y,m+1,0).getDate(), today = new Date();
+  let html = '';
+  for (let i=0;i<firstDay;i++) { const pd=new Date(y,m,-firstDay+i+1).getDate(); html+=`<div class="cal-day other-month">${pd}</div>`; }
+  for (let d=1;d<=daysInMonth;d++) {
+    const isT=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
+    const isS=selectedDate&&selectedDate.getFullYear()===y&&selectedDate.getMonth()===m&&selectedDate.getDate()===d;
+    html+=`<div class="cal-day ${isT?'today':''} ${isS?'selected':''}" onclick="selectDay(${y},${m},${d})">${d}</div>`;
+  }
+  document.getElementById('calDays').innerHTML = html;
+}
+function selectDay(y,m,d) {
+  selectedDate = new Date(y,m,d);
+  const mm=String(m+1).padStart(2,'0'), dd=String(d).padStart(2,'0');
+  hiddenInput.value = `${y}-${mm}-${dd}`;
+  dpDisplay.value = `${d} ${BULAN_ID[m]} ${y}`;
+  document.getElementById('fieldHari').value = HARI_ID[selectedDate.getDay()];
+  // Auto-fill bulan romawi
+  const ROMAWI = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const elBulan = document.querySelector('input[name="nomor_bulan"]');
+  if (elBulan && !elBulan.value) elBulan.value = ROMAWI[m];
+  // Auto-fill tahun
+  const elTahun = document.querySelector('input[name="nomor_b"]');
+  if (elTahun && !elTahun.value) elTahun.value = String(y);
+  calPopup.classList.remove('open');
+}
+function toggleYMPicker() {
+  ymMode = !ymMode; ymTempYear = calDate.getFullYear();
+  if (ymMode) { calGrid.style.display='none'; ymPicker.classList.add('open'); renderYMPicker(); }
+  else { ymPicker.classList.remove('open'); calGrid.style.display=''; renderCal(); }
+}
+function renderYMPicker() {
+  document.getElementById('ymYear').textContent = ymTempYear;
+  const mn=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  document.getElementById('ymMonthGrid').innerHTML = mn.map((n,i)=>
+    `<div class="cal-ym-item ${i===calDate.getMonth()&&ymTempYear===calDate.getFullYear()?'active':''}" onclick="selectYM(${ymTempYear},${i})">${n}</div>`
+  ).join('');
+}
+function ymYearMove(dir) { ymTempYear+=dir; renderYMPicker(); }
+function selectYM(y,m) { calDate=new Date(y,m,1); ymMode=false; ymPicker.classList.remove('open'); calGrid.style.display=''; renderCal(); }
+document.addEventListener('click', function(e) { if (!document.getElementById('dpWrap').contains(e.target)) calPopup.classList.remove('open'); });
+</script>
+{% endblock %}

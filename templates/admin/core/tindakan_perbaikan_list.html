@@ -1,0 +1,441 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Tindakan Perbaikan{% endblock %}
+
+{% block extrahead %}
+<style>
+  .tp-wrap { max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+
+  .tp-toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+  .tp-toolbar form { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .tp-search { flex: 1; min-width: 200px; border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 7px 12px; font-size: 13px; outline: none; }
+  .tp-search:focus { border-color: #1e3a5f; }
+  .tp-select { border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 7px 10px; font-size: 13px; outline: none; background: #fff; }
+  .tp-btn { background: #1e3a5f; color: #fff; border: none; border-radius: 7px; padding: 7px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tp-btn-reset { background: #f1f5f9; color: #475569; border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 7px 14px; font-size: 13px; text-decoration: none; display: inline-block; }
+
+  .tp-summary { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tp-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 18px; font-size: 12px; color: #475569; flex: 1; min-width: 120px; }
+  .tp-stat strong { display: block; font-size: 22px; font-weight: 800; color: #1e293b; }
+  .tp-stat.overdue-stat { border-color: #fecaca; background: #fff5f5; }
+  .tp-stat.overdue-stat strong { color: #dc2626; }
+
+  .tp-company { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .tp-company-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; user-select: none; transition: background 0.12s; }
+  .tp-company-header:hover { background: #f8fafc; }
+  .tp-company-header.open { background: #f0f7ff; border-bottom: 1px solid #e2e8f0; }
+  .tp-chevron { font-size: 14px; color: #94a3b8; transition: transform 0.2s; flex-shrink: 0; }
+  .tp-company-header.open .tp-chevron { transform: rotate(90deg); }
+  .tp-company-name { flex: 1; font-size: 14px; font-weight: 700; color: #1e293b; }
+  .tp-company-sub { font-size: 11px; font-weight: 400; color: #64748b; margin-top: 1px; }
+
+  .tp-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-total  { background: #f1f5f9; color: #475569; }
+  .badge-draft  { background: #f1f5f9; color: #64748b; }
+  .badge-diajukan { background: #dbeafe; color: #1d4ed8; }
+  .badge-diterima { background: #d1fae5; color: #065f46; }
+  .badge-ditolak  { background: #fee2e2; color: #991b1b; }
+  .badge-overdue  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+  .tp-table-wrap { padding: 0; display: none; }
+  .tp-table-wrap.open { display: block; }
+  .tp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .tp-table th { padding: 8px 14px; text-align: left; font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; background: #f8fafc; border-bottom: 1.5px solid #e2e8f0; }
+  .tp-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .tp-table tbody tr:last-child td { border-bottom: none; }
+  .tp-table tbody tr:hover { background: #fafafa; }
+  .tp-table tbody tr.row-diterima { background: #f0fdf4; }
+  .tp-table tbody tr.row-overdue { background: #fffbeb; }
+
+  .klausul-id { font-weight: 700; color: #1e3a5f; }
+  .klausul-nama { font-size: 11px; color: #64748b; margin-top: 1px; }
+  .hasil-badge { padding: 1px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+  .hasil-MINOR    { background: #fef9c3; color: #854d0e; }
+  .hasil-MAJOR    { background: #fee2e2; color: #991b1b; }
+  .hasil-OBSERVASI { background: #ede9fe; color: #5b21b6; }
+
+  .btn-aksi { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; white-space: nowrap; }
+  .btn-terima { background: #d1fae5; color: #065f46; }
+  .btn-terima:hover { background: #6ee7b7; }
+  .btn-tolak  { background: #fee2e2; color: #991b1b; }
+  .btn-tolak:hover  { background: #fca5a5; }
+  .btn-detail { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 6px; font-size: 11px; text-decoration: none; border: 1px solid #e2e8f0; white-space: nowrap; }
+  .btn-detail:hover { background: #e2e8f0; }
+
+  /* Modal */
+  .modal-overlay { display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);z-index:9999;align-items:center;justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.2);width:100%;max-width:420px;margin:20px;overflow:hidden;animation:modalIn 0.18s ease; }
+  @keyframes modalIn { from{opacity:0;transform:translateY(10px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .modal-head { padding:16px 20px;display:flex;align-items:center;gap:10px; }
+  .modal-head.tolak-head { background:linear-gradient(135deg,#dc2626,#b91c1c); color:#fff; }
+  .modal-head.terima-head { background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; }
+  .modal-title { font-size:14px;font-weight:700; }
+  .modal-sub { font-size:11px;opacity:0.8;margin-top:2px; }
+  .modal-body { padding:18px 20px; }
+  .modal-footer { padding:12px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #f1f5f9; }
+  .modal-textarea { width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;min-height:90px;resize:vertical;outline:none;box-sizing:border-box;font-family:inherit; }
+  .modal-textarea:focus { border-color: #1e3a5f; }
+  .btn-modal-cancel { background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 18px;font-size:13px;font-weight:500;cursor:pointer; }
+  .btn-modal-ok { border:none;border-radius:7px;padding:8px 22px;font-size:13px;font-weight:700;cursor:pointer;color:#fff; }
+  .btn-modal-ok.terima { background:#16a34a; }
+  .btn-modal-ok.tolak  { background:#dc2626; }
+
+  .empty-state { text-align: center; padding: 40px; color: #94a3b8; font-size: 14px; }
+
+  /* RIWAYAT TIMELINE */
+  .riwayat-wrap { padding: 10px 14px 14px; background: #f8fafc; border-top: 1px solid #f1f5f9; }
+  .riwayat-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .riwayat-timeline { display: flex; flex-direction: column; gap: 0; }
+  .riwayat-item { display: flex; gap: 12px; position: relative; }
+  .riwayat-item::before { content:''; position:absolute; left:15px; top:28px; bottom:0; width:2px; background:#e2e8f0; }
+  .riwayat-item:last-child::before { display:none; }
+  .riwayat-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 2px; z-index:1; }
+  .dot-pending  { background: #dbeafe; color: #1d4ed8; border: 2px solid #93c5fd; }
+  .dot-diterima { background: #d1fae5; color: #065f46; border: 2px solid #6ee7b7; }
+  .dot-ditolak  { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+  .riwayat-card { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+  .riwayat-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .riwayat-label { font-size: 12px; font-weight: 700; color: #1e293b; }
+  .riwayat-date { font-size: 11px; color: #94a3b8; margin-left: auto; }
+  .riwayat-body { font-size: 11px; color: #475569; line-height: 1.6; }
+  .riwayat-review { margin-top: 8px; padding: 6px 10px; border-radius: 6px; font-size: 11px; }
+  .review-diterima { background: #f0fdf4; border-left: 3px solid #16a34a; color: #14532d; }
+  .review-ditolak  { background: #fff1f2; border-left: 3px solid #dc2626; color: #991b1b; }
+  .review-pending  { background: #fffbeb; border-left: 3px solid #f59e0b; color: #78350f; }
+  .overdue-tag { display:inline-flex;align-items:center;gap:3px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:8px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tp-wrap">
+
+  <div class="tp-toolbar">
+    <form method="get">
+      <input class="tp-search" type="text" name="q" value="{{ search }}" placeholder="Cari nama perusahaan...">
+      <select class="tp-select" name="status">
+        <option value="">Semua Status</option>
+        {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="tp-btn">Filter</button>
+      {% if search or status_filter %}<a href="/tindakan-perbaikan/" class="tp-btn-reset">Reset</a>{% endif %}
+    </form>
+  </div>
+
+
+
+  {% if perusahaan_list %}
+    {% for p in perusahaan_list %}
+    <div class="tp-company">
+      <div class="tp-company-header" onclick="toggleAccordion(this)">
+        <span class="tp-chevron"><span class="mdi mdi-play" style="vertical-align:middle;"></span></span>
+        <div style="flex:1;">
+          <div class="tp-company-name">{{ p.formulir.nama_perusahaan }}</div>
+          <div class="tp-company-sub">
+            <span class="mdi mdi-calendar" style="vertical-align:middle;"></span>
+            Audit: {% if p.tanggal_audit %}{{ p.tanggal_audit|date:"j F Y" }}{% else %}—{% endif %}
+            &nbsp;·&nbsp; {{ p.formulir.get_jenis_permohonan_display }}
+          </div>
+        </div>
+        <div class="tp-badges">
+          <span class="badge badge-total">{{ p.total }} temuan</span>
+          {% if p.draft %}<span class="badge badge-draft">{{ p.draft }} Draft</span>{% endif %}
+          {% if p.diajukan %}<span class="badge badge-diajukan">{{ p.diajukan }} Diajukan</span>{% endif %}
+          {% if p.diterima %}<span class="badge badge-diterima">{{ p.diterima }} Diterima</span>{% endif %}
+          {% if p.ditolak %}<span class="badge badge-ditolak">{{ p.ditolak }} Perlu Revisi</span>{% endif %}
+          {% if p.overdue %}<span class="badge badge-overdue"><span class="mdi mdi-clock-alert" style="vertical-align:middle;"></span> {{ p.overdue }} Terlambat</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="tp-table-wrap">
+        <table class="tp-table">
+          <thead>
+            <tr>
+              <th style="width:90px;">Klausul</th>
+              <th>Deskripsi / Tindakan</th>
+              <th style="width:80px;">Temuan</th>
+              <th style="width:90px;">Status</th>
+              <th style="width:100px;">Target</th>
+              <th style="width:70px;">Bukti</th>
+              <th style="width:130px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tp in p.items %}
+            {% with is_overdue=tp.is_overdue can_close=can_close_globally %}
+            <tr class="{% if tp.status == 'DITERIMA' %}row-diterima{% elif is_overdue %}row-overdue{% endif %}"
+                id="tp-row-{{ tp.pk }}">
+              <td><span class="klausul-id">{{ tp.checklist_item.id_klausul }}</span></td>
+              <td>
+                <div style="font-size:12px;color:#1e293b;">{{ tp.checklist_item.klausul }}</div>
+                {% if tp.akar_masalah %}<div class="klausul-nama">{{ tp.akar_masalah|truncatechars:60 }}</div>{% endif %}
+                {% if tp.catatan_verifikator and tp.status == 'DITOLAK' %}
+                <div style="margin-top:4px;font-size:11px;color:#991b1b;background:#fff1f2;padding:3px 8px;border-radius:5px;border-left:2px solid #fca5a5;">
+                  <span class="mdi mdi-message-alert" style="vertical-align:middle;"></span> {{ tp.catatan_verifikator|truncatechars:80 }}
+                </div>
+                {% endif %}
+              </td>
+              <td><span class="hasil-badge hasil-{{ tp.checklist_item.hasil }}">{{ tp.checklist_item.get_hasil_display }}</span></td>
+              <td id="tp-status-{{ tp.pk }}">
+                {% if tp.status == 'DRAFT' %}<span class="badge badge-draft">Draft</span>
+                {% elif tp.status == 'DIAJUKAN' %}<span class="badge badge-diajukan">Diajukan</span>
+                {% elif tp.status == 'DITERIMA' %}<span class="badge badge-diterima">Diterima</span>
+                {% elif tp.status == 'DITOLAK' %}<span class="badge badge-ditolak">Perlu Revisi</span>
+                {% endif %}
+              </td>
+              <td style="font-size:11px;color:#475569;">
+                {% if tp.target_selesai %}{{ tp.target_selesai|date:"j M Y" }}
+                  {% if is_overdue %}<span class="overdue-tag"><span class="mdi mdi-clock-alert" style="vertical-align:middle;"></span> Terlambat</span>{% endif %}
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                {% if tp.bukti_file %}
+                <a href="{{ tp.bukti_file.url }}" target="_blank" style="color:#1d4ed8;font-size:11px;font-weight:600;">
+                  <span class="mdi mdi-paperclip" style="vertical-align:middle;"></span> Lihat
+                </a>
+                {% else %}<span style="color:#94a3b8;font-size:11px;">Belum ada</span>{% endif %}
+              </td>
+              <td>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  {% if tp.status == 'DIAJUKAN' and can_close %}
+                  <button class="btn-aksi btn-terima" onclick="bukaModalTerima({{ tp.pk }}, '{{ tp.checklist_item.id_klausul }}')">
+                    <span class="mdi mdi-check" style="vertical-align:middle;"></span> Terima
+                  </button>
+                  <button class="btn-aksi btn-tolak" onclick="bukaModalTolak({{ tp.pk }}, '{{ tp.checklist_item.id_klausul }}')">
+                    <span class="mdi mdi-undo" style="vertical-align:middle;"></span> Revisi
+                  </button>
+                  {% endif %}
+                  {% if tp.riwayat.exists %}
+                  <button class="btn-aksi" style="background:#ede9fe;color:#5b21b6;" onclick="toggleRiwayat({{ tp.pk }})">
+                    <span class="mdi mdi-history" style="vertical-align:middle;"></span> {{ tp.riwayat.count }}
+                  </button>
+                  {% endif %}
+                  <a href="/admin/core/tindakanperbaikan/{{ tp.pk }}/change/" class="btn-detail">
+                    <span class="mdi mdi-open-in-new" style="vertical-align:middle;"></span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% if tp.riwayat.exists %}
+            <tr class="riwayat-tr" id="riwayat-{{ tp.pk }}" style="display:none;">
+              <td colspan="7" style="padding:0;">
+                <div class="riwayat-wrap">
+                  <div class="riwayat-title"><span class="mdi mdi-history" style="vertical-align:middle;"></span> Riwayat Pengajuan</div>
+                  <div class="riwayat-timeline">
+                    {% for r in tp.riwayat.all %}
+                    <div class="riwayat-item">
+                      <div class="riwayat-dot {% if r.hasil_review == 'DITERIMA' %}dot-diterima{% elif r.hasil_review == 'DITOLAK' %}dot-ditolak{% else %}dot-pending{% endif %}">
+                        {{ r.label_iterasi }}
+                      </div>
+                      <div class="riwayat-card">
+                        <div class="riwayat-card-head">
+                          <span class="riwayat-label">Pengajuan {{ r.label_iterasi }}</span>
+                          {% if r.hasil_review == 'DITERIMA' %}
+                            <span class="badge badge-diterima"><span class="mdi mdi-check" style="vertical-align:middle;"></span> Diterima</span>
+                          {% elif r.hasil_review == 'DITOLAK' %}
+                            <span class="badge badge-ditolak"><span class="mdi mdi-undo" style="vertical-align:middle;"></span> Perlu Revisi</span>
+                          {% else %}
+                            <span class="badge badge-diajukan"><span class="mdi mdi-clock-outline" style="vertical-align:middle;"></span> Menunggu Review</span>
+                          {% endif %}
+                          <span class="riwayat-date">{{ r.diajukan_pada|date:"j M Y H:i" }}</span>
+                        </div>
+                        <div class="riwayat-body">
+                          {% if r.akar_masalah %}<div><strong>Akar Masalah:</strong> {{ r.akar_masalah }}</div>{% endif %}
+                          {% if r.tindakan_perbaikan %}<div><strong>Tindakan:</strong> {{ r.tindakan_perbaikan }}</div>{% endif %}
+                          {% if r.target_selesai %}<div><strong>Target:</strong> {{ r.target_selesai|date:"j M Y" }}</div>{% endif %}
+                          {% if r.bukti_file %}<div><a href="{{ r.bukti_file.url }}" target="_blank" style="color:#1d4ed8;"><span class="mdi mdi-paperclip" style="vertical-align:middle;"></span> Lihat Bukti</a></div>{% endif %}
+                          <div style="font-size:10px;color:#94a3b8;margin-top:3px;">Diajukan oleh: {{ r.diajukan_oleh.get_full_name|default:r.diajukan_oleh.username }}</div>
+                        </div>
+                        {% if r.hasil_review %}
+                        <div class="riwayat-review {% if r.hasil_review == 'DITERIMA' %}review-diterima{% else %}review-ditolak{% endif %}">
+                          <strong>{% if r.hasil_review == 'DITERIMA' %}<span class="mdi mdi-check-circle" style="vertical-align:middle;"></span> Diterima{% else %}<span class="mdi mdi-alert-circle" style="vertical-align:middle;"></span> Perlu Revisi{% endif %}:</strong>
+                          {{ r.catatan_reviewer|default:"—" }}
+                          <span style="opacity:0.7;margin-left:8px;">{{ r.diulas_pada|date:"j M Y H:i" }} oleh {{ r.diulas_oleh.get_full_name|default:r.diulas_oleh.username }}</span>
+                        </div>
+                        {% else %}
+                        <div class="riwayat-review review-pending"><span class="mdi mdi-clock-outline" style="vertical-align:middle;"></span> Menunggu review dari auditor/verifikator</div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endif %}
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      {% if search or status_filter %}Tidak ada hasil untuk filter yang dipilih.{% else %}Belum ada tindakan perbaikan.{% endif %}
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- Modal Terima -->
+<div class="modal-overlay" id="modalTerima">
+  <div class="modal-box">
+    <div class="modal-head terima-head">
+      <div>
+        <div class="modal-title"><span class="mdi mdi-check-circle" style="vertical-align:middle;"></span> Tutup Temuan</div>
+        <div class="modal-sub" id="modalTerimaKlausul"></div>
+      </div>
+      <button onclick="tutupModal('modalTerima')" style="margin-left:auto;background:rgba(255,255,255,0.2);border:none;border-radius:6px;width:28px;height:28px;color:#fff;cursor:pointer;font-size:14px;"><span class="mdi mdi-close" style="vertical-align:middle;"></span></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#475569;margin-bottom:12px;">Tindakan perbaikan akan diterima dan temuan ini akan ditutup.</p>
+      <label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:6px;">Catatan (opsional)</label>
+      <textarea id="catatanTerima" class="modal-textarea" placeholder="Catatan penutupan..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="tutupModal('modalTerima')">Batal</button>
+      <button class="btn-modal-ok terima" onclick="submitTutup('terima')"><span class="mdi mdi-check" style="vertical-align:middle;"></span> Tutup Temuan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tolak/Revisi -->
+<div class="modal-overlay" id="modalTolak">
+  <div class="modal-box">
+    <div class="modal-head tolak-head">
+      <div>
+        <div class="modal-title"><span class="mdi mdi-undo-variant" style="vertical-align:middle;"></span> Minta Revisi</div>
+        <div class="modal-sub" id="modalTolakKlausul"></div>
+      </div>
+      <button onclick="tutupModal('modalTolak')" style="margin-left:auto;background:rgba(255,255,255,0.2);border:none;border-radius:6px;width:28px;height:28px;color:#fff;cursor:pointer;font-size:14px;"><span class="mdi mdi-close" style="vertical-align:middle;"></span></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#475569;margin-bottom:12px;">Tindakan perbaikan akan dikembalikan ke pemohon untuk direvisi.</p>
+      <label style="font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:6px;">Catatan Revisi <span style="color:#dc2626;">*</span></label>
+      <textarea id="catatanTolak" class="modal-textarea" placeholder="Jelaskan apa yang perlu diperbaiki..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="tutupModal('modalTolak')">Batal</button>
+      <button class="btn-modal-ok tolak" onclick="submitTutup('tolak')"><span class="mdi mdi-undo" style="vertical-align:middle;"></span> Minta Revisi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let _activeTpPk = null;
+
+function getCsrf() {
+  return document.cookie.split(';').map(c => c.trim())
+    .find(c => c.startsWith('csrftoken='))?.split('=')[1] || '';
+}
+
+function bukaModalTerima(pk, klausul) {
+  _activeTpPk = pk;
+  document.getElementById('modalTerimaKlausul').textContent = 'Klausul ' + klausul;
+  document.getElementById('catatanTerima').value = '';
+  document.getElementById('modalTerima').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function bukaModalTolak(pk, klausul) {
+  _activeTpPk = pk;
+  document.getElementById('modalTolakKlausul').textContent = 'Klausul ' + klausul;
+  document.getElementById('catatanTolak').value = '';
+  document.getElementById('modalTolak').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function tutupModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function submitTutup(action) {
+  const catatan = action === 'terima'
+    ? document.getElementById('catatanTerima').value
+    : document.getElementById('catatanTolak').value;
+
+  if (action === 'tolak' && !catatan.trim()) {
+    alert('Catatan revisi wajib diisi.');
+    return;
+  }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  const fd = new FormData();
+  fd.append('action', action);
+  fd.append('catatan', catatan);
+
+  fetch('/tindakan-perbaikan/' + _activeTpPk + '/tutup/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': getCsrf()},
+    body: fd,
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      tutupModal(action === 'terima' ? 'modalTerima' : 'modalTolak');
+      // Update row tanpa reload halaman
+      const row = document.getElementById('tp-row-' + _activeTpPk);
+      const statusCell = document.getElementById('tp-status-' + _activeTpPk);
+      if (data.new_status === 'DITERIMA') {
+        statusCell.innerHTML = '<span class="badge badge-diterima">Diterima</span>';
+        row.className = 'row-diterima';
+        // Sembunyikan tombol aksi
+        row.querySelectorAll('.btn-terima, .btn-tolak').forEach(b => b.remove());
+      } else {
+        statusCell.innerHTML = '<span class="badge badge-ditolak">Perlu Revisi</span>';
+        row.className = '';
+        row.querySelectorAll('.btn-terima, .btn-tolak').forEach(b => b.remove());
+      }
+    } else {
+      alert(data.pesan);
+    }
+    btn.disabled = false;
+    btn.textContent = action === 'terima' ? 'Tutup Temuan' : 'Minta Revisi';
+  })
+  .catch(() => {
+    alert('Gagal menghubungi server.');
+    btn.disabled = false;
+  });
+}
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('mousedown', function(e) { if (e.target === this) tutupModal(this.id); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => tutupModal(m.id));
+});
+
+function toggleRiwayat(pk) {
+  const row = document.getElementById('riwayat-' + pk);
+  if (!row) return;
+  row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+
+function toggleAccordion(header) {
+  const wrap = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  header.classList.toggle('open', !isOpen);
+  wrap.classList.toggle('open', !isOpen);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const headers = document.querySelectorAll('.tp-company-header');
+  const hasFilter = {{ search|yesno:"true,false" }} || {{ status_filter|yesno:"true,false" }};
+  if (headers.length === 1 || hasFilter) {
+    headers.forEach(h => { h.classList.add('open'); h.nextElementSibling.classList.add('open'); });
+  }
+});
+</script>
+{% endblock %}

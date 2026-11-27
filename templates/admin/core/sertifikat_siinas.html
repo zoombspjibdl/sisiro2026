@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sertifikat SNI - {{ formulir.nama_perusahaan }}</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
+  background-color: #f0f0f0;
+}
+.no-print {
+  position: fixed; top: 16px; right: 16px; z-index: 999;
+  display: flex; gap: 8px; align-items: center;
+}
+.btn-print {
+  background: #1e3a5f; color: #fff; border: none; border-radius: 7px;
+  padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+.btn-back {
+  background: #f8fafc; color: #475569; border: 1.5px solid #e2e8f0;
+  border-radius: 7px; padding: 10px 18px; font-size: 13px;
+  font-weight: 600; text-decoration: none; display: inline-block;
+}
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm;
+  margin: 10mm auto;
+  background: white;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 3px solid #1e3a5f;
+  outline: 1.5px solid #1e3a5f;
+  outline-offset: -6px;
+}
+@media print {
+  body { background: none; }
+  .no-print { display: none !important; }
+  .page { margin: 0; box-shadow: none; page-break-after: always; height: 297mm; }
+  @page { size: A4 portrait; margin: 0; }
+}
+.header {
+  text-align: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
+.header h1, .header h2, .header h3, .header h4 { margin: 5px 0; }
+.logo-section {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.content-title { text-align: center; margin: 20px 0; }
+.content-title h2 { margin-bottom: 5px; }
+.main-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.main-table td { padding: 6px 8px; vertical-align: top; font-size: 13px; }
+.label { width: 35%; font-weight: bold; }
+.separator { width: 3%; }
+.footer-section {
+  margin-top: auto;
+  padding-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.qr-placeholder {
+  width: 100px; height: 100px;
+  border: 1px solid #ccc;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 10px;
+}
+.signature { text-align: center; width: 250px; font-size: 13px; }
+.attachment-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.attachment-table th, .attachment-table td {
+  border: 1px solid black; padding: 8px; text-align: left; font-size: 12px;
+}
+.attachment-table th { background-color: #f2f2f2; }
+.contact-info {
+  font-size: 10px; text-align: center;
+  border-top: 1px solid #ccc; padding-top: 10px; margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <a href="/evaluasi/{{ formulir.pk }}/cetak-sertifikat/" class="btn-back">← Kembali</a>
+  <button class="btn-print" onclick="window.print()">🖨 Cetak SIINAS</button>
+</div>
+
+<!-- ══ HALAMAN 1 ══ -->
+<div class="page">
+  <!-- Watermark -->
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;text-align:center;">
+    <img src="/media/profil/logo/Logo-Kemenperin.png" style="width:300px;opacity:0.06;display:block;margin:0 auto;">
+  </div>
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);z-index:0;pointer-events:none;">
+    <div style="font-family:Arial,sans-serif;font-size:100px;font-weight:900;color:rgba(30,58,95,0.07);letter-spacing:10px;white-space:nowrap;">ASLI</div>
+  </div>
+  <div class="header" style="position:relative;z-index:1;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;min-width:150px;">
+        <img src="/media/profil/logo/Logo-Kemenperin.png" style="height:40px;object-fit:contain;">
+        {% if profil and profil.logo_lembaga %}
+          <img src="{{ profil.logo_lembaga.url }}" style="height:40px;object-fit:contain;">
+        {% else %}
+          <img src="/media/profil/logo/logo_bspji.png" style="height:40px;object-fit:contain;">
+        {% endif %}
+      </div>
+      {% if profil and profil.logo_kan %}
+        <img src="{{ profil.logo_kan.url }}" style="height:60px;object-fit:contain;">
+      {% else %}
+        <div style="width:40px;height:40px;"></div>
+      {% endif %}
+    </div>
+    <h3>LEMBAGA SERTIFIKASI PRODUK</h3>
+    <h4>BALAI STANDARDISASI DAN PELAYANAN JASA INDUSTRI BANDAR LAMPUNG</h4>
+  </div>
+
+  <div class="content-title">
+    <h2>SERTIFIKAT SNI</h2>
+    <p>Nomor: {{ evaluasi.nomor_sertifikat|default:"— Nomor belum diisi —" }}</p>
+  </div>
+
+  <table class="main-table">
+    <tr><td class="label">Nama Perusahaan Industri</td><td class="separator">:</td><td>{{ formulir.nama_perusahaan }}</td></tr>
+    <tr><td class="label">Alamat Kantor</td><td class="separator">:</td><td>{{ formulir.alamat_kantor }}</td></tr>
+    <tr><td class="label">Alamat Pabrik</td><td class="separator">:</td><td>{{ formulir.alamat_pabrik }}</td></tr>
+    <tr><td class="label">Penanggungjawab</td><td class="separator">:</td><td>{{ formulir.nama_pemohon }}</td></tr>
+    <tr><td class="label">Nama Produk</td><td class="separator">:</td><td>{{ formulir.komoditi }}</td></tr>
+    <tr><td class="label">Nomor dan Judul SNI</td><td class="separator">:</td><td>{{ formulir.sni_digunakan }} - {{ formulir.komoditi }}</td></tr>
+    {% if formulir.merek_dagang %}
+    <tr><td class="label">Merek</td><td class="separator">:</td><td>{{ formulir.merek_dagang }}</td></tr>
+    {% endif %}
+    <tr><td class="label">Tipe Sertifikasi</td><td class="separator">:</td><td>Tipe 5</td></tr>
+    <tr><td class="label">Masa Berlaku</td><td class="separator">:</td><td>
+      {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}—{% endif %}
+      s/d
+      {% if tanggal_berakhir %}{{ tanggal_berakhir|date:"j F Y" }}{% else %}—{% endif %}
+    </td></tr>
+  </table>
+
+  <div style="margin-top:20px; font-size:13px; text-align:justify;">
+    Sertifikat SNI ini diberikan karena perusahaan tersebut telah memenuhi persyaratan peraturan yang berlaku dan sebagai bukti kesesuaian dengan sistem sertifikasi Tipe 5 serta memenuhi standar {{ formulir.sni_digunakan }} - {{ formulir.komoditi }}.
+  </div>
+
+  <div class="footer-section">
+    <div class="qr-placeholder">QR Code<br>(belum tersedia)</div>
+    <div class="signature">
+      <p>Dikeluarkan di Bandar Lampung</p>
+      <p>Tanggal: {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}—{% endif %}</p>
+      <p>Kepala,</p>
+      <br><br><br>
+    </div>
+  </div>
+
+  <div class="contact-info">
+    Jalan Soekarno Hatta No.51, RT.01 Lingk.01 Rajabasa Bandar Lampung Kode Pos 35144<br>
+    Telp. (0721) 706353 Fax. (0721) 771357 | Email: bspjibandarlampung@gmail.com
+  </div>
+</div>
+
+<!-- ══ HALAMAN 2 (LAMPIRAN) ══ -->
+<div class="page">
+  <!-- Watermark -->
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;text-align:center;">
+    <img src="/media/profil/logo/Logo-Kemenperin.png" style="width:300px;opacity:0.06;display:block;margin:0 auto;">
+  </div>
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);z-index:0;pointer-events:none;">
+    <div style="font-family:Arial,sans-serif;font-size:100px;font-weight:900;color:rgba(30,58,95,0.07);letter-spacing:10px;white-space:nowrap;">ASLI</div>
+  </div>
+  <div class="header" style="position:relative;z-index:1;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;min-width:150px;">
+        <img src="/media/profil/logo/Logo-Kemenperin.png" style="height:40px;object-fit:contain;">
+        {% if profil and profil.logo_lembaga %}
+          <img src="{{ profil.logo_lembaga.url }}" style="height:40px;object-fit:contain;">
+        {% else %}
+          <img src="/media/profil/logo/logo_bspji.png" style="height:40px;object-fit:contain;">
+        {% endif %}
+      </div>
+      {% if profil and profil.logo_kan %}
+        <img src="{{ profil.logo_kan.url }}" style="height:60px;object-fit:contain;">
+      {% else %}
+        <div style="width:40px;height:40px;"></div>
+      {% endif %}
+    </div>
+    <h3>LAMPIRAN SERTIFIKAT KESESUAIAN</h3>
+    <p>(SNI {{ formulir.sni_digunakan }} - {{ formulir.komoditi }})</p>
+    <p>Nomor Sertifikat: {{ evaluasi.nomor_sertifikat|default:"—" }}{% if profil.nomor_akreditasi_lspro %} &nbsp;|&nbsp; Akreditasi: {{ profil.nomor_akreditasi_lspro }}{% endif %}</p>
+  </div>
+
+  <table class="main-table" style="margin-bottom:30px;">
+    <tr><td class="label">Nama Perusahaan</td><td class="separator">:</td><td>{{ formulir.nama_perusahaan }}</td></tr>
+    <tr><td class="label">Alamat Kantor</td><td class="separator">:</td><td>{{ formulir.alamat_kantor }}</td></tr>
+    <tr><td class="label">Alamat Pabrik</td><td class="separator">:</td><td>{{ formulir.alamat_pabrik }}</td></tr>
+    <tr><td class="label">Proses Sertifikasi</td><td class="separator">:</td><td>{{ formulir.get_jenis_permohonan_display }}</td></tr>
+  </table>
+
+  <table class="attachment-table">
+    <thead>
+      <tr><th>No.</th><th>Type / Jenis</th><th>Ukuran Kemasan</th></tr>
+    </thead>
+    <tbody>
+      {% for mp in formulir.merek_produk.all %}
+      <tr>
+        <td>{{ forloop.counter }}.</td>
+        <td>{{ mp.merek_dagang }}</td>
+        <td>{{ mp.tipe_jenis_produk|linebreaksbr }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3" style="text-align:center;color:#94a3b8;font-style:italic;padding:20px;">
+          Data merek & jenis produk belum diisi
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer-section">
+    <div class="qr-placeholder">QR Code<br>(belum tersedia)</div>
+    <div class="signature">
+      <p>Dikeluarkan di Bandar Lampung</p>
+      <p>Tanggal: {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}—{% endif %}</p>
+      <p>Kepala,</p>
+      <br><br><br>
+    </div>
+  </div>
+
+  <div class="contact-info">
+    Jalan Soekarno Hatta No.51, RT.01 Lingk.01 Rajabasa Bandar Lampung Kode Pos 35144<br>
+    Telp. (0721) 706353 Fax. (0721) 771357 | Email: bspjibandarlampung@gmail.com
+  </div>
+</div>
+
+</body>
+</html>

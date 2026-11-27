@@ -1,0 +1,175 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+.lap-filter{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 22px;margin-bottom:24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.lap-filter select{padding:7px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#1e293b;}
+.lap-filter label{font-size:13px;font-weight:600;color:#475569;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;text-align:center;}
+.stat-num{font-size:32px;font-weight:800;line-height:1;}
+.stat-lbl{font-size:12px;color:#64748b;margin-top:6px;font-weight:500;}
+.stat-hijau .stat-num{color:#059669;}
+.stat-biru .stat-num{color:#1d4ed8;}
+.stat-kuning .stat-num{color:#d97706;}
+.stat-merah .stat-num{color:#dc2626;}
+.temuan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+.temuan-box{border-radius:10px;padding:14px 16px;text-align:center;}
+.temuan-conform{background:#d1fae5;border:1px solid #6ee7b7;}
+.temuan-minor{background:#fef9c3;border:1px solid #fde68a;}
+.temuan-major{background:#fee2e2;border:1px solid #fca5a5;}
+.temuan-obs{background:#ede9fe;border:1px solid #c4b5fd;}
+.temuan-num{font-size:26px;font-weight:800;}
+.temuan-conform .temuan-num{color:#059669;}
+.temuan-minor .temuan-num{color:#d97706;}
+.temuan-major .temuan-num{color:#dc2626;}
+.temuan-obs .temuan-num{color:#7c3aed;}
+.temuan-lbl{font-size:11px;font-weight:600;margin-top:4px;}
+.lap-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;font-size:12px;}
+.lap-table th{background:#f8fafc;padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid #e2e8f0;}
+.lap-table td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top;color:#1e293b;}
+.lap-table tr:last-child td{border-bottom:none;}
+.lap-table tr:hover td{background:#f8fafc;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+.badge-hijau{background:#d1fae5;color:#065f46;}
+.badge-kuning{background:#fef9c3;color:#854d0e;}
+.badge-merah{background:#fee2e2;color:#991b1b;}
+.badge-abu{background:#f1f5f9;color:#475569;}
+.badge-biru{background:#dbeafe;color:#1e40af;}
+.section-title{font-size:14px;font-weight:700;color:#1e293b;margin:24px 0 12px;padding-bottom:8px;border-bottom:2px solid #e2e8f0;}
+.empty-row td{text-align:center;color:#94a3b8;padding:24px;}
+</style>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h2 style="margin:0;font-size:18px;font-weight:700;color:#1e293b;">Laporan Kegiatan Audit</h2>
+        <p style="margin:4px 0 0;font-size:13px;color:#64748b;">{{ label_periode }} &nbsp;·&nbsp; {{ tgl_mulai|date:"j M Y" }} – {{ tgl_selesai|date:"j M Y" }}</p>
+    </div>
+    <a href="/laporan-auditor/pdf/?tahun={{ tahun }}&triwulan={{ triwulan }}"
+       target="_blank"
+       style="background:#1d4ed8;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+        <span class="mdi mdi-printer" style="vertical-align:middle;"></span> Cetak PDF
+    </a>
+</div>
+
+<!-- Filter -->
+<div class="lap-filter">
+    <form method="get" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+            <label>Tahun</label><br>
+            <select name="tahun">
+                {% for y in tahun_list %}
+                <option value="{{ y }}" {% if y == tahun %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Periode</label><br>
+            <select name="triwulan">
+                <option value="0" {% if triwulan == 0 %}selected{% endif %}>Tahunan</option>
+                <option value="1" {% if triwulan == 1 %}selected{% endif %}>Triwulan I (Jan–Mar)</option>
+                <option value="2" {% if triwulan == 2 %}selected{% endif %}>Triwulan II (Apr–Jun)</option>
+                <option value="3" {% if triwulan == 3 %}selected{% endif %}>Triwulan III (Jul–Sep)</option>
+                <option value="4" {% if triwulan == 4 %}selected{% endif %}>Triwulan IV (Okt–Des)</option>
+            </select>
+        </div>
+        <div style="align-self:flex-end;">
+            <button type="submit" style="background:#1e293b;color:#fff;padding:8px 18px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Tampilkan</button>
+        </div>
+    </form>
+</div>
+
+<!-- Statistik Ringkasan -->
+<div class="stat-grid">
+    <div class="stat-box stat-biru">
+        <div class="stat-num">{{ total }}</div>
+        <div class="stat-lbl">Total Penugasan</div>
+    </div>
+    <div class="stat-box stat-hijau">
+        <div class="stat-num">{{ selesai }}</div>
+        <div class="stat-lbl">Audit Selesai</div>
+    </div>
+    <div class="stat-box stat-kuning">
+        <div class="stat-num">{{ dijadwalkan }}</div>
+        <div class="stat-lbl">Dijadwalkan</div>
+    </div>
+    <div class="stat-box stat-merah">
+        <div class="stat-num">{{ ditunda }}</div>
+        <div class="stat-lbl">Ditunda</div>
+    </div>
+</div>
+
+<!-- Tabel Detail Kegiatan Audit -->
+<div class="section-title">Detail Kegiatan Audit</div>
+<table class="lap-table">
+    <thead>
+        <tr>
+            <th style="width:30px;">No</th>
+            <th>Perusahaan</th>
+            <th>Jenis</th>
+            <th>Tanggal Audit</th>
+            <th>Lokasi</th>
+            <th>Tim Auditor</th>
+            <th>Status</th>
+            <th>Kesimpulan</th>
+            <th style="text-align:center;">C/Mi/Ma/Ob</th>
+            <th style="text-align:center;">Tindakan Perbaikan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in penugasan_list %}
+        <tr>
+            <td style="color:#94a3b8;">{{ forloop.counter }}</td>
+            <td>
+                <div style="font-weight:600;">{{ item.formulir.nama_perusahaan }}</div>
+                <div style="font-size:10px;color:#64748b;">{{ item.formulir.get_jenis_industri_display }}</div>
+            </td>
+            <td>
+                {% if item.formulir.jenis_permohonan == 'SERTIFIKASI_AWAL' %}
+                <span class="badge badge-biru">Awal</span>
+                {% elif item.formulir.jenis_permohonan == 'SURVEILEN' %}
+                <span class="badge" style="background:#e0f2fe;color:#0369a1;">Surveilen</span>
+                {% else %}
+                <span class="badge" style="background:#ede9fe;color:#5b21b6;">Resertifikasi</span>
+                {% endif %}
+            </td>
+            <td style="white-space:nowrap;">{{ item.penugasan.tanggal_audit|date:"j M Y" }}</td>
+            <td style="font-size:11px;max-width:120px;">{{ item.penugasan.lokasi_audit|default:"-"|truncatechars:40 }}</td>
+            <td style="font-size:11px;">{{ item.tim }}</td>
+            <td>
+                {% if item.penugasan.status == 'SELESAI' %}<span class="badge badge-hijau">Selesai</span>
+                {% elif item.penugasan.status == 'BERLANGSUNG' %}<span class="badge badge-biru">Berlangsung</span>
+                {% elif item.penugasan.status == 'DITUNDA' %}<span class="badge badge-merah">Ditunda</span>
+                {% else %}<span class="badge badge-kuning">Dijadwalkan</span>{% endif %}
+            </td>
+            <td style="font-size:11px;">
+                {% if item.kesimpulan == '-' %}<span style="color:#94a3b8;">—</span>
+                {% elif 'LULUS' in item.penugasan.checklist_iso.kesimpulan|default:'' %}<span class="badge badge-hijau">{{ item.kesimpulan }}</span>
+                {% else %}<span class="badge badge-abu">{{ item.kesimpulan }}</span>{% endif %}
+            </td>
+            <td style="text-align:center;font-size:11px;white-space:nowrap;">
+                {% if item.stats %}
+                <span style="color:#059669;">{{ item.stats.conform }}</span> /
+                <span style="color:#d97706;">{{ item.stats.minor }}</span> /
+                <span style="color:#dc2626;">{{ item.stats.major }}</span> /
+                <span style="color:#7c3aed;">{{ item.stats.observasi }}</span>
+                {% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+            <td style="text-align:center;font-size:11px;">
+                {% if item.tp_diterima or item.tp_ditolak or item.tp_pending %}
+                <span style="color:#059669;"><span class="mdi mdi-check" style="vertical-align:middle;"></span>{{ item.tp_diterima }}</span>
+                <span style="color:#dc2626;margin:0 2px;"><span class="mdi mdi-close" style="vertical-align:middle;"></span>{{ item.tp_ditolak }}</span>
+                <span style="color:#d97706;"><span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span>{{ item.tp_pending }}</span>
+                {% else %}<span style="color:#94a3b8;">—</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="10">Tidak ada kegiatan audit pada periode ini.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="margin-top:12px;font-size:11px;color:#94a3b8;">
+    Keterangan kolom C/Mi/Ma/Ob: Conform / Minor / Major / Observasi &nbsp;·&nbsp;
+    Tindakan Perbaikan: <span class="mdi mdi-check" style="vertical-align:middle;"></span> Diterima / <span class="mdi mdi-close" style="vertical-align:middle;"></span> Ditolak / <span class="mdi mdi-timer-sand" style="vertical-align:middle;"></span> Pending
+</div>
+{% endblock %}

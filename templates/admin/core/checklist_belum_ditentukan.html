@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Checklist Belum Ditentukan{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:60px auto;text-align:center;padding:0 20px;">
+    <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:40px 32px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+        <div style="font-size:52px;margin-bottom:16px;color:#d99a1f;"><span class="mdi mdi-clock-alert-outline" style="vertical-align:middle;"></span></div>
+        <h2 style="font-size:18px;font-weight:700;color:#1e293b;margin-bottom:8px;">Checklist Belum Ditentukan</h2>
+        <p style="font-size:13px;color:#64748b;line-height:1.7;margin-bottom:24px;">
+            Manajer Operasional belum menentukan checklist audit yang berlaku untuk penugasan
+            <strong>{{ penugasan.formulir.nama_perusahaan }}</strong> ini.
+            {% if is_mo %}
+            Silakan pilih checklist yang berlaku di halaman edit penugasan.
+            {% else %}
+            Silakan hubungi Manajer Operasional untuk menentukannya terlebih dahulu.
+            {% endif %}
+        </p>
+        {% if is_mo %}
+        <a href="/admin/core/penugasanaudit/{{ penugasan.pk }}/change/"
+           style="display:block;background:#1e3a5f;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:12px;">
+            <span class="mdi mdi-clipboard-edit-outline" style="vertical-align:middle;"></span> Pilih Checklist Sekarang
+        </a>
+        {% endif %}
+        <a href="/penugasan/{{ penugasan.pk }}/detail/"
+           style="display:inline-block;margin-top:4px;color:#64748b;font-size:12px;text-decoration:none;">
+            ← Kembali ke Detail Penugasan
+        </a>
+    </div>
+</div>
+{% endblock %}

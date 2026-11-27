@@ -1,0 +1,350 @@
+{% extends 'core/base.html' %}
+{% block title %}Tracking Permohonan — {{ f.nama_perusahaan }}{% endblock %}
+{% block content %}
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.trk-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ── LOGO ── */
+.trk-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 0 10px;
+}
+.trk-logo-wrap img {
+  height: 56px;
+  object-fit: contain;
+}
+.trk-logo-fallback {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1d4ed8;
+  text-align: center;
+  letter-spacing: .5px;
+  line-height: 1.3;
+}
+
+/* ── TITLE ── */
+.trk-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 8px 0 6px;
+  letter-spacing: -.3px;
+}
+
+/* ── ORDER ID ── */
+.trk-orderid {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+.trk-orderid strong { color: #334155; }
+
+/* ── GREETING BANNER ── */
+.trk-greeting {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.65;
+}
+.trk-greeting strong { color: #0f172a; }
+
+/* ── TIMELINE WRAP ── */
+.trk-tl-wrap {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+/* ── STEP ── */
+.trk-step {
+  border-bottom: 1px solid #f1f5f9;
+  position: relative;
+}
+.trk-step:last-child { border-bottom: none; }
+
+/* vertical connector line */
+.trk-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 44px;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+  z-index: 0;
+}
+.trk-step.done:not(:last-child)::after { background: #bbf7d0; }
+
+/* step header */
+.trk-step-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* dot */
+.trk-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  border: 2px solid #d1d5db;
+  background: #fff;
+  transition: all .2s;
+}
+.trk-dot.done {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+  font-size: 14px;
+}
+.trk-dot.active {
+  border-color: #16a34a;
+  background: #fff;
+}
+.trk-dot.active::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+.trk-dot.pending { border-color: #d1d5db; }
+.trk-dot.pending::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+/* label */
+.trk-step-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.trk-step.done   .trk-step-label { color: #16a34a; }
+.trk-step.active .trk-step-label { color: #15803d; }
+
+/* chevron */
+.trk-chev {
+  font-size: 20px;
+  color: #d1d5db;
+  transition: transform .2s;
+}
+.trk-step.open .trk-chev {
+  transform: rotate(180deg);
+  color: #16a34a;
+}
+
+/* step body */
+.trk-step-body {
+  display: none;
+  padding: 0 16px 14px 58px;
+}
+.trk-step.open .trk-step-body { display: block; }
+
+.trk-step-desc {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+.trk-step-date {
+  font-size: 12px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* pending style */
+.trk-step.pending .trk-step-desc { color: #c4c9d4; font-style: italic; }
+
+/* ── DITOLAK ── */
+.trk-ditolak {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.trk-ditolak-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.trk-ditolak-body .trk-ditolak-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #be123c;
+  margin-bottom: 4px;
+}
+.trk-ditolak-body .trk-ditolak-desc {
+  font-size: 13px;
+  color: #9f1239;
+  line-height: 1.6;
+}
+
+/* ── CATATAN ── */
+.trk-catatan {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.trk-catatan-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #92400e;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.trk-catatan-body {
+  font-size: 13px;
+  color: #78350f;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ── FOOTER ── */
+.trk-foot {
+  text-align: center;
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 20px;
+}
+</style>
+
+<div class="trk-wrap">
+
+  <!-- LOGO -->
+  <div class="trk-logo-wrap">
+    {% if profil and profil.logo_lembaga %}
+      <img src="{{ profil.logo_lembaga.url }}" alt="BSPJI Bandar Lampung">
+    {% else %}
+      <div class="trk-logo-fallback">BSPJI<br>Bandar Lampung</div>
+    {% endif %}
+  </div>
+
+  <!-- JUDUL -->
+  <div class="trk-title">Pantau Layanan</div>
+  <div class="trk-orderid">Order ID: <strong>{{ f.tracking_token|upper|slice:":24" }}&hellip;</strong></div>
+
+  <!-- GREETING -->
+  <div class="trk-greeting">
+    Yth. <strong>{{ f.nama_pemohon }}</strong>,<br>
+    Status permohonan sertifikasi SNI atas nama <strong>{{ f.nama_perusahaan }}</strong> saat ini sudah pada tahap
+    <strong>
+      {% for s, label, icon, desc in statuses %}{% if s == f.status %}{{ label }}{% endif %}{% endfor %}
+      {% if f.status == 'DITOLAK' %}Ditolak{% endif %}
+    </strong>.
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="trk-tl-wrap">
+    {% for s, label, icon, desc in statuses %}
+    {% with idx=forloop.counter0 %}
+    <div class="trk-step {% if idx < current_index %}done open{% elif idx == current_index %}active open{% else %}pending{% endif %}" id="step-{{ idx }}">
+
+      <div class="trk-step-head" onclick="toggleStep({{ idx }})">
+        <div class="trk-dot {% if idx < current_index %}done{% elif idx == current_index %}active{% else %}pending{% endif %}">
+          {% if idx < current_index %}<span class="mdi mdi-check"></span>{% endif %}
+        </div>
+        <div class="trk-step-label">{{ label }}</div>
+        <span class="mdi mdi-chevron-down trk-chev"></span>
+      </div>
+
+      <div class="trk-step-body">
+        <div class="trk-step-desc">
+          {% if idx <= current_index %}
+            {{ desc }}
+          {% else %}
+            Menunggu proses sebelumnya selesai.
+          {% endif %}
+        </div>
+        {% if idx <= current_index %}
+        <div class="trk-step-date">
+          <span class="mdi mdi-calendar-outline"></span>
+          {% if idx == 0 %}{{ f.dibuat_pada|date:"Y-m-d H:i" }}
+          {% else %}{{ f.diperbarui_pada|date:"Y-m-d H:i" }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <!-- DITOLAK -->
+  {% if f.status == 'DITOLAK' %}
+  <div class="trk-ditolak">
+    <div class="trk-ditolak-icon"><span class="mdi mdi-close"></span></div>
+    <div class="trk-ditolak-body">
+      <div class="trk-ditolak-title">Permohonan Ditolak</div>
+      <div class="trk-ditolak-desc">
+        {% if f.catatan_verifikator %}{{ f.catatan_verifikator }}{% else %}Permohonan tidak dapat diproses lebih lanjut. Silakan hubungi kami untuk informasi lebih lanjut.{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- CATATAN VERIFIKATOR -->
+  {% if f.catatan_verifikator and f.status != 'DITOLAK' %}
+  <div class="trk-catatan">
+    <div class="trk-catatan-lbl"><span class="mdi mdi-message-text-outline"></span> Catatan Verifikator</div>
+    <div class="trk-catatan-body">{{ f.catatan_verifikator }}</div>
+  </div>
+  {% endif %}
+
+  <div class="trk-foot">Diajukan {{ f.dibuat_pada|date:"j F Y" }}</div>
+
+</div>
+
+<script>
+function toggleStep(idx) {
+  document.getElementById('step-' + idx).classList.toggle('open');
+}
+</script>
+{% endblock %}

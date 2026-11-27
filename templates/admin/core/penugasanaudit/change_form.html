@@ -1,0 +1,52 @@
+{% extends "admin/change_form.html" %}
+{% block extrahead %}
+{{ block.super }}
+<style>
+/* Styling field auditor M2M jadi pill checkbox */
+.field-auditor .related-widget-wrapper,
+.field-auditor ul {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.field-auditor ul li {
+    display: flex;
+    align-items: center;
+}
+.field-auditor ul li label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #f8fafc;
+    user-select: none;
+}
+.field-auditor ul li label:hover {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+.field-auditor ul li input[type=checkbox] {
+    width: 14px;
+    height: 14px;
+    accent-color: #1d4ed8;
+    cursor: pointer;
+}
+.field-auditor ul li:has(input:checked) label {
+    border-color: #1d4ed8;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

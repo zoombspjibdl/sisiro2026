@@ -1,0 +1,120 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+{{ block.super }}
+
+<!-- Modal Resume SPM -->
+<div id="modalResumeSPM" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(3px);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,0.25);width:100%;max-width:440px;margin:20px;overflow:hidden;animation:modalIn 0.2s ease;">
+        <div style="background:linear-gradient(135deg,#059669,#047857);padding:18px 22px;display:flex;align-items:center;gap:12px;">
+            <div style="background:rgba(255,255,255,0.2);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;"><span class="mdi mdi-play" style="vertical-align:middle;"></span></div>
+            <div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">Resume SPM</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:1px;" id="resumePerusahaan"></div>
+            </div>
+            <button onclick="tutupModalResume()" style="margin-left:auto;background:rgba(255,255,255,0.15);border:none;border-radius:8px;width:30px;height:30px;color:#fff;font-size:14px;cursor:pointer;"><span class="mdi mdi-close" style="vertical-align:middle;"></span></button>
+        </div>
+        <div style="padding:20px 22px;">
+            <div style="background:#fef9c3;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;padding:12px 14px;margin-bottom:16px;">
+                <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Alasan Jeda</div>
+                <div style="font-size:13px;color:#78350f;" id="resumeAlasan"></div>
+            </div>
+            <p style="font-size:13px;color:#475569;margin-bottom:20px;">
+                SPM akan dilanjutkan kembali mulai hari ini. Hari-hari selama jeda tidak akan dihitung dalam 28 hari kerja.
+            </p>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button onclick="tutupModalResume()" style="background:#f1f5f9;color:#475569;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:500;border:1.5px solid #e2e8f0;cursor:pointer;">Batal</button>
+                <a id="resumeLink" href="#" style="background:#059669;color:#fff;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;"><span class="mdi mdi-play" style="vertical-align:middle;"></span> Lanjutkan SPM</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes modalIn { from{opacity:0;transform:translateY(12px) scale(0.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+</style>
+
+<script>
+function bukaModalResume(pk, perusahaan, alasan) {
+    document.getElementById('resumePerusahaan').textContent = perusahaan;
+    document.getElementById('resumeAlasan').textContent = alasan;
+    document.getElementById('resumeLink').href = '/admin/core/formulirpermohonan/' + pk + '/resume-spm/';
+    var modal = document.getElementById('modalResumeSPM');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    // Cegah event bubble ke row tabel
+    event.stopPropagation();
+    return false;
+}
+function tutupModalResume() {
+    document.getElementById('modalResumeSPM').style.display = 'none';
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') tutupModalResume();
+});
+document.getElementById('modalResumeSPM').addEventListener('mousedown', function(e) {
+    if (e.target === this) tutupModalResume();
+});
+
+// ── PIC OPERASIONAL: klaim & lepas ──────────────────────────────────────────
+function getCsrf() {
+    return document.cookie.split(';').map(c => c.trim())
+        .find(c => c.startsWith('csrftoken='))?.split('=')[1] || '';
+}
+
+function picKlaim(pk, btn) {
+    btn.disabled = true;
+    btn.textContent = '...';
+    fetch('/permohonan/' + pk + '/klaim/', {
+        method: 'POST',
+        headers: {'X-CSRFToken': getCsrf(), 'Content-Type': 'application/json'},
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            // Reload halaman agar status baris semua sinkron
+            location.reload();
+        } else {
+            alert(data.pesan);
+            btn.disabled = false;
+            btn.innerHTML = '<span class="mdi mdi-hand-back-right" style="vertical-align:middle;"></span> Ambil';
+        }
+    })
+    .catch(() => { btn.disabled = false; alert('Gagal menghubungi server.'); });
+}
+
+function picLepas(pk, btn) {
+    if (!confirm('Yakin melepas klaim permohonan ini?')) return;
+    btn.disabled = true;
+    fetch('/permohonan/' + pk + '/lepas/', {
+        method: 'POST',
+        headers: {'X-CSRFToken': getCsrf(), 'Content-Type': 'application/json'},
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            location.reload();
+        } else {
+            alert(data.pesan);
+            btn.disabled = false;
+        }
+    })
+    .catch(() => { btn.disabled = false; alert('Gagal menghubungi server.'); });
+}
+
+// Grayout baris yang diklaim orang lain
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[data-status="orang_lain"]').forEach(function(el) {
+        var row = el.closest('tr');
+        if (row) {
+            row.style.opacity = '0.45';
+            row.style.pointerEvents = 'none';
+            // Tombol aksi tetap bisa diklik untuk admin
+            row.querySelectorAll('button, a').forEach(function(b) {
+                b.style.pointerEvents = 'auto';
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extrahead %}
+<style>
+.la-wrap { max-width: 900px; margin: 0 auto; padding: 20px 24px; }
+.la-header { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+.la-header-title { font-size: 16px; font-weight: 700; }
+.la-header-sub { font-size: 12px; opacity: 0.75; margin-top: 3px; }
+.la-msg { border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; font-weight: 600; border: 1px solid; background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+.la-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.la-card-header { padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #1e3a5f; }
+.la-card-body { padding: 20px 22px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+.form-group label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+.form-group textarea, .form-group input[type=text] { border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 9px 11px; font-size: 13px; color: #1e293b; background: #fff; outline: none; font-family: inherit; width: 100%; box-sizing: border-box; resize: vertical; }
+.form-group textarea:focus, .form-group input:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,.08); }
+.stat-row { display: flex; gap: 12px; margin-bottom: 4px; }
+.stat-box { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
+.stat-box-num { font-size: 22px; font-weight: 800; }
+.stat-box-label { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+.btn-save { background: #1e3a5f; color: #fff; border: none; padding: 11px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.readonly-box p { font-size: 12.5px; color: #475569; margin-bottom: 8px; line-height: 1.5; white-space: pre-line; }
+.la-links { margin-top: 4px; margin-bottom: 24px; }
+.la-links a { font-size: 13px; text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="la-wrap">
+    <div class="la-header">
+        <div class="la-header-title"><span class="mdi mdi-file-chart-outline" style="vertical-align:middle;"></span> Laporan Ringkasan — {{ penugasan.formulir.nama_perusahaan }}</div>
+        <div class="la-header-sub">FR.MS-SS.35 — Ketua Tim: {{ nama_lead_auditor }}</div>
+    </div>
+
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="la-msg">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="la-card">
+        <div class="la-card-header"><span class="mdi mdi-alert-circle-outline" style="vertical-align:middle;"></span> Hasil Audit Saat Ini (dihitung otomatis dari checklist)</div>
+        <div class="la-card-body">
+            <div class="stat-row">
+                <div class="stat-box"><div class="stat-box-num" style="color:#dc2626;">{{ stats.major }}</div><div class="stat-box-label">Ketidaksesuaian Mayor</div></div>
+                <div class="stat-box"><div class="stat-box-num" style="color:#ca8a04;">{{ stats.minor }}</div><div class="stat-box-label">Ketidaksesuaian Minor</div></div>
+                <div class="stat-box"><div class="stat-box-num" style="color:#7c3aed;">{{ stats.observasi }}</div><div class="stat-box-label">Observasi / OFI</div></div>
+            </div>
+        </div>
+    </div>
+
+    {% if boleh_edit_isi %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="la-card">
+            <div class="la-card-header"><span class="mdi mdi-pencil-outline" style="vertical-align:middle;"></span> Penilaian Penerapan Sistem Manajemen Perusahaan</div>
+            <div class="la-card-body">
+                <div class="form-group">
+                    <label>1. Kekuatan dan Kelemahan</label>
+                    <textarea name="kekuatan_kelemahan" rows="3">{{ laporan.kekuatan_kelemahan }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>2. Komitmen Manajemen</label>
+                    <textarea name="komitmen_manajemen" rows="3">{{ laporan.komitmen_manajemen }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>3. Audit Internal, Tinjauan Manajemen, dan Peningkatan Berkelanjutan</label>
+                    <textarea name="audit_internal_tinjauan" rows="3">{{ laporan.audit_internal_tinjauan }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Rekomendasi</label>
+                    <textarea name="rekomendasi" rows="3">{{ laporan.rekomendasi }}</textarea>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Wakil Perusahaan (Diketahui oleh)</label>
+                        <input type="text" name="nama_wakil_perusahaan" value="{{ laporan.nama_wakil_perusahaan }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Jabatan Wakil Perusahaan</label>
+                        <input type="text" name="jabatan_wakil_perusahaan" value="{{ laporan.jabatan_wakil_perusahaan }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn-save"><span class="mdi mdi-content-save" style="vertical-align:middle;"></span> Simpan Laporan</button>
+    </form>
+    {% else %}
+    <div class="la-card">
+        <div class="la-card-header">Penilaian Penerapan Sistem Manajemen Perusahaan</div>
+        <div class="la-card-body readonly-box">
+            <p><strong>1. Kekuatan dan Kelemahan:</strong> {{ laporan.kekuatan_kelemahan|default:"-" }}</p>
+            <p><strong>2. Komitmen Manajemen:</strong> {{ laporan.komitmen_manajemen|default:"-" }}</p>
+            <p><strong>3. Audit Internal, Tinjauan Manajemen, dan Peningkatan Berkelanjutan:</strong> {{ laporan.audit_internal_tinjauan|default:"-" }}</p>
+            <p><strong>Rekomendasi:</strong> {{ laporan.rekomendasi|default:"-" }}</p>
+            <p><strong>Wakil Perusahaan:</strong> {{ laporan.nama_wakil_perusahaan|default:"-" }} ({{ laporan.jabatan_wakil_perusahaan|default:"-" }})</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="la-links">
+        <a href="/penugasan/{{ penugasan.pk }}/laporan-ringkasan/cetak/" style="color:#1e3a5f;font-weight:600;"><span class="mdi mdi-printer" style="vertical-align:middle;"></span> Lihat / Cetak Laporan</a>
+        <a href="/penugasan/{{ penugasan.pk }}/detail/" style="margin-left:16px;color:#64748b;">← Kembali ke Detail Penugasan</a>
+    </div>
+</div>
+{% endblock %}

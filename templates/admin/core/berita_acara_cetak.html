@@ -1,0 +1,284 @@
+{% load core_filters %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Berita Acara Pengambilan Contoh - FR.MS-SS.40</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 11pt; background: #e8e8e8; display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; background: #2c3e50; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.toolbar button { background: #27ae60; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+.toolbar button:hover { background: #219a52; }
+.toolbar a.btn-back { background: #7f8c8d; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.toolbar a.btn-back:hover { background: #636e72; }
+.toolbar a.btn-edit { background: #2980b9; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.toolbar a.btn-edit:hover { background: #1f6391; }
+.page { width: 210mm; min-height: 297mm; background: white; padding: 12mm 15mm 15mm 18mm; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+
+/* HEADER TABLE */
+.header-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.logo-cell { width: 75px; border: 1.5px solid #000; text-align: center; padding: 4px; vertical-align: middle; }
+.logo-cell img { width: 62px; height: auto; }
+.title-cell { border: 1.5px solid #000; border-left: none; text-align: center; vertical-align: middle; padding: 5px 8px; }
+.title-form { font-size: 10pt; font-weight: bold; letter-spacing: 1px; }
+.title-main { font-size: 12pt; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+.title-sub  { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; }
+.title-note { font-size: 9pt; font-style: italic; margin-top: 2px; }
+.info-cell { width: 115px; border: 1.5px solid #000; border-left: none; padding: 0; vertical-align: top; font-size: 9pt; }
+.info-row { display: flex; border-bottom: 1px solid #000; padding: 2px 5px; font-size: 9pt; line-height: 1.5; gap: 4px; }
+.info-row:last-child { border-bottom: none; }
+.info-label { white-space: nowrap; flex-shrink: 0; }
+.info-sep { flex-shrink: 0; }
+.info-value { font-weight: bold; }
+
+/* BODY */
+.body { font-size: 10.5pt; line-height: 1.6; margin-top: 6px; text-align: justify; }
+.nomor-line { text-align: center; font-size: 11pt; font-weight: bold; margin: 6px 0 8px; }
+.dotline { display: inline; font-weight: bold; padding: 0 1px; }
+.para { margin-bottom: 3px; text-align: justify; }
+.field-row { margin-bottom: 3px; }
+.lbl { white-space: nowrap; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; margin: 8px 0 0 0; font-size: 9.5pt; }
+.data-table th, .data-table td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; }
+.data-table th { background: #f5f5f5; text-align: center; font-size: 9pt; line-height: 1.3; font-weight: bold; }
+.data-table td { height: 24px; text-align: center; }
+.data-table td.left { text-align: left; }
+
+/* CATATAN TABLE */
+.catatan-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.catatan-table td { border: 1px solid #000; padding: 4px 7px; vertical-align: top; line-height: 1.8; }
+
+/* SIGNATURE */
+.sig-section { margin-top: 10px; font-size: 10.5pt; }
+.sig-flex { display: flex; justify-content: space-between; margin-top: 4px; }
+.sig-box { text-align: center; width: 44%; }
+.sig-space { height: 40px; }
+
+/* FOOTER */
+.footer { margin-top: 10px; font-size: 8.5pt; border-top: 1px solid #aaa; padding-top: 5px; line-height: 1.7; }
+
+/* WATERMARK FOOTER */
+.watermark-footer { display: none; position: fixed; bottom: 18mm; left: 0; width: 100%; text-align: center; font-size: 16pt; font-weight: bold; color: rgba(0,0,0,0.12); letter-spacing: 6px; text-transform: uppercase; pointer-events: none; z-index: 999; }
+.watermark-footer.show { display: block; }
+
+/* WATERMARK LOGO */
+.watermark-logo { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; pointer-events: none; z-index: 998; }
+.watermark-logo.show { display: block; }
+.watermark-logo img { width: 80mm; height: auto; }
+
+@media print {
+  body { background: white; padding: 0; margin: 0; }
+  .toolbar { display: none !important; }
+  .page { box-shadow: none; padding: 10mm 15mm 15mm 18mm; width: 210mm; min-height: 297mm; margin: 0; }
+  @page { size: A4; margin: 0; }
+  .watermark-footer.show { display: block; }
+  .watermark-logo.show { display: block; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="cetakDenganWatermark('lspro')">🖨️ Cetak Arsip LSPro</button>
+  <button onclick="cetakDenganWatermark('perusahaan')" style="background:#e67e22;">🖨️ Cetak Arsip Perusahaan</button>
+  <a class="btn-edit" href="/penugasan/{{ penugasan.pk }}/label-contoh/cetak/" style="background:#8e44ad;">🏷️ Label Contoh</a>
+  <a class="btn-edit" href="/penugasan/{{ penugasan.pk }}/berita-acara/">✏️ Edit</a>
+  <a class="btn-back" href="/penugasan/{{ penugasan.pk }}/detail/">← Kembali</a>
+</div>
+
+<div id="watermark-footer" class="watermark-footer"></div>
+<div id="watermark-logo" class="watermark-logo">
+  <img src="/media/profil/logo/logo_bspji.png" alt="">
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <table class="header-table">
+    <tr>
+      <td class="logo-cell">
+        <img src="/media/profil/logo/logo_bspji.png" alt="Logo BSPJI" style="width:62px;height:auto;">
+      </td>
+      <td class="title-cell">
+        <div class="title-form">FORM</div>
+        <div class="title-main">BERITA ACARA</div>
+        <div class="title-sub">PELAKSANAAN PENGAMBILAN CONTOH</div>
+        <div class="title-note">(LSPro/LPH)*</div>
+      </td>
+      <td class="info-cell">
+        <table style="width:100%;border-collapse:collapse;font-size:8.5pt;">
+          <tr style="border-bottom:1px solid #000;">
+            <td style="padding:2px 5px;white-space:nowrap;">Dokumen No</td>
+            <td style="padding:2px 2px;width:6px;">:</td>
+            <td style="padding:2px 5px;font-weight:bold;white-space:nowrap;">FR.MS-SS.40</td>
+          </tr>
+          <tr style="border-bottom:1px solid #000;">
+            <td style="padding:2px 5px;white-space:nowrap;">Edisi/Revisi</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 5px;font-weight:bold;">1/00</td>
+          </tr>
+          <tr style="border-bottom:1px solid #000;">
+            <td style="padding:2px 5px;white-space:nowrap;">Tanggal Terbit</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 5px;font-weight:bold;">1/7/2025</td>
+          </tr>
+          <tr>
+            <td style="padding:2px 5px;white-space:nowrap;">Halaman</td>
+            <td style="padding:2px 2px;">:</td>
+            <td style="padding:2px 5px;font-weight:bold;">1 dari 1</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <div class="body">
+
+    <!-- NOMOR -->
+    <div class="nomor-line">
+      Nomor :&nbsp;
+      <span class="dotline">{{ ba.nomor_a }}/{{ nomor_surat_clean }}/{{ ba.nomor_bulan }}/{{ ba.nomor_b }}</span>
+    </div>
+
+    <!-- PARAGRAF PEMBUKA -->
+    <div class="para">
+      Pada hari ini <span class="dotline">{{ hari_str }}</span> tanggal <span class="dotline">{{ tanggal_str }}</span> yang bertanda tangan dibawah ini, sebagai Petugas Pengambil Contoh berdasarkan Surat Tugas PPC dari Lembaga Sertifikasi Produk Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung.
+    </div>
+    <div class="para">Telah melakukan pengambilan contoh pada perusahaan berikut,</div>
+
+    <table style="width:100%;border:none;border-collapse:collapse;font-size:10.5pt;margin-bottom:4px;">
+      <tr>
+        <td style="width:140px;padding:1px 0;white-space:nowrap;">Nama perusahaan</td>
+        <td style="width:8px;padding:1px 2px;">:</td>
+        <td style="padding:1px 0;"><span class="dotline">{{ formulir.nama_perusahaan }}</span></td>
+      </tr>
+      <tr>
+        <td style="padding:1px 0;white-space:nowrap;">Alamat pabrik</td>
+        <td style="padding:1px 2px;">:</td>
+        <td style="padding:1px 0;"><span class="dotline">{{ alamat_pabrik }}</span></td>
+      </tr>
+    </table>
+
+    <div class="para">Dengan disaksikan oleh pihak perusahaan,</div>
+    <table style="width:100%;border:none;border-collapse:collapse;font-size:10.5pt;margin-bottom:4px;">
+      <tr>
+        <td style="width:140px;padding:1px 0;white-space:nowrap;">Nama</td>
+        <td style="width:8px;padding:1px 2px;">:</td>
+        <td style="padding:1px 0;"><span class="dotline">{{ ba.nama_penyiap }}</span></td>
+      </tr>
+      <tr>
+        <td style="padding:1px 0;white-space:nowrap;">Jabatan</td>
+        <td style="padding:1px 2px;">:</td>
+        <td style="padding:1px 0;"><span class="dotline">{{ ba.jabatan_penyiap }}</span></td>
+      </tr>
+    </table>
+
+    <div class="para" style="margin-top:4px;">Rincian contoh seperti pada tabel berikut,</div>
+
+    <!-- TABEL CONTOH -->
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:28px;">No</th>
+          <th style="width:60px;">Merk **)</th>
+          <th style="width:95px;">Jenis dan Volume Kemasan**)</th>
+          <th style="width:75px;">Jumlah Kemasan Tiap Paket</th>
+          <th style="width:110px;">Titik Sampling: lini Produksi / Gudang</th>
+          <th style="width:55px;">Kode Contoh</th>
+          <th style="width:80px;">Kapasitas produksi/ Volume Produk di Gudang</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{% if item %}{{ item.merk }}{% endif %}</td>
+          <td>{% if item %}{{ item.jenis_volume }}{% endif %}</td>
+          <td>{% if item %}{{ item.jumlah_kemasan }}{% endif %}</td>
+          <td>{% if item %}{{ item.titik_sampling }}{% endif %}</td>
+          <td>{% if item %}{{ item.kode_contoh }}{% endif %}</td>
+          <td>{% if item %}{{ item.kapasitas }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- CATATAN -->
+    <table class="catatan-table" style="margin-top:0;">
+      <tr>
+        <td style="width:65px;font-weight:bold;vertical-align:top;border-right:none;">Catatan:</td>
+        <td style="border-left:none;">
+          <div>1. <span class="dotline">{% if ba.catatan_produk_1 %}{{ ba.catatan_produk_1 }}{% else %}.......(Produk No.1){% endif %}</span> mewakili kemasan</div>
+          <div>2. <span class="dotline">{% if ba.catatan_produk_2 %}{{ ba.catatan_produk_2 }}{% else %}.......(Produk No.2){% endif %}</span> mewakili kemasan</div>
+          <div>3. {% if ba.catatan_lain %}{{ ba.catatan_lain }}{% else %}.......(catatan lain yang mendukung){% endif %}</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- PENUTUP -->
+    <div class="para" style="margin-top:8px;">
+      Masing &ndash; masing titik diambil sebanyak <span class="dotline">{{ ba.jml_paket_masing|terbilang }}</span> paket meliputi: arsip perusahaan sebanyak <span class="dotline">{{ ba.jml_paket_total|terbilang }}</span> paket, pengujian laboratorium sebanyak <span class="dotline">{{ ba.jml_pengujian|terbilang }}</span> paket, arsip LSPro sebanyak <span class="dotline">{{ ba.jml_arsip|terbilang }}</span> paket.
+    </div>
+
+    <div class="para" style="margin-top:6px;">
+      Demikianlah Berita Acara Pengambilan Contoh ini dibuat dengan sesungguhnya.
+    </div>
+
+    <!-- TANDA TANGAN -->
+    <div class="sig-section">
+      <div class="sig-flex">
+        <div class="sig-box">
+          <div>Saksi Perusahaan</div>
+          <div class="sig-space"></div>
+          <div>({{ ba.nama_penyiap|default:"........................................" }})</div>
+        </div>
+        <div class="sig-box">
+          <div>Petugas Pengambil Contoh</div>
+          <div class="sig-space"></div>
+          <div>({{ penugasan.daftar_petugas_sampel|default:"........................................" }})</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <table style="width:100%;border:none;border-collapse:collapse;font-size:8.5pt;line-height:1.7;">
+        <tr>
+          <td style="width:70px;vertical-align:top;white-space:nowrap;"><strong>Catatan</strong></td>
+          <td style="width:8px;vertical-align:top;">:</td>
+          <td>Lembar ini dibuat rangkap dua, lembar pertama untuk arsip LSPro dan lembar kedua untuk arsip perusahaan.</td>
+        </tr>
+        <tr>
+          <td style="vertical-align:top;white-space:nowrap;"><strong>Keterangan</strong></td>
+          <td style="vertical-align:top;">:</td>
+          <td>
+            <div>*) : coret yang tidak perlu</div>
+            <div>**) : dituliskan keterangan mewakili jika diperlukan.</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function cetakDenganWatermark(jenis) {
+  var wm = document.getElementById('watermark-footer');
+  var logo = document.getElementById('watermark-logo');
+  wm.textContent = jenis === 'lspro' ? 'Arsip LSPro' : 'Arsip Perusahaan';
+  wm.classList.add('show');
+  logo.classList.add('show');
+  setTimeout(function() {
+    window.print();
+    wm.classList.remove('show');
+    wm.textContent = '';
+    logo.classList.remove('show');
+  }, 100);
+}
+</script>
+</body>
+</html>

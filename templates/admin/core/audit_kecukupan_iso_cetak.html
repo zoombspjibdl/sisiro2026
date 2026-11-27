@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kecukupan Dokumen ISO 9001 - FR.MS-SS.26-1</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 9.5pt; background: #e8e8e8; display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; background: #2c3e50; padding: 10px 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.toolbar button { background: #27ae60; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+.toolbar a.btn-back { background: #7f8c8d; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.toolbar a.btn-edit { background: #2980b9; color: white; padding: 8px 20px; border-radius: 5px; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; }
+.page { width: 210mm; min-height: 297mm; background: white; padding: 12mm 15mm 15mm 18mm; box-shadow: 0 4px 20px rgba(0,0,0,0.25); margin-bottom: 20px; }
+
+.header-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.logo-cell { width: 75px; border: 1.5px solid #000; text-align: center; padding: 4px; vertical-align: middle; }
+.logo-cell img { width: 62px; height: auto; }
+.title-cell { border: 1.5px solid #000; border-left: none; text-align: center; vertical-align: middle; padding: 5px 8px; }
+.title-form { font-size: 10pt; font-weight: bold; letter-spacing: 1px; }
+.title-main { font-size: 12pt; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+.info-cell { width: 195px; border: 1.5px solid #000; border-left: none; padding: 0; vertical-align: top; font-size: 8.5pt; }
+.info-row { display: flex; align-items: baseline; border-bottom: 1px solid #000; padding: 3px 6px; font-size: 8.5pt; line-height: 1.4; white-space: nowrap; }
+.info-row:last-child { border-bottom: none; }
+.info-label { white-space: nowrap; flex: 0 0 66px; }
+.info-sep { flex: 0 0 8px; }
+.info-value { font-weight: bold; white-space: nowrap; }
+
+.umum-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9.5pt; }
+.umum-table td { border: 1px solid #000; padding: 5px 8px; vertical-align: top; }
+.umum-table td.label-cell { width: 14%; background: #ede9f5; font-weight: 600; white-space: nowrap; }
+.umum-table td.val-cell { width: 36%; }
+
+.cl-print-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 8.5pt; }
+.cl-print-table th, .cl-print-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; text-align: left; }
+.cl-print-table th { background: #ede9f5; font-weight: 700; text-align: center; }
+.cl-print-table .bagian-row td { background: #f8fafc; font-weight: 700; }
+.cl-print-table .center { text-align: center; }
+
+.kesimpulan-box p { margin-bottom: 4px; font-size: 9.5pt; }
+.kesimpulan-box .rk-mark { display: inline-block; width: 16px; }
+.note-box { background: #f8f8f8; border: 1px solid #ccc; padding: 8px 10px; font-size: 9pt; margin-bottom: 10px; min-height: 30px; }
+
+.sig-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 9.5pt; }
+.sig-table td { border: 1px solid #000; padding: 8px 10px; width: 33.33%; vertical-align: top; }
+.sig-role { font-weight: bold; margin-top: 2px; }
+.sig-space { height: 40px; }
+.sig-line { border-bottom: 1px solid #000; margin: 6px 0 4px; min-height: 14px; }
+
+.footer { margin-top: 14px; font-size: 8.5pt; border-top: 1px solid #aaa; padding-top: 5px; }
+
+@media print {
+  body { background: white; padding: 0; margin: 0; }
+  .toolbar { display: none !important; }
+  .page { box-shadow: none; padding: 10mm 15mm 15mm 18mm; width: 210mm; min-height: 297mm; margin: 0; }
+  @page { size: A4; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨️ Cetak</button>
+  <a class="btn-edit" href="/penugasan/{{ penugasan.pk }}/audit-kecukupan/">✏️ Edit</a>
+  <a class="btn-back" href="/penugasan/{{ penugasan.pk }}/detail/">← Kembali</a>
+</div>
+
+<div class="page">
+  <table class="header-table">
+    <tr>
+      <td class="logo-cell" rowspan="2">
+        <img src="/media/profil/logo/logo_bspji.png" alt="Logo BSPJI" style="width:62px;height:auto;">
+      </td>
+      <td class="title-cell" rowspan="2">
+        <div class="title-form">FORM</div>
+        <div class="title-main">Kecukupan Dokumen ISO 9001</div>
+      </td>
+      <td class="info-cell">
+        <div class="info-row"><span class="info-label">Dokumen No</span><span class="info-sep">:</span><span class="info-value">FR.MS-SS.26-1</span></div>
+        <div class="info-row"><span class="info-label">Edisi/Revisi</span><span class="info-sep">:</span><span class="info-value">1/00</span></div>
+        <div class="info-row"><span class="info-label">Tanggal Terbit</span><span class="info-sep">:</span><span class="info-value">1/7/2025</span></div>
+        <div class="info-row"><span class="info-label">Halaman</span><span class="info-sep">:</span><span class="info-value">1 dari 4</span></div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="umum-table">
+    <tr>
+      <td class="label-cell">Nama Perusahaan</td><td class="val-cell">{{ formulir.nama_perusahaan }}</td>
+      <td class="label-cell">Alamat Kantor</td><td class="val-cell">{{ formulir.alamat_kantor|default:"-" }}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Sistem Manajemen</td>
+      <td class="val-cell">{% for label in formulir.get_jenis_standar_list_display %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+      <td class="label-cell">Alamat Pabrik</td><td class="val-cell">{{ formulir.alamat_pabrik|default:"-" }}</td>
+    </tr>
+    <tr>
+      <td class="label-cell">Ruang Lingkup</td>
+      <td class="val-cell" colspan="3">{% for rl in ruang_lingkup_list %}{{ rl }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+    </tr>
+  </table>
+
+  <table class="cl-print-table">
+    <thead>
+      <tr>
+        <th style="width:26%;">Persyaratan</th>
+        <th style="width:8%;">Status</th>
+        <th style="width:7%;">M</th>
+        <th style="width:7%;">TM</th>
+        <th>Keterangan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bagian, items in bagian_map.items %}
+      <tr class="bagian-row"><td colspan="5">{{ bagian }}</td></tr>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.nama_persyaratan }}</td>
+        <td class="center">{% if item.wajib %}&radic;{% else %}&minus;{% endif %}</td>
+        <td class="center">{% if item.status_pemeriksaan == "M" %}&radic;{% endif %}</td>
+        <td class="center">{% if item.status_pemeriksaan == "TM" %}&radic;{% endif %}</td>
+        <td>{{ item.keterangan|default:"" }}</td>
+      </tr>
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="kesimpulan-box">
+    <p><strong>Kesimpulan:</strong></p>
+    <p><span class="rk-mark">{% if laporan.kesimpulan == "MEMENUHI" %}&radic;{% endif %}</span> Memenuhi</p>
+    <p><span class="rk-mark">{% if laporan.kesimpulan == "TIDAK_MEMENUHI" %}&radic;{% endif %}</span> Tidak Memenuhi</p>
+  </div>
+  <div class="note-box"><strong>Catatan:</strong> {{ laporan.catatan|default:"-" }}</div>
+
+  <table class="sig-table">
+    <tr>
+      <td>
+        Disetujui Oleh<br>
+        <span class="sig-role">Kepala</span>
+        <div style="margin-top:10px;">
+          Nama: {{ laporan.nama_kepala|default:"-" }}<br>
+          <div class="sig-line"></div>
+          Paraf
+        </div>
+        <div style="margin-top:10px;">Tgl. {{ laporan.tanggal_kepala|date:"d/m/Y"|default:"-" }}</div>
+      </td>
+      <td>
+        Diketahui Oleh<br>
+        <span class="sig-role">Manajer Operasional</span>
+        <div style="margin-top:10px;">
+          Nama: {{ nama_disetujui_oleh }}<br>
+          <div class="sig-line"></div>
+          Paraf
+        </div>
+        <div style="margin-top:10px;">Tgl. {{ laporan.tanggal_disetujui|date:"d/m/Y"|default:"-" }}</div>
+      </td>
+      <td>
+        Diaudit Oleh<br>
+        <span class="sig-role">Auditor</span>
+        <div style="margin-top:10px;">
+          Nama: {{ nama_dibuat_oleh }}<br>
+          <div class="sig-line"></div>
+          Paraf
+        </div>
+        <div style="margin-top:10px;">Tgl. {{ laporan.tanggal_dibuat|date:"d/m/Y"|default:"-" }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="footer">FR.MS-SS.26-1</div>
+</div>
+
+</body>
+</html>

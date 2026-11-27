@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}Histori — {{ formulir.nama_perusahaan }}{% endblock %}
+{% block content %}
+<style>
+.hist-header{background:#1e3a5f;color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.hist-title{font-size:15px;font-weight:700;}
+.hist-sub{font-size:12px;opacity:0.7;margin-top:2px;}
+.hist-timeline{position:relative;padding-left:40px;}
+.hist-timeline::before{content:'';position:absolute;left:16px;top:0;bottom:0;width:2px;background:#e2e8f0;}
+.hist-item{position:relative;margin-bottom:20px;}
+.hist-dot{position:absolute;left:-32px;top:4px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 0 0 2px #e2e8f0;}
+.hist-card{background:#fff;border-radius:10px;border:1px solid #e2e8f0;padding:12px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+.hist-card-title{font-size:13px;font-weight:600;color:#1e293b;}
+.hist-card-detail{font-size:12px;color:#64748b;margin-top:3px;line-height:1.5;}
+.hist-card-time{font-size:11px;color:#94a3b8;margin-top:4px;}
+</style>
+
+<div class="hist-header">
+    <div>
+        <div class="hist-title"><span class="mdi mdi-scroll-text" style="vertical-align:middle;"></span> Riwayat Pengajuan</div>
+        <div class="hist-sub">{{ formulir.nama_perusahaan }} · {{ formulir.get_jenis_industri_display }}</div>
+    </div>
+    <a href="{% url 'formulir_daftar' %}" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3);">← Kembali</a>
+</div>
+
+<div class="card">
+    {% if events %}
+    <div class="hist-timeline">
+        {% for ev in events %}
+        <div class="hist-item">
+            <div class="hist-dot" style="background:{{ ev.warna }}1a;border-color:{{ ev.warna }};color:{{ ev.warna }};font-size:16px;"><span class="mdi {{ ev.icon }}"></span></div>
+            <div class="hist-card">
+                <div class="hist-card-title">{{ ev.judul }}</div>
+                {% if ev.detail %}<div class="hist-card-detail">{{ ev.detail }}</div>{% endif %}
+                <div class="hist-card-time">{{ ev.waktu|date:"j F Y, H:i" }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><span class="mdi mdi-scroll-text" style="vertical-align:middle;"></span></div>
+        <p>Belum ada histori untuk permohonan ini.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

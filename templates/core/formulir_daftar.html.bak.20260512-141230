@@ -1,0 +1,559 @@
+{% extends 'core/base.html' %}
+{% block title %}Daftar Permohonan{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+<style>
+/* ── CARD ── */
+.perm-card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,0.05);margin-bottom:20px;overflow:hidden;}
+.perm-card-header{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;gap:10px;}
+.perm-card-title{font-size:15px;font-weight:700;color:#1e293b;}
+.perm-card-sub{font-size:12px;color:#64748b;margin-top:2px;}
+.perm-card-meta{font-size:11px;color:#94a3b8;margin-top:4px;}
+
+/* ── CATATAN VERIFIKATOR (lebih prominent) ── */
+.catatan-bar{margin:0 20px 0;padding:14px 16px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;display:flex;align-items:flex-start;gap:12px;}
+.catatan-bar-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.catatan-bar-body{flex:1;}
+.catatan-bar-label{font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;}
+.catatan-bar-text{font-size:13px;color:#1e293b;line-height:1.6;}
+
+/* ── TIMELINE ── */
+.tl-wrap{padding:16px 20px 8px;}
+.tl-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:0;}
+.tl-step{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:0 4px 8px;}
+.tl-step::before{content:'';position:absolute;top:17px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:#e2e8f0;z-index:0;}
+.tl-step:last-child::before{display:none;}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:1;position:relative;border:2px solid transparent;flex-shrink:0;margin-bottom:5px;}
+.tl-ok{background:#d1fae5;border-color:#16a34a;}
+.tl-active{background:#dbeafe;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.12);}
+.tl-warn{background:#fef9c3;border-color:#ca8a04;}
+.tl-error{background:#fee2e2;border-color:#dc2626;}
+.tl-pending{background:#f1f5f9;border-color:#cbd5e1;}
+.tl-label{font-size:10px;font-weight:600;color:#475569;line-height:1.3;}
+.tl-detail{font-size:10px;color:#94a3b8;margin-top:2px;line-height:1.3;}
+.tl-btn{font-size:10px;font-weight:600;padding:3px 7px;border-radius:5px;text-decoration:none;cursor:pointer;border:none;display:inline-block;margin-top:3px;}
+
+/* ── MOBILE TIMELINE ── */
+@media(max-width:640px){
+  .tl-grid{display:none;}
+  .tl-mobile{display:block;}
+  .tl-legend{display:none;}
+}
+@media(min-width:641px){.tl-mobile{display:none;}}
+.tl-mobile{padding:0 20px 12px;}
+.tl-progress-bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:8px;}
+.tl-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#2563eb);transition:width 0.4s;}
+.tl-mobile-label{font-size:12px;color:#475569;font-weight:600;}
+.tl-mobile-detail{font-size:11px;color:#94a3b8;margin-top:2px;}
+
+/* ── TOMBOL AKSI ── */
+.btn-group-main{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.btn-more{background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:4px;transition:background 0.12s,border-color 0.12s;}
+.btn-more:hover{background:#f8fafc;border-color:#cbd5e1;}
+.dropdown-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,0.13);min-width:190px;z-index:100;overflow:hidden;padding:6px 0;}
+.dropdown-menu.open{display:block;animation:dropIn 0.15s ease;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:12.5px;color:#1e293b;text-decoration:none;transition:background 0.1s;}
+.dropdown-item:hover{background:#f1f5f9;}
+.dropdown-item .mi{font-size:17px;color:#64748b;flex-shrink:0;}
+.dropdown-divider{height:1px;background:#f1f5f9;margin:4px 0;}
+
+/* ── ALERT BANNER ── */
+.cert-alert{border-radius:12px;padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.cert-alert-kuning{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;}
+.cert-alert-merah{background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid #ef4444;}
+.cert-alert-biru{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #3b82f6;}
+.cert-alert-hijau{background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;}
+.cert-alert-icon{font-size:26px;flex-shrink:0;}
+.cert-alert-body{flex:1;}
+.cert-alert-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+.cert-alert-kuning .cert-alert-title{color:#92400e;}
+.cert-alert-merah .cert-alert-title{color:#9f1239;}
+.cert-alert-biru .cert-alert-title{color:#1e40af;}
+.cert-alert-hijau .cert-alert-title{color:#14532d;}
+.cert-alert-sub{font-size:11.5px;line-height:1.6;}
+.cert-alert-kuning .cert-alert-sub{color:#78350f;}
+.cert-alert-merah .cert-alert-sub{color:#881337;}
+.cert-alert-biru .cert-alert-sub{color:#1e3a8a;}
+.cert-alert-hijau .cert-alert-sub{color:#166534;}
+.cert-countdown{text-align:center;flex-shrink:0;min-width:72px;}
+.cert-countdown-num{font-size:34px;font-weight:900;line-height:1;}
+.cert-alert-kuning .cert-countdown-num{color:#d97706;}
+.cert-alert-merah .cert-countdown-num{color:#dc2626;}
+.cert-alert-biru .cert-countdown-num{color:#2563eb;}
+.cert-alert-hijau .cert-countdown-num{color:#16a34a;}
+.cert-countdown-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-top:1px;color:#94a3b8;}
+.cert-countdown-tahun{font-size:10px;color:#94a3b8;margin-top:1px;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(2px);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,0.25);width:100%;max-width:520px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;animation:modalIn 0.22s cubic-bezier(.34,1.56,.64,1);}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 16px;background:linear-gradient(135deg,#1d4ed8,#2563eb);gap:12px;}
+.modal-header-left{display:flex;align-items:center;gap:10px;}
+.modal-header-icon{background:rgba(255,255,255,0.2);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.modal-header h3{margin:0;font-size:14px;font-weight:600;color:#fff;text-transform:none;letter-spacing:0;line-height:1.3;}
+.modal-header-sub{font-size:11px;color:rgba(255,255,255,0.7);margin-top:1px;}
+.modal-close{background:rgba(255,255,255,0.15);border:none;border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer;color:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-close:hover{background:rgba(255,255,255,0.28);}
+.modal-body{padding:0;overflow-y:auto;flex:1;}
+.modal-catatan-box{margin:20px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:16px 18px;}
+.modal-catatan-label{font-size:11px;font-weight:600;color:#92400e;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+.modal-catatan-text{font-size:13.5px;color:#1e293b;line-height:1.8;white-space:pre-wrap;word-break:break-word;}
+.modal-upload-body{padding:24px;}
+.modal-upload-body label{font-size:13px;font-weight:500;color:#475569;display:block;margin-bottom:6px;}
+.modal-upload-body input[type=file]{width:100%;padding:10px;border:2px dashed #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;}
+.modal-upload-note{font-size:12px;color:#94a3b8;margin-top:6px;}
+.modal-upload-actions{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px;border-top:1px solid #f1f5f9;background:#f8fafc;border-radius:0 0 16px 16px;}
+.modal-upload-actions .btn{min-width:120px;justify-content:center;padding:9px 20px;font-size:13px;}
+</style>
+
+
+<!-- ALERT BANNER — warna berbeda per tipe -->
+{% if sertifikat_alerts %}
+{% for alert in sertifikat_alerts %}
+{% if alert.tipe == 'surveilen' %}
+<div class="cert-alert cert-alert-kuning">
+    <div class="cert-alert-icon"><span class="material-symbols-outlined" style="font-size:32px;color:#d97706;">event_repeat</span></div>
+    <div class="cert-alert-body">
+        <div class="cert-alert-title">Jadwal Surveilen — {{ alert.formulir.nama_perusahaan }}</div>
+        <div class="cert-alert-sub">Sertifikat terbit <strong>{{ alert.formulir.tanggal_terbit_sertifikat|date:"j F Y" }}</strong>. Batas surveilen: <strong>{{ alert.tgl_target|date:"j F Y" }}</strong>. Segera ajukan permohonan Surveilen.</div>
+    </div>
+    <div class="cert-countdown">
+        <div class="cert-countdown-num">{{ alert.sisa_bulan }}</div>
+        <div class="cert-countdown-label">bulan lagi</div>
+        <div class="cert-countdown-tahun">(± {{ alert.sisa_tahun }} tahun)</div>
+    </div>
+</div>
+{% elif alert.tipe == 'resertifikasi' %}
+<div class="cert-alert cert-alert-merah">
+    <div class="cert-alert-icon"><span class="material-symbols-outlined" style="font-size:32px;color:#dc2626;">warning</span></div>
+    <div class="cert-alert-body">
+        <div class="cert-alert-title">Sertifikat Segera Kadaluarsa — {{ alert.formulir.nama_perusahaan }}</div>
+        <div class="cert-alert-sub">Sertifikat berlaku hingga <strong>{{ alert.tgl_target|date:"j F Y" }}</strong>. Segera ajukan <strong>Resertifikasi</strong>.</div>
+    </div>
+    <div class="cert-countdown">
+        <div class="cert-countdown-num">{{ alert.sisa_bulan }}</div>
+        <div class="cert-countdown-label">bulan lagi</div>
+        <div class="cert-countdown-tahun">(± {{ alert.sisa_tahun }} tahun)</div>
+    </div>
+</div>
+{% elif alert.tipe == 'masa_berlaku' %}
+<div class="cert-alert cert-alert-hijau">
+    <div class="cert-alert-icon"><span class="material-symbols-outlined" style="font-size:32px;color:#16a34a;">verified</span></div>
+    <div class="cert-alert-body">
+        <div class="cert-alert-title">Sertifikat Aktif — {{ alert.formulir.nama_perusahaan }}</div>
+        <div class="cert-alert-sub">Sertifikat berlaku hingga <strong>{{ alert.tgl_target|date:"j F Y" }}</strong>.</div>
+    </div>
+    <div class="cert-countdown">
+        <div class="cert-countdown-num">{{ alert.sisa_bulan }}</div>
+        <div class="cert-countdown-label">bulan lagi</div>
+        <div class="cert-countdown-tahun">(± {{ alert.sisa_tahun }} tahun)</div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endif %}
+
+<!-- DAFTAR PERMOHONAN -->
+{% for item in formulir_list %}
+<div class="perm-card">
+
+<!-- HEADER CARD -->
+<div class="perm-card-header">
+    <div style="flex:1;min-width:0;">
+        <div class="perm-card-title">{{ item.nama_perusahaan }}</div>
+        <div class="perm-card-sub">
+            {{ item.nama_pemohon }} · {{ item.get_jenis_industri_display }} · {{ item.dibuat_pada|date:"j F Y" }}
+            &nbsp;
+            {% if item.jenis_permohonan == 'SURVEILEN' %}
+            <span style="background:#0891b2;color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:600;">Surveilen</span>
+            {% elif item.jenis_permohonan == 'SURVEILEN_PERLUASAN' %}
+            <span style="background:#0e7490;color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:600;">Surveilen+Perluasan</span>
+            {% elif item.jenis_permohonan == 'RESERTIFIKASI' %}
+            <span style="background:#7c3aed;color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:600;">Resertifikasi</span>
+            {% else %}
+            <span style="background:#1d4ed8;color:#fff;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:600;">Sertifikasi Awal</span>
+            {% endif %}
+        </div>
+        <!-- Saran 5: info masa berlaku sertifikat langsung di card -->
+        {% if item.status == 'TERBIT' and item.tanggal_terbit_sertifikat %}
+        <div class="perm-card-meta">
+            🏆 Terbit: {{ item.tanggal_terbit_sertifikat|date:"j F Y" }}
+            &nbsp;·&nbsp;
+            🗓 Berlaku s/d: {{ item.tanggal_terbit_sertifikat|date:"Y"|add:"5" }}-{{ item.tanggal_terbit_sertifikat|date:"m-d" }}
+        </div>
+        {% endif %}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+        <!-- Badge status -->
+        {% if item.status == 'DIAJUKAN' %}<span class="badge badge-blue badge-pulse">Diajukan</span>
+        {% elif item.status == 'DIVERIFIKASI' %}<span class="badge badge-yellow badge-pulse">Dalam Verifikasi</span>
+        {% elif item.status == 'DISETUJUI' %}<span class="badge badge-green badge-pulse">Disetujui</span>
+        {% elif item.status == 'AUDIT' %}<span class="badge badge-purple badge-pulse">Dalam Audit</span>
+        {% elif item.status == 'TERBIT' %}<span class="badge badge-teal">&#127942; Terbit</span>
+        {% elif item.status == 'DITOLAK' %}<span class="badge badge-red">Ditolak</span>
+        {% else %}<span class="badge badge-gray">{{ item.get_status_display }}</span>{% endif %}
+
+        <!-- Saran 3: tombol utama + dropdown sekunder -->
+        <div class="btn-group-main">
+            <!-- Tombol utama kontekstual -->
+            {% if item.status == 'TERBIT' %}
+            <button onclick="bukaModalSurveilen({{ item.pk }}, '{{ item.nama_perusahaan|escapejs }}')"
+                class="btn btn-sm" style="background:#0891b2;color:#fff;display:inline-flex;align-items:center;gap:5px;">
+                <span class="material-symbols-outlined" style="font-size:15px;">autorenew</span> Ajukan Lanjutan
+            </button>
+            {% elif item.status == 'DISETUJUI' or item.status == 'AUDIT' %}
+            <a href="{% url 'upload_dokumen' pk=item.pk %}" class="btn btn-sm btn-success" style="display:inline-flex;align-items:center;gap:5px;">
+                <span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Upload Dok.
+            </a>
+            {% elif item.status == 'DRAFT' or item.status == 'DIAJUKAN' %}
+            <a href="{% url 'formulir_step' pk=item.pk step=0 %}" class="btn btn-sm btn-primary" style="display:inline-flex;align-items:center;gap:5px;">
+                <span class="material-symbols-outlined" style="font-size:15px;">edit_note</span> Lengkapi
+            </a>
+            {% endif %}
+
+            <!-- Dropdown tombol sekunder -->
+            <div style="position:relative;">
+                <button class="btn-more" onclick="toggleDropdown(this)">
+                    <span class="material-symbols-outlined" style="font-size:16px;">more_horiz</span>
+                    Lainnya
+                </button>
+                <div class="dropdown-menu">
+                    <a href="{% url 'formulir_step' pk=item.pk step=0 %}" class="dropdown-item">
+                        <span class="material-symbols-outlined mi">edit_note</span> Isi Formulir
+                    </a>
+                    {% if item.status == 'DISETUJUI' or item.status == 'AUDIT' or item.status == 'TERBIT' %}
+                    <a href="{% url 'upload_dokumen' pk=item.pk %}" class="dropdown-item">
+                        <span class="material-symbols-outlined mi">upload_file</span> Upload Dokumen
+                    </a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'formulir_cetak' pk=item.pk %}" target="_blank" class="dropdown-item">
+                        <span class="material-symbols-outlined mi">print</span> Cetak PDF
+                    </a>
+                    <a href="{% url 'histori_permohonan' pk=item.pk %}" class="dropdown-item">
+                        <span class="material-symbols-outlined mi">history</span> Riwayat Pengajuan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Catatan verifikator: tampil hanya saat status masih dalam proses awal -->
+{% if item.catatan_verifikator and item.status in 'DIAJUKAN,DIVERIFIKASI' %}
+<div style="padding:12px 20px 0;" id="catatan-{{ item.pk }}">
+<div class="catatan-bar">
+    <div class="catatan-bar-icon"><span class="material-symbols-outlined" style="font-size:22px;color:#d97706;">chat</span></div>
+    <div class="catatan-bar-body">
+        <div class="catatan-bar-label">Catatan dari Verifikator</div>
+        <div class="catatan-bar-text">{{ item.catatan_verifikator|truncatechars:200 }}
+        {% if item.catatan_verifikator|length > 200 %}
+        <a href="#" onclick="bukaCatatan('{{ item.nama_perusahaan|escapejs }}',`{{ item.catatan_verifikator|escapejs }}`);return false;"
+            style="color:#b45309;font-weight:600;margin-left:4px;">Selengkapnya →</a>
+        {% endif %}
+        </div>
+    </div>
+    <button onclick="tutupCatatan('{{ item.pk }}','{{ item.diperbarui_pada|date:'U' }}')" title="Tutup" style="background:none;border:none;cursor:pointer;color:#92400e;font-size:18px;padding:0 4px;line-height:1;flex-shrink:0;">✕</button>
+</div>
+</div>
+{% endif %}
+
+<!-- TIMELINE desktop -->
+<div class="tl-wrap">
+<div class="tl-grid">
+<div class="tl-step">
+    <div class="tl-dot tl-ok">📝</div>
+    <div class="tl-label">Pengajuan</div>
+    <div class="tl-detail">{{ item.dibuat_pada|date:"j M Y" }}</div>
+</div>
+<div class="tl-step">
+    {% if item.status == 'DIAJUKAN' %}<div class="tl-dot tl-active">🔍</div><div class="tl-label">Verifikasi</div><div class="tl-detail">Diproses</div>
+    {% elif item.status == 'DITOLAK' %}<div class="tl-dot tl-error">✗</div><div class="tl-label">Verifikasi</div><div class="tl-detail">Ditolak</div>
+    {% else %}<div class="tl-dot tl-ok">✓</div><div class="tl-label">Verifikasi</div><div class="tl-detail">Selesai</div>{% endif %}
+</div>
+<div class="tl-step">
+    {% if item.invoice %}{% with inv=item.invoice %}
+        {% if inv.status_bayar == 'DIKONFIRMASI' %}<div class="tl-dot tl-ok">✓</div><div class="tl-label">Pembayaran</div><div class="tl-detail">Dikonfirmasi</div>
+        {% elif inv.status_bayar == 'DIBAYAR' %}<div class="tl-dot tl-warn">⏳</div><div class="tl-label">Pembayaran</div><div class="tl-detail">Menunggu konfirmasi</div>
+        {% else %}<div class="tl-dot tl-active">🧾</div><div class="tl-label">Pembayaran</div><div class="tl-detail">Invoice tersedia</div>
+        <a href="{{ inv.file_invoice.url }}" target="_blank" class="tl-btn" style="background:#d1fae5;color:#065f46;">⬇ Unduh</a>
+        <button onclick="bukaModalBayar({{ item.pk }})" class="tl-btn" style="background:#059669;color:#fff;">💳 Bayar</button>
+        {% endif %}
+    {% endwith %}{% else %}
+    <div class="tl-dot tl-pending">🧾</div><div class="tl-label">Pembayaran</div><div class="tl-detail">Menunggu invoice</div>
+    {% endif %}
+</div>
+<div class="tl-step">
+    {% if item.pks %}{% with pks=item.pks %}
+        {% if pks.status == 'SELESAI' %}<div class="tl-dot tl-ok">✓</div><div class="tl-label">PKS</div><div class="tl-detail">Selesai</div>
+        {% elif pks.status == 'DITANDATANGANI' %}<div class="tl-dot tl-warn">⏳</div><div class="tl-label">PKS</div><div class="tl-detail">Menunggu konfirmasi</div>
+        {% else %}<div class="tl-dot tl-active">📄</div><div class="tl-label">PKS</div><div class="tl-detail">Perlu TTD</div>
+        <a href="{{ pks.file_pks.url }}" target="_blank" class="tl-btn" style="background:#ede9fe;color:#5b21b6;">⬇ Unduh</a>
+        <button onclick="bukaModalPKS({{ item.pk }})" class="tl-btn" style="background:#7c3aed;color:#fff;">✍ TTD</button>
+        {% endif %}
+    {% endwith %}{% else %}
+    <div class="tl-dot tl-pending">📄</div><div class="tl-label">PKS</div><div class="tl-detail">Belum tersedia</div>
+    {% endif %}
+</div>
+<div class="tl-step">
+    {% if item.penugasan_audit %}{% with audit=item.penugasan_audit %}
+        {% if audit.status == 'SELESAI' %}<div class="tl-dot tl-ok">✓</div><div class="tl-label">Audit</div><div class="tl-detail">{{ audit.tanggal_audit|date:"j M Y" }}</div>
+        {% if audit.hasil_audit %}<a href="{{ audit.hasil_audit.file_laporan.url }}" target="_blank" class="tl-btn" style="background:#d1fae5;color:#065f46;">⬇ Laporan</a>{% endif %}
+        {% elif audit.status == 'BERLANGSUNG' %}<div class="tl-dot tl-active">▶</div><div class="tl-label">Audit</div><div class="tl-detail">Berlangsung</div>
+        {% elif audit.status == 'DITUNDA' %}<div class="tl-dot tl-error">⏸</div><div class="tl-label">Audit</div><div class="tl-detail">Ditunda</div>
+        {% else %}<div class="tl-dot tl-warn">🔍</div><div class="tl-label">Audit</div><div class="tl-detail">{{ audit.tanggal_audit|date:"j M Y" }}</div>{% endif %}
+    {% endwith %}{% else %}
+    <div class="tl-dot tl-pending">🔍</div><div class="tl-label">Audit</div><div class="tl-detail">Belum dijadwalkan</div>
+    {% endif %}
+</div>
+<div class="tl-step">
+    {% if item.penugasan_audit %}{% with audit=item.penugasan_audit %}
+        {% if audit.hasil_audit %}<div class="tl-dot tl-active">🔧</div><div class="tl-label">Perbaikan</div><div class="tl-detail">Perlu tindakan</div>
+        <a href="/tindakan-perbaikan/{{ audit.pk }}/" class="tl-btn" style="background:#1d4ed8;color:#fff;">Buka →</a>
+        {% else %}<div class="tl-dot tl-pending">🔧</div><div class="tl-label">Perbaikan</div><div class="tl-detail">Menunggu laporan</div>{% endif %}
+        {% if audit.status == 'SELESAI' %}
+        <a href="/penilaian/{{ audit.pk }}/" class="tl-btn" style="background:#7c3aed;color:#fff;margin-top:2px;">⭐ Nilai</a>
+        {% endif %}
+    {% endwith %}{% else %}
+    <div class="tl-dot tl-pending">🔧</div><div class="tl-label">Perbaikan</div><div class="tl-detail">—</div>
+    {% endif %}
+</div>
+<div class="tl-step">
+    {% if item.evaluasi_audit %}{% with ev=item.evaluasi_audit %}
+        {% if ev.rekomendasi == 'TERBITKAN' %}<div class="tl-dot tl-ok">🏆</div><div class="tl-label">Evaluasi</div><div class="tl-detail" style="color:#059669;font-weight:600;">Terbitkan</div>
+        {% elif ev.rekomendasi == 'AUDIT_ULANG' %}<div class="tl-dot tl-error">🔄</div><div class="tl-label">Evaluasi</div><div class="tl-detail" style="color:#dc2626;">Audit Ulang</div>
+        {% else %}<div class="tl-dot tl-warn">📊</div><div class="tl-label">Evaluasi</div><div class="tl-detail">Dievaluasi</div>{% endif %}
+    {% endwith %}{% else %}
+    <div class="tl-dot tl-pending">📊</div><div class="tl-label">Evaluasi</div><div class="tl-detail">Menunggu</div>
+    {% endif %}
+</div>
+<div class="tl-step">
+    {% if item.status == 'TERBIT' %}<div class="tl-dot tl-ok">🎖</div><div class="tl-label">Sertifikat</div><div class="tl-detail" style="color:#059669;font-weight:600;">Terbit</div>
+    {% else %}<div class="tl-dot tl-pending">🎖</div><div class="tl-label">Sertifikat</div><div class="tl-detail">Menunggu</div>{% endif %}
+</div>
+</div>
+
+<!-- Saran 2: progress bar mobile -->
+<div class="tl-mobile">
+    {% if item.status == 'DIAJUKAN' %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:12%;"></div></div>
+    <div class="tl-mobile-label">Verifikasi dokumen</div>
+    {% elif item.status == 'DIVERIFIKASI' %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:25%;"></div></div>
+    <div class="tl-mobile-label">Dalam verifikasi</div>
+    {% elif item.status == 'DISETUJUI' %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:37%;"></div></div>
+    <div class="tl-mobile-label">Menunggu pembayaran & PKS</div>
+    {% elif item.status == 'AUDIT' %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:62%;"></div></div>
+    <div class="tl-mobile-label">Dalam proses audit</div>
+    {% elif item.status == 'TERBIT' %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:100%;"></div></div>
+    <div class="tl-mobile-label">Sertifikat terbit ✓</div>
+    {% else %}
+    <div class="tl-progress-bar"><div class="tl-progress-fill" style="width:5%;"></div></div>
+    <div class="tl-mobile-label">Draft</div>
+    {% endif %}
+</div>
+</div>
+
+<div style="padding:0 20px 12px;display:flex;gap:12px;flex-wrap:wrap;">
+    <span style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#d1fae5;border:1.5px solid #16a34a;display:inline-block;"></span>Selesai</span>
+    <span style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#dbeafe;border:1.5px solid #2563eb;display:inline-block;"></span>Sedang berjalan</span>
+    <span style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#fef9c3;border:1.5px solid #ca8a04;display:inline-block;"></span>Perlu tindakan</span>
+    <span style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#fee2e2;border:1.5px solid #dc2626;display:inline-block;"></span>Bermasalah</span>
+    <span style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#f1f5f9;border:1.5px solid #cbd5e1;display:inline-block;"></span>Belum dimulai</span>
+</div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-icon">📄</div>
+        <p>Belum ada permohonan sertifikasi.</p>
+        <a href="{% url 'formulir_baru' %}" class="btn btn-primary">Buat Formulir Pertama</a>
+    </div>
+</div>
+{% endfor %}
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalCatatan" onclick="tutupCatatan(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-header-icon">📋</div>
+                <div><h3>Catatan Verifikator</h3><div class="modal-header-sub" id="modalPerusahaan"></div></div>
+            </div>
+            <button class="modal-close" onclick="tutupCatatan()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-catatan-box">
+                <div class="modal-catatan-label">💬 Pesan dari Verifikator</div>
+                <div class="modal-catatan-text" id="modalIsi"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalBuktiBayar" onclick="tutupModalBayar(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="modal-header-icon">💳</div>
+                <div><h3>Upload Bukti Pembayaran</h3><div class="modal-header-sub" id="modalBayarPerusahaan"></div></div>
+            </div>
+            <button class="modal-close" onclick="tutupModalBayar()">✕</button>
+        </div>
+        <form method="post" enctype="multipart/form-data" id="formBuktiBayar">
+            {% csrf_token %}
+            <div class="modal-upload-body">
+                <label>File Bukti Pembayaran</label>
+                <input type="file" name="bukti_bayar" accept=".pdf,.jpg,.jpeg,.png" required>
+                <p class="modal-upload-note">Format: PDF, JPG, PNG. Maksimal 5MB.</p>
+            </div>
+            <div class="modal-upload-actions">
+                <button type="button" class="btn btn-secondary" onclick="tutupModalBayar()">Batal</button>
+                <button type="submit" class="btn btn-success">💳 Kirim Bukti Bayar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalPKSTTD" onclick="tutupModalPKS(event)">
+    <div class="modal-box">
+        <div class="modal-header" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+            <div class="modal-header-left">
+                <div class="modal-header-icon">✍</div>
+                <div><h3>Upload PKS Ditandatangani</h3><div class="modal-header-sub">Kirim dokumen PKS yang telah ditandatangani</div></div>
+            </div>
+            <button class="modal-close" onclick="tutupModalPKS()">✕</button>
+        </div>
+        <form method="post" enctype="multipart/form-data" id="formPKSTTD">
+            {% csrf_token %}
+            <div class="modal-upload-body">
+                <label>File Dokumen PKS Ditandatangani</label>
+                <input type="file" name="pks_ttd" accept=".pdf,.jpg,.jpeg,.png" required>
+                <p class="modal-upload-note">Format: PDF, JPG, PNG. Maksimal 10MB.</p>
+            </div>
+            <div class="modal-upload-actions">
+                <button type="button" class="btn btn-secondary" onclick="tutupModalPKS()">Batal</button>
+                <button type="submit" class="btn" style="background:#7c3aed;color:#fff;min-width:120px;justify-content:center;">✍ Kirim Dokumen</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalSurveilen" onclick="tutupModalSurveilen(event)">
+    <div class="modal-box">
+        <div class="modal-header" style="background:linear-gradient(135deg,#0891b2,#0e7490);">
+            <div class="modal-header-left">
+                <div class="modal-header-icon">🔄</div>
+                <div><h3>Ajukan Permohonan Lanjutan</h3><div class="modal-header-sub" id="surveilenNama"></div></div>
+            </div>
+            <button class="modal-close" onclick="tutupModalSurveilen()">✕</button>
+        </div>
+        <form method="post" id="formSurveilen">
+            {% csrf_token %}
+            <input type="hidden" id="surveilenFormAction" name="_pk" value="">
+            <div class="modal-upload-body">
+                <label style="font-size:13px;font-weight:600;color:#1e293b;margin-bottom:10px;display:block;">Pilih Jenis Permohonan</label>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <label style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;">
+                        <input type="radio" name="jenis_permohonan" value="SURVEILEN" checked style="margin-top:2px;accent-color:#0891b2;">
+                        <div><div style="font-size:13px;font-weight:600;color:#1e293b;">Surveilen</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Pengawasan berkala tahunan untuk memastikan konsistensi penerapan SNI</div></div>
+                    </label>
+                    <label style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;">
+                        <input type="radio" name="jenis_permohonan" value="SURVEILEN_PERLUASAN" style="margin-top:2px;accent-color:#0891b2;">
+                        <div><div style="font-size:13px;font-weight:600;color:#1e293b;">Surveilen + Perluasan Ruang Lingkup</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Surveilen sekaligus menambah produk atau ruang lingkup sertifikasi</div></div>
+                    </label>
+                    <label style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;">
+                        <input type="radio" name="jenis_permohonan" value="RESERTIFIKASI" style="margin-top:2px;accent-color:#7c3aed;">
+                        <div><div style="font-size:13px;font-weight:600;color:#1e293b;">Resertifikasi</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Perpanjangan sertifikat sebelum masa berlaku habis (5 tahun)</div></div>
+                    </label>
+                </div>
+                <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:12px;color:#0369a1;">
+                    ℹ️ Data perusahaan akan disalin otomatis. Kamu hanya perlu memeriksa dan melengkapi data yang berubah.
+                </div>
+            </div>
+            <div class="modal-upload-actions">
+                <button type="button" class="btn btn-secondary" onclick="tutupModalSurveilen()">Batal</button>
+                <button type="submit" class="btn" style="background:#0891b2;color:#fff;min-width:140px;justify-content:center;">🔄 Buat Draft</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function bukaCatatan(perusahaan, catatan) {
+    document.getElementById('modalPerusahaan').textContent = perusahaan;
+    document.getElementById('modalIsi').textContent = catatan;
+    document.getElementById('modalCatatan').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function tutupCatatan(e) {
+    if (e && e.target !== document.getElementById('modalCatatan')) return;
+    document.getElementById('modalCatatan').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function bukaModalBayar(pk) {
+    document.getElementById('formBuktiBayar').action = '/formulir/' + pk + '/bukti-bayar/';
+    document.getElementById('modalBuktiBayar').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function tutupModalBayar(e) {
+    if (e && e.target !== document.getElementById('modalBuktiBayar')) return;
+    document.getElementById('modalBuktiBayar').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function bukaModalPKS(pk) {
+    document.getElementById('formPKSTTD').action = '/formulir/' + pk + '/pks-ttd/';
+    document.getElementById('modalPKSTTD').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function tutupModalPKS(e) {
+    if (e && e.target !== document.getElementById('modalPKSTTD')) return;
+    document.getElementById('modalPKSTTD').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function bukaModalSurveilen(pk, nama) {
+    document.getElementById('surveilenFormAction').value = pk;
+    document.getElementById('formSurveilen').action = '/formulir/' + pk + '/ajukan-surveilen/';
+    document.getElementById('surveilenNama').textContent = nama;
+    document.getElementById('modalSurveilen').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function tutupModalSurveilen(e) {
+    if (e && e.target !== document.getElementById('modalSurveilen')) return;
+    document.getElementById('modalSurveilen').classList.remove('open');
+    document.body.style.overflow = '';
+}
+function toggleDropdown(btn) {
+    const menu = btn.nextElementSibling;
+    const isOpen = menu.classList.contains('open');
+    // tutup semua dropdown lain
+    document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+    if (!isOpen) menu.classList.add('open');
+}
+// tutup dropdown saat klik di luar
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.btn-more')) {
+        document.querySelectorAll('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
+    }
+});
+function tutupCatatan(pk, ts) {
+    const el = document.getElementById('catatan-' + pk);
+    if (el) el.style.display = 'none';
+    localStorage.setItem('catatan_dismissed_' + pk, ts);
+}
+// Sembunyikan catatan yang sudah di-dismiss (kecuali ada catatan baru)
+document.querySelectorAll('[id^="catatan-"]').forEach(function(el) {
+    const pk = el.id.replace('catatan-', '');
+    const btn = el.querySelector('button[onclick^="tutupCatatan"]');
+    if (!btn) return;
+    const ts = btn.getAttribute('onclick').match(/'(\d+)'\)$/)[1];
+    if (localStorage.getItem('catatan_dismissed_' + pk) === ts) el.style.display = 'none';
+});
+</script>
+{% endblock %}

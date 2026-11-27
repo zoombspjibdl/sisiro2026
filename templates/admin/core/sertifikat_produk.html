@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sertifikat Produk — {{ formulir.nama_perusahaan }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&family=Nunito+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #d1d5db;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html, body {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+  }
+  .no-print { display: none !important; }
+  .cert-page {
+    margin: 0 !important;
+    box-shadow: inset 0 0 0 2mm #fff,
+                inset 0 0 0 2.5mm #1e3a5f,
+                inset 0 0 0 3.2mm #fff,
+                inset 0 0 0 3.7mm #1e3a5f !important;
+    page-break-after: always;
+  }
+}
+
+.no-print {
+  position: fixed; top: 16px; right: 16px; z-index: 999;
+  display: flex; gap: 8px; align-items: center;
+}
+.btn-print {
+  background: #1e3a5f; color: #fff; border: none; border-radius: 7px;
+  padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+}
+.btn-back {
+  background: #f8fafc; color: #475569; border: 1.5px solid #e2e8f0;
+  border-radius: 7px; padding: 10px 18px; font-size: 13px;
+  font-weight: 600; text-decoration: none; display: inline-block;
+  font-family: 'Poppins', sans-serif;
+}
+.print-warn {
+  background: #fef9c3; border: 1px solid #fde047; border-radius: 6px;
+  padding: 6px 14px; font-size: 12px; color: #854d0e;
+}
+
+/* ── KONTENER HALAMAN UTAMA ── */
+.cert-page {
+  width: 297mm;
+  height: 210mm;
+  margin: 20px auto;
+  background: #fff;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18),
+              inset 0 0 0 2mm #fff,
+              inset 0 0 0 2.5mm #1e3a5f,
+              inset 0 0 0 3.2mm #fff,
+              inset 0 0 0 3.7mm #1e3a5f;
+  display: flex;
+  flex-direction: column;
+  padding: 8mm 12mm;
+  overflow: hidden;
+}
+
+/* ══ HALAMAN 1 ══ */
+.p1-header {
+  height: 25mm;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  padding-top: 10mm;
+}
+.p1-lembaga { flex: 0 0 170px; text-align: center; }
+.p1-title { flex: 1; text-align: center; }
+.p1-title h1 {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 40px; font-weight: 900; letter-spacing: 2px;
+  color: #1e293b; text-transform: uppercase; line-height: 1.0;
+}
+.p1-title .nomor {
+  font-size: 22px; font-weight: 500; color: #64748b; margin-top: 2px;
+}
+.p1-kan { flex: 0 0 110px; text-align: right; }
+
+.p1-body {
+  flex: 1;
+  display: flex; flex-direction: column;
+  justify-content: center; gap: 10px;
+  text-align: center; padding: 5mm 0;
+}
+.p1-kepada { font-size: 18px; font-weight: 300; color: #64748b; }
+.p1-nama {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 36px; font-weight: 700; color: #1e293b;
+  text-transform: uppercase; line-height: 1.1;
+}
+.p1-alamat { font-size: 17px; color: #475569; line-height: 1.3; }
+.p1-kesesuaian { font-size: 18px; font-weight: 400; color: #475569; margin-top: 8px; }
+.p1-sni-nomor {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 34px; font-weight: 700; color: #1e293b; letter-spacing: 1px;
+}
+.p1-sni-nama {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 28px; font-weight: 700; color: #1e293b; text-transform: uppercase;
+}
+.p1-merek { font-size: 20px; font-weight: 600; color: #475569; }
+
+.p1-footer {
+  display: flex; gap: 20px; align-items: flex-start;
+  flex-shrink: 0; margin-top: auto; padding-bottom: 2mm;
+}
+.p1-footer-left { flex: 1; font-size: 10.5px; color: #1e293b; }
+.p1-footer-right { flex: 1; }
+.p1-masa-berlaku {
+  background: #1e3a5f; color: #fff; border-radius: 5px;
+  padding: 6px 10px; font-size: 12px; font-weight: 700;
+  text-align: center; margin-bottom: 4px;
+}
+.p1-catatan { font-size: 8.5px; font-style: italic; color: #64748b; margin-bottom: 5px; }
+.p1-lembaga-info { font-size: 9.5px; color: #475569; line-height: 1.5; text-align: left; }
+.p1-lembaga-info strong { font-size: 10.5px; font-weight: 700; color: #1e293b; }
+.qr-ph {
+  width: 60px; height: 60px; border: 1px solid #e2e8f0; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; text-align: center; color: #94a3b8; flex-shrink: 0; background: #f8fafc;
+}
+.p1-footnote {
+  flex-shrink: 0;
+  font-size: 7px; font-weight: 300; color: #94a3b8; text-align: center;
+  padding-top: 5px; border-top: 1px solid #f1f5f9;
+}
+
+/* ══ HALAMAN 2 ══ */
+.p2-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; flex-shrink: 0;
+}
+.p2-header-left h2 {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px; font-weight: 700; color: #1e293b; text-transform: uppercase;
+}
+.p2-header-left p { font-size: 11px; font-weight: 600; color: #475569; margin-top: 3px; }
+
+.p2-info-table { width: 100%; border-collapse: collapse; border: 1.5px solid #1e293b; margin-top: 10px; }
+.p2-info-table td { padding: 6px 10px; font-size: 10px; vertical-align: top; border: 1px solid #cbd5e1; }
+.p2-info-table .lbl { font-weight: 600; width: 140px; }
+.p2-info-table .masa {
+  text-align: center; font-weight: 700; font-size: 11px;
+  border-left: 1.5px solid #1e293b; vertical-align: middle; width: 150px;
+}
+
+.p2-table-wrap { flex: 1; margin-top: 10px; overflow: hidden; }
+.p2-produk-table { width: 100%; border-collapse: collapse; }
+.p2-produk-table th {
+  background: #f1f5f9; padding: 8px; font-size: 10.5px; font-weight: 700;
+  border: 1.5px solid #1e293b; text-align: center;
+}
+.p2-produk-table td {
+  padding: 7px 10px; font-size: 10px; border: 1px solid #cbd5e1;
+}
+.p2-footer { display: flex; justify-content: flex-end; padding-top: 10px; flex-shrink: 0; }
+
+.logo-ph {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px dashed #cbd5e1; border-radius: 5px;
+  font-size: 7.5px; color: #94a3b8; text-align: center; padding: 3px;
+}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <a href="/evaluasi/{{ formulir.pk }}/" class="btn-back">← Kembali</a>
+  <button class="btn-print" onclick="cetakSertifikat()">🖨 Cetak LSPro</button>
+  <button class="btn-print" style="background:#7c3aed;" onclick="cetakEksternal()">🖨 Cetak SIINAS</button>
+  <div class="print-warn">⚠️ Tips: Gunakan <strong>Margins: None</strong> dan <strong>Scale: 100</strong></div>
+</div>
+
+<!-- ══════════ HALAMAN 1 ══════════ -->
+<div class="cert-page">
+  <!-- Watermark ASLI -->
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);
+    font-family:'Nunito Sans',sans-serif;font-size:120px;font-weight:900;
+    color:rgba(30,58,95,0.06);letter-spacing:10px;white-space:nowrap;
+    pointer-events:none;z-index:0;user-select:none;">
+    ASLI
+  </div>
+  <div class="p1-header" style="position:relative;z-index:1;">
+    <div class="p1-lembaga">
+      {% if profil and profil.logo_lembaga %}
+        <img src="{{ profil.logo_lembaga.url }}" style="height:80px;max-width:160px;object-fit:contain;">
+      {% else %}
+        <div class="logo-ph" style="width:100px;height:80px;">Logo Lembaga</div>
+      {% endif %}
+    </div>
+    <div class="p1-title">
+      <h1>Sertifikat Produk</h1>
+      <div class="nomor">{{ evaluasi.nomor_sertifikat|default:"— Nomor belum diisi —" }}</div>
+    </div>
+    <div class="p1-kan">
+      {% if profil and profil.logo_kan %}
+        <img src="{{ profil.logo_kan.url }}" style="height:80px;max-width:110px;object-fit:contain;">
+      {% else %}
+        <div class="logo-ph" style="width:90px;height:80px;">Logo KAN</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="p1-body" style="position:relative;z-index:1;">
+    <div class="p1-kepada">Diberikan Kepada</div>
+    <div class="p1-nama">{{ formulir.nama_perusahaan }}</div>
+    <div class="p1-alamat">{{ formulir.alamat_kantor }}</div>
+    <div class="p1-kesesuaian">Sebagai bukti kesesuaian dengan Sistem Sertifikasi Tipe 5 dan memenuhi standar:</div>
+    <div>
+      <div class="p1-sni-nomor">{{ formulir.sni_digunakan|default:"—" }}</div>
+      <div class="p1-sni-nama">{{ formulir.komoditi|default:"—" }}</div>
+      {% if formulir.merek_dagang %}
+      <div class="p1-merek">Merek : {{ formulir.merek_dagang }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="p1-footer" style="position:relative;z-index:1;">
+    <div class="p1-footer-left">
+      <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
+        <tr>
+          <td style="width:85px; font-weight:700;">Dikeluarkan di</td>
+          <td>: Bandar Lampung</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700;">Tanggal</td>
+          <td style="color:#dc2626; font-weight:700;">: {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}&#8212;{% endif %}</td>
+        </tr>
+      </table>
+      {% if amandemen_terbaru %}
+      <div style="border-top:2px solid #1e293b;margin-top:10px;padding-top:10px;margin-bottom:10px;">
+        <div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1e293b;margin-bottom:6px;">
+          AMANDEMEN KE-{{ amandemen_terbaru.nomor_amandemen }}
+        </div>
+        <div style="font-size:8.5px;color:#1e293b;line-height:1.65;">
+          Sertifikat No. {{ evaluasi.nomor_sertifikat }}
+          tanggal {% if formulir.tanggal_terbit_sertifikat %}{{ formulir.tanggal_terbit_sertifikat|date:"j F Y" }}{% else %}&mdash;{% endif %}
+          dinyatakan <strong>TIDAK BERLAKU</strong> sejak tanggal amandemen ini diterbitkan
+          ({{ amandemen_terbaru.tanggal|date:"j F Y" }}).
+        </div>
+        <div style="font-size:8.5px;color:#374151;margin-top:4px;line-height:1.5;">
+          <em>Alasan: {{ amandemen_terbaru.alasan }}</em>
+        </div>
+        {% if amandemen_list|length > 1 %}
+        <div style="font-size:8px;color:#94a3b8;margin-top:4px;">
+          Riwayat amandemen: {{ amandemen_list|length }} kali
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div style="text-align:center; width:100%; line-height:1.6;">
+        <p>Lembaga Sertifikasi Produk</p>
+        <p>Balai Standardisasi dan Pelayanan Jasa Industri</p>
+        <p>Bandar Lampung,</p>
+        <div style="margin-top:45px; font-weight:700;">Kepala</div>
+      </div>
+    </div>
+    <div class="p1-footer-right">
+      <div style="font-size:9px; margin-bottom:3px;">Sertifikat produk ini berlaku terhitung tanggal:</div>
+      <div class="p1-masa-berlaku">
+        {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}—{% endif %}
+        &nbsp;–&nbsp;
+        {% if tanggal_berakhir %}{{ tanggal_berakhir|date:"j F Y" }}{% else %}—{% endif %}
+      </div>
+      <div class="p1-catatan">*) selama standar yang diacu dan atau sistem mutu manajemen perusahaan tidak berubah.</div>
+      <div style="display:flex; gap:10px;">
+        <div class="p1-lembaga-info" style="flex:1;">
+          <strong>Lembaga Sertifikasi Produk</strong><br>
+          Balai Standardisasi dan Pelayanan Jasa Industri Bandar Lampung<br>
+          Jl. Soekarno-Hatta No. 51 RT. 01 Lingk. 01 Rajabasa Bandar Lampung<br>
+          Kode Pos 35144. Telp. (0721) 771357<br>
+          email : lsprolampung035@gmail.com
+        </div>
+        <div class="qr-ph">QR Code<br>(belum<br>tersedia)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p1-footnote" style="position:relative;z-index:1;">
+    Sertifikat ini diberikan berdasarkan pemenuhan perusahaan ini atas sistem sertifikasi LSPro yang sudah ditentukan.
+    Pemberian sertifikat ini memberikan hak kepada perusahaan untuk menggunakan logo SNI dan nomor akreditasi LSPro
+    Bandar Lampung pada kemasan produk, iklan dan tujuan promosi lainnya.
+  </div>
+</div>
+
+<!-- ══════════ HALAMAN 2 ══════════ -->
+<div class="cert-page">
+  {% if profil and profil.logo_lembaga %}
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:25%;opacity:0.08;z-index:0;">
+    <img src="{{ profil.logo_lembaga.url }}" style="width:100%;">
+  </div>
+  {% endif %}
+
+  <div class="p2-header" style="position:relative;z-index:1;">
+    <div class="p2-header-left">
+      <h2>Lampiran Sertifikat Kesesuaian</h2>
+      <p>(SNI {{ formulir.sni_digunakan }} - {{ formulir.komoditi }})</p>
+    </div>
+    <div style="text-align:center;">
+      {% if profil and profil.logo_kan %}
+        <img src="{{ profil.logo_kan.url }}" style="height:45px;">
+      {% else %}
+        <div class="logo-ph" style="width:90px;height:45px;">Logo KAN</div>
+      {% endif %}
+      {% if profil and profil.nomor_akreditasi_lspro %}
+        <div style="font-size:10px;font-weight:700;margin-top:2px;">{{ profil.nomor_akreditasi_lspro }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <table class="p2-info-table" style="position:relative;z-index:1;">
+    <tr>
+      <td style="padding:0;border:none;">
+        <table style="width:100%;border-collapse:collapse;">
+          <tr><td class="lbl" style="padding:6px 10px;">Nama Perusahaan</td><td style="padding:6px 10px;font-size:10px;">: {{ formulir.nama_perusahaan }}</td></tr>
+          <tr><td class="lbl" style="padding:6px 10px;">Alamat Perusahaan</td><td style="padding:6px 10px;font-size:10px;">: {{ formulir.alamat_kantor }}</td></tr>
+          <tr><td class="lbl" style="padding:6px 10px;">Alamat Pabrik</td><td style="padding:6px 10px;font-size:10px;">: {{ formulir.alamat_pabrik }}</td></tr>
+          <tr><td class="lbl" style="padding:6px 10px;">Proses Sertifikasi</td><td style="padding:6px 10px;font-size:10px;">: {{ formulir.get_jenis_permohonan_display }}</td></tr>
+        </table>
+      </td>
+      <td class="masa">
+        Masa Berlaku:<br><br>
+        {% if tanggal_terbit %}{{ tanggal_terbit|date:"j F Y" }}{% else %}—{% endif %}<br>
+        s/d<br>
+        {% if tanggal_berakhir %}{{ tanggal_berakhir|date:"j F Y" }}{% else %}—{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="p2-table-wrap" style="position:relative;z-index:1;">
+    <table class="p2-produk-table">
+      <thead>
+        <tr><th>No.</th><th>Type / Jenis</th><th>Ukuran Kemasan</th></tr>
+      </thead>
+      <tbody>
+        {% for mp in formulir.merek_produk.all %}
+        <tr>
+          <td style="text-align:center;width:42px;font-weight:600;">{{ forloop.counter }}.</td>
+          <td>{{ mp.merek_dagang }}</td>
+          <td>{{ mp.tipe_jenis_produk|linebreaksbr }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" style="text-align:center;color:#94a3b8;font-style:italic;padding:20px;">
+            Data merek & jenis produk belum diisi pada formulir permohonan
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p2-footer" style="position:relative;z-index:1;">
+    <div class="qr-ph" style="width:66px;height:66px;">QR Code<br>(belum<br>tersedia)</div>
+  </div>
+</div>
+
+<script>
+function cetakSertifikat() {
+  window.print();
+}
+function exportPDF() {
+  const originalTitle = document.title;
+  document.title = "Sertifikat_{{ formulir.nama_perusahaan|escapejs }}";
+  window.print();
+  setTimeout(() => { document.title = originalTitle; }, 1000);
+}
+function cetakEksternal() {
+  window.open('/evaluasi/{{ formulir.pk }}/cetak-sertifikat-siinas/', '_blank');
+}
+if (window.location.search.includes('print=1')) cetakSertifikat();
+</script>
+</body>
+</html>

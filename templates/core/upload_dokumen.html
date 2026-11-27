@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% block title %}Upload Dokumen Pendukung{% endblock %}
+{% block content %}
+<div class="card">
+    <div style="margin-bottom:20px; padding-bottom:16px; border-bottom:2px solid #e2e8f0;">
+        <h2 style="margin:0; border:none; padding:0;">Upload Dokumen Pendukung</h2>
+        <p style="color:#64748b; font-size:13px; margin-top:4px;">
+            {{ formulir.nama_perusahaan }} &mdash;
+            <span class="badge badge-green">{{ formulir.get_status_display }}</span>
+        </p>
+    </div>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px 16px; margin-bottom:20px; font-size:13px; color:#1e40af;">
+        ℹ️ Upload dokumen pendukung dalam format <strong>PDF</strong> (khusus foto produk: <strong>JPG/PNG</strong>), maksimal <strong>3MB</strong> per file.
+        Dokumen bertanda <span style="color:#dc2626;">*</span> bersifat opsional.
+        Jika dokumen sudah tersedia/terverifikasi di SIINAS, klik <strong>"Sudah di SIINAS"</strong> tanpa perlu upload ulang.
+        Surat Permohonan, Data Perusahaan, dan Daftar Isian Permohonan diupload lewat tombol <strong>"Upload Berkas Ditandatangani"</strong> di halaman Daftar Permohonan, bukan di sini.
+        {% if formulir.perluasan_ruang_lingkup %}
+        <br><strong>Perluasan Ruang Lingkup:</strong> Dokumen yang diperlukan selengkap sertifikasi awal.
+        {% elif formulir.jenis_permohonan == 'SURVEILEN' %}
+        <br><strong>Surveilen:</strong> Hanya dokumen terpilih yang perlu dilampirkan.
+        {% elif formulir.jenis_permohonan == 'RESERTIFIKASI' %}
+        <br><strong>Resertifikasi:</strong> Dokumen utama perlu diperbarui, tidak perlu selengkap sertifikasi awal.
+        {% endif %}
+    </div>
+
+    {% if messages %}
+    {% for msg in messages %}
+    <div class="alert {% if msg.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">{{ msg }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width:40px;">No</th>
+                    <th>Jenis Dokumen</th>
+                    <th style="width:80px; text-align:center;">Wajib</th>
+                    <th style="width:120px; text-align:center;">Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in dokumen_list %}
+                <tr style="vertical-align:middle;">
+                    <td style="color:#94a3b8; text-align:center;">{{ item.nomor }}</td>
+                    <td>
+                        {{ item.nama }}
+                        {% if not item.wajib %}<span style="color:#dc2626; font-size:11px;"> *</span>{% endif %}
+                    </td>
+                    <td style="text-align:center;">
+                        {% if item.wajib %}
+                        <span style="color:#059669; font-size:13px;">●</span>
+                        {% else %}
+                        <span style="color:#94a3b8; font-size:13px;">○</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:center;">
+                        {% if item.sudah_di_siinas %}
+                        <span class="badge badge-green"><span class="mdi mdi-check-decagram" style="vertical-align:middle;"></span> SIINAS</span>
+                        {% elif item.uploaded %}
+                        <span class="badge badge-green"><span class="mdi mdi-check" style="vertical-align:middle;"></span> Terupload</span>
+                        {% else %}
+                        <span class="badge badge-gray">Belum</span>
+                        {% endif %}
+                    </td>
+                    <td style="vertical-align:middle;">
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
+                            {% if item.file_url %}
+                            <a href="{{ item.file_url }}" target="_blank" class="btn btn-sm btn-secondary" style="white-space:nowrap;">Lihat</a>
+                            {% endif %}
+                            <form method="post" enctype="multipart/form-data" style="display:flex; gap:6px; align-items:center; margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="nomor_dokumen" value="{{ item.nomor }}">
+                                <input type="file" name="file" accept="{% if item.nomor == 27 or item.nomor == 28 or item.nomor == 29 %}.jpg,.jpeg,.png{% else %}.pdf{% endif %}" style="font-size:12px; width:120px;">
+                                <button type="submit" class="btn btn-sm btn-primary" style="line-height:1.4; white-space:nowrap;">Upload</button>
+                            </form>
+                            <form method="post" style="margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="nomor_dokumen" value="{{ item.nomor }}">
+                                <input type="hidden" name="tandai_siinas" value="1">
+                                <button type="submit" style="width:28px; height:28px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; border-radius:5px; cursor:pointer; padding:0;" title="Tandai dokumen ini sudah tersedia/terverifikasi di SIINAS"><span class="mdi mdi-link-variant" style="font-size:15px;"></span></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top:20px; padding-top:16px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:13px; color:#64748b;">
+            {{ jumlah_upload }} dari {{ total_dokumen }} dokumen terupload
+            ({{ jumlah_wajib_upload }} dari {{ total_wajib }} wajib)
+        </div>
+        <a href="{% url 'formulir_daftar' %}" class="btn btn-secondary">Kembali</a>
+    </div>
+</div>
+{% endblock %}
